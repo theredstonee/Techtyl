@@ -45,6 +45,7 @@
   --techtyl-slow: 380ms;
   --techtyl-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   --techtyl-spring: cubic-bezier(0.3, 1.36, 0.5, 1);
+  --techtyl-glide: cubic-bezier(0.22, 1, 0.36, 1);
   --techtyl-nav-width: 248px;
   --techtyl-rail-width: 68px;
   --techtyl-side-width: 236px;
@@ -578,7 +579,7 @@ html[data-techtyl-motion='aus'] *::after {
   background: var(--techtyl-raise);
   box-shadow: inset 3px 0 0 var(--techtyl-accent);
   transform: translate3d(var(--techtyl-marker-x), var(--techtyl-marker-y), 0);
-  transition: transform var(--techtyl-slow) var(--techtyl-spring);
+  transition: transform 320ms var(--techtyl-glide), width 320ms var(--techtyl-glide), height 320ms var(--techtyl-glide);
   pointer-events: none;
 }
 
