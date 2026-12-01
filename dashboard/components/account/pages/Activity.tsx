@@ -8,7 +8,6 @@ import { ActivityEntry, explain, getActivity } from '../api';
 import { Button, Card, Empty, Notice, Skeleton } from '../ui';
 import { GroupedEvents } from '../ActivityList';
 
-/** Filters map to the panel's partial match on the event name. */
 const FILTERS: { key: string; event?: string; label: string }[] = [
     { key: 'all', label: 'filter_all' },
     { key: 'login', event: 'auth:', label: 'filter_logins' },

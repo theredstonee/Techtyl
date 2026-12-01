@@ -1,8 +1,6 @@
-/* Muster-Banner: Laufzeiten (Node.js, Nodemon, Python), Voice-Server, Taktikplan, Gewebe, Standard. */
 (function () {
   const A = window.A, BW = 1600, BH = 520;
 
-  /* Leiterbahnen um einen zentralen Knoten. o: seed, bg[2], line, hi, chip, punkt, rings */
   function circuit(ctx, W, H, o) {
     const r = A.rng(o.seed), g = 24;
     A.vgrad(ctx, 0, 0, W, H, [[0, o.bg[0]], [1, o.bg[1]]]);
@@ -55,11 +53,9 @@
       ctx.strokeStyle = A.rgba(col, al); ctx.lineWidth = w; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
       ctx.beginPath(); pts.forEach(function (p, i) { if (i) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); }); ctx.stroke();
     }
-    // Ferne, dicke Bahn – liest sich auch in der kleinen Karte
     bus([[hx - 90, hy - 16], [hx - 300, hy - 16], [hx - 300, hy - 110], [60, hy - 110]], 13, o.hi, 0.92);
     bus([[hx + 90, hy + 8], [hx + 240, hy + 8], [hx + 240, hy + 86], [W - 30, hy + 86]], 13, o.hi, 0.8);
     bus([[hx - 8, hy + 90], [hx - 8, hy + 150], [hx - 200, hy + 150]], 15, o.line, 0.75);
-    // Vordergrund: eine nahe, dunkle Bahn mit Lichtkante
     bus([[-30, 268], [160, 236], [160, 150]], 34, A.shade(o.bg[0], 0.55), 1);
     bus([[-30, 250], [154, 220], [154, 142]], 2.4, o.hi, 0.8);
     A.band(ctx, W, hy, 90, o.hi, 0.06);
@@ -79,7 +75,6 @@
     circuit(ctx, W, H, { seed: 129, bg: ['#1b1d1a', '#121411'], line: '#7c8a44', hi: '#e2e56a', chip: '#24261c', punkt: '#f6f7b0', rings: true });
   });
 
-  // Python: drei Ebenen von Bändern. Oben Dunst, in der Mitte das Licht, unten ruhige Silhouette.
   A.scene('bn-python', BW, BH, function (ctx, W, H) {
     const r = A.rng(131);
     function ribbon(y0, amp, wl, ph, bw, col, shadeA, hiA) {
@@ -103,7 +98,6 @@
     A.finish(ctx, W, H, '#050914', 9, 131);
   });
 
-  // Mumble: sich überlagernde Schallkreise
   A.scene('bn-mumble', BW, BH, function (ctx, W, H) {
     A.vgrad(ctx, 0, 0, W, H, [[0, '#1d2835'], [1, '#111922']]);
     ctx.globalCompositeOperation = 'screen';
@@ -120,12 +114,11 @@
     A.finish(ctx, W, H, '#05080c', 8, 142);
   });
 
-  // TeamSpeak: wenige massive Pegel als Skyline. Muss bei 96 px Höhe noch als Rhythmus lesbar sein.
+  // Muss bei 96 px Höhe noch als Rhythmus lesbar sein
   A.scene('bn-teamspeak', BW, BH, function (ctx, W, H) {
     const ax = 300;
     const bars = [[250, 0.32], [360, 0.48], [470, 0.26], [600, 0.58], [730, 0.4], [860, 0.7], [990, 0.84], [1120, 1], [1250, 0.55], [1380, 0.36]];
     A.vgrad(ctx, 0, 0, W, H, [[0, '#070d1c'], [0.42, '#122848'], [0.55, '#17325a'], [1, '#060b16']]);
-    // Ferne Bögen, dick und kontrastarm
     ctx.strokeStyle = 'rgba(150,190,240,.16)'; ctx.lineWidth = 10; ctx.lineCap = 'round';
     [220, 340, 480].forEach(function (rad) { ctx.beginPath(); ctx.arc(1160, 150, rad, Math.PI * 1.05, Math.PI * 1.85); ctx.stroke(); });
     A.band(ctx, W, 168, 90, '#8eb4e8', 0.1);
@@ -135,7 +128,6 @@
       const g = ctx.createLinearGradient(x, 0, x + bw, 0);
       g.addColorStop(0, '#1d4e92'); g.addColorStop(0.72, '#5b96e0'); g.addColorStop(1, b[1] > 0.9 ? '#f4fbff' : '#d5ebff');
       ctx.fillStyle = g; A.rrect(ctx, x, top, bw, h, 8); ctx.fill();
-      // Spiegelung als eine weiche Fläche, nicht als Kamm
       const g2 = ctx.createLinearGradient(0, ax + 8, 0, ax + 8 + h * 0.55);
       g2.addColorStop(0, 'rgba(120,170,240,.38)'); g2.addColorStop(1, 'rgba(120,170,240,0)');
       ctx.fillStyle = g2; A.rrect(ctx, x, ax + 8, bw, h * 0.5, 8); ctx.fill();
@@ -143,14 +135,12 @@
     ctx.fillStyle = 'rgba(214,232,255,.55)'; ctx.fillRect(0, ax, W, 2);
     A.volumetric(ctx, 1143, 114, '#b9d8ff', { r: 300, a: 0.28, shafts: 3, a0: Math.PI * 0.45, a1: Math.PI * 0.85 });
     A.punkt(ctx, 1143, 114, 40, '#f7fbff', '#d5e8ff', 180);
-    // Vordergrund: zwei dunkle Hörner, Spitzen noch im Kartenausschnitt
     ctx.fillStyle = '#050914';
     ctx.beginPath(); ctx.moveTo(-30, 520); ctx.lineTo(-30, 400); ctx.quadraticCurveTo(180, 300, 460, 520); ctx.fill();
     ctx.beginPath(); ctx.moveTo(1630, 520); ctx.lineTo(1630, 380); ctx.quadraticCurveTo(1400, 310, 1120, 520); ctx.fill();
     A.finish(ctx, W, H, '#03060e', 8, 153);
   });
 
-  // Counter-Strike: Taktikplan von oben, zwei Zielzonen, Laufwege
   A.scene('bn-counter-strike', BW, BH, function (ctx, W, H) {
     const r = A.rng(164), u = 40;
     A.vgrad(ctx, 0, 0, W, H, [[0, '#121d30'], [1, '#0b1320']]);
@@ -188,7 +178,6 @@
     A.finish(ctx, W, H, '#03060c', 8, 164);
   });
 
-  // Fabric: Leinwandbindung mit farbigen Fäden
   A.scene('bn-fabric', BW, BH, function (ctx, W, H) {
     const r = A.rng(175), s = 62, bw = 51;
     ctx.fillStyle = '#2b221d'; ctx.fillRect(0, 0, W, H);
@@ -219,7 +208,6 @@
     A.grain(ctx, W, H, 5, 175);
   });
 
-  // Standard: Techtyl-Seekarte im Kleinformat
   A.scene('bn-standard', BW, BH, function (ctx, W, H) {
     const n = A.makeNoise(186), px = 1150, py = 178;
     const grid = A.grid(W, H, 6, function (x, y) { return n.fbm(x / 430 + 1, y / 430 + 5, 4) * 0.75 + 0.42 * Math.exp(-Math.hypot(x - px, y - py) / 330); });

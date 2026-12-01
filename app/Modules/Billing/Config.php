@@ -1,14 +1,10 @@
 <?php
-
 namespace Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Billing;
 
 use Illuminate\Support\Facades\Log;
 use Pterodactyl\BlueprintFramework\Libraries\ExtensionLibrary\Client\BlueprintClientLibrary;
 
-/**
- * Admin-Einstellungen der Abrechnung (ein JSON-Datensatz). Die beiden Stripe-Geheimnisse liegen
- * verschlüsselt darin und verlassen den Server nie.
- */
+// Die beiden Stripe-Geheimnisse liegen verschlüsselt darin und verlassen den Server nie
 class Config
 {
     public const TABLE = 'techtyl';
@@ -26,10 +22,8 @@ class Config
         'withdrawal_url' => '',
     ];
 
-    /** @var array<string, mixed>|null */
     private static ?array $loaded = null;
 
-    /** @return array<string, mixed> */
     public static function all(): array
     {
         if (self::$loaded === null) {
@@ -65,7 +59,6 @@ class Config
         return self::$loaded;
     }
 
-    /** @param array<string, mixed> $changes Nur bekannte Schlüssel; Geheimnisse bereits verschlüsselt. */
     public static function save(array $changes): void
     {
         $settings = array_merge(self::all(), array_intersect_key($changes, self::DEFAULTS));
@@ -93,13 +86,11 @@ class Config
         return self::decrypt(self::all()['webhook_secret']);
     }
 
-    /** Zahlungen sind möglich, sobald beide Geheimnisse hinterlegt sind. */
     public static function ready(): bool
     {
         return self::secretKey() !== '' && self::webhookSecret() !== '';
     }
 
-    /** "test", "live" oder "" (kein Schlüssel). Abgeleitet aus dem Präfix des Secret Keys. */
     public static function mode(): string
     {
         $key = self::secretKey();
@@ -110,7 +101,7 @@ class Config
         return preg_match('/^(sk|rk)_live_/', $key) === 1 ? 'live' : 'test';
     }
 
-    /** Panel-Adresse der Abrechnungsseite; Rückkehr-Ziel für Stripe. Nie aus Browser-Eingaben. */
+    // Nie aus Browser-Eingaben
     public static function returnUrl(string $state): string
     {
         return rtrim((string) config('app.url'), '/') . '/account/billing?zahlung=' . $state;

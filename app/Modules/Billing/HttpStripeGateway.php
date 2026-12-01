@@ -1,13 +1,8 @@
 <?php
-
 namespace Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Billing;
 
 use Illuminate\Support\Facades\Http;
 
-/**
- * Spricht die Stripe-REST-API direkt an (kein SDK). Fester Host, feste API-Version, https, keine
- * Weiterleitungen, Timeout, Idempotency-Key bei jedem schreibenden Aufruf.
- */
 class HttpStripeGateway implements StripeGateway
 {
     public const BASE = 'https://api.stripe.com';
@@ -53,7 +48,6 @@ class HttpStripeGateway implements StripeGateway
         return $this->request('DELETE', '/v1/subscriptions/' . self::id($subscriptionId), [], $idempotencyKey);
     }
 
-    /** Stripe-IDs bestehen nur aus Buchstaben, Ziffern und Unterstrich; alles andere kommt nicht in den Pfad. */
     private static function id(string $id): string
     {
         if (preg_match('/^[A-Za-z0-9_]{3,120}$/', $id) !== 1) {
@@ -63,7 +57,6 @@ class HttpStripeGateway implements StripeGateway
         return $id;
     }
 
-    /** @param array<string, mixed> $params */
     private function request(string $method, string $path, array $params = [], ?string $idempotencyKey = null): array
     {
         if ($this->secretKey === '') {
@@ -100,7 +93,7 @@ class HttpStripeGateway implements StripeGateway
         } catch (StripeException $e) {
             throw $e;
         } catch (\Throwable $e) {
-            // Die Meldung der Verbindung kann die Adresse enthalten, aber nie den Schlüssel (Header).
+            // Die Meldung der Verbindung kann die Adresse enthalten, aber nie den Schlüssel (Header)
             throw new StripeException('Stripe nicht erreichbar: ' . class_basename($e));
         }
 
@@ -117,12 +110,6 @@ class HttpStripeGateway implements StripeGateway
         return $body;
     }
 
-    /**
-     * Stripe erwartet Wahrheitswerte als "true"/"false" (http_build_query würde 1/0 senden).
-     *
-     * @param array<string, mixed> $params
-     * @return array<string, mixed>
-     */
     private static function normalize(array $params): array
     {
         foreach ($params as $key => $value) {

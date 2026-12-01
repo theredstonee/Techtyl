@@ -1,5 +1,4 @@
 <?php
-
 namespace Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Tools;
 
 use GuzzleHttp\Client;
@@ -9,39 +8,24 @@ use Psr\Http\Message\ResponseInterface;
 use Illuminate\Support\Facades\RateLimiter;
 use GuzzleHttp\Exception\GuzzleException;
 
-/**
- * Einzige Stelle fuer ausgehende Aufrufe der Server-Werkzeuge.
- *
- * - nur https, nur Hosts aus den festen Listen unten (kein SSRF), keine Weiterleitungen
- * - kurze Timeouts, Groessenlimit fuer jede Antwort
- * - eindeutiger User-Agent ohne persoenliche Daten
- * - Antworten liegen im Panel-Cache; Limits der Dienste (Header) werden beachtet
- *
- * Einen weiteren Dienst ergaenzt man mit einem Eintrag in SERVICES (API) bzw. DOWNLOAD_HOSTS
- * (Dateien, die Wings oder das Panel laden duerfen).
- */
 final class ExternalHttp
 {
     public const USER_AGENT = 'Techtyl-ServerTools/0.1 (Pterodactyl extension)';
 
-    /** Dienst => [Anzeigename, Basis-URL, eigene Obergrenze je Minute] */
     private const SERVICES = [
         'modrinth' => ['Modrinth', 'https://api.modrinth.com', 240],
         'fill' => ['PaperMC', 'https://fill.papermc.io', 120],
         'purpur' => ['Purpur', 'https://api.purpurmc.org', 120],
         'piston' => ['Mojang', 'https://piston-meta.mojang.com', 120],
         'fabric' => ['Fabric', 'https://meta.fabricmc.net', 120],
-        // Profile lookup for player heads. The path is a validated player name, never a free URL.
+        // The path is a validated player name, never a free URL
         'mojang' => ['Mojang', 'https://api.minecraftservices.com', 50],
-        // Public log paste. The caller masks the text before it is sent.
         'mclo' => ['mclo.gs', 'https://api.mclo.gs', 30],
-        // Forge promotions are JSON. Maven metadata is XML and is read with text(), not get().
         'forge_files' => ['Forge', 'https://files.minecraftforge.net', 60],
         'forge_maven' => ['Forge', 'https://maven.minecraftforge.net', 60],
         'neoforge' => ['NeoForge', 'https://maven.neoforged.net', 60],
     ];
 
-    /** Hosts, von denen Dateien geladen werden duerfen (durch Wings per pull oder durch das Panel). */
     private const DOWNLOAD_HOSTS = [
         'cdn.modrinth.com',
         'fill-data.papermc.io',
@@ -59,21 +43,12 @@ final class ExternalHttp
     private const MAX_JSON_BYTES = 6 * 1024 * 1024;
     private const MAX_TEXT_BYTES = 8 * 1024 * 1024;
 
-    /**
-     * GET auf einen Dienst, Antwort als Array. $path muss mit "/" beginnen und darf nur bereits
-     * gepruefte bzw. per rawurlencode kodierte Teile enthalten.
-     *
-     * @param array<string, scalar> $query
-     */
+    // $path muss mit "/" beginnen und darf nur bereits gepruefte bzw
     public static function get(string $service, string $path, array $query = [], int $ttl = 300): array
     {
         return self::cached($service, 'GET', self::url($service, $path, $query), null, $ttl);
     }
 
-    /**
-     * GET whose body is text, not JSON. Used for Maven metadata XML. https only, no redirects,
-     * host taken from SERVICES. Empty bodies are not cached.
-     */
     public static function text(string $service, string $path, array $query = [], int $ttl = 600): string
     {
         $url = self::url($service, $path, $query);
@@ -92,16 +67,12 @@ final class ExternalHttp
         return $data;
     }
 
-    /** POST mit JSON-Koerper (nur lesende Abfragen wie der Update-Abgleich), Antwort als Array. */
     public static function post(string $service, string $path, array $body, int $ttl = 300): array
     {
         return self::cached($service, 'POST', self::url($service, $path, []), $body, $ttl);
     }
 
-    /**
-     * GET auf eine vollstaendige Adresse, die ein Dienst selbst geliefert hat (z. B. die
-     * Versionsdatei von Mojang). Der Host muss zum genannten Dienst gehoeren.
-     */
+    // Der Host muss zum genannten Dienst gehoeren
     public static function getUrl(string $service, string $url, int $ttl = 300): array
     {
         $base = self::SERVICES[$service][1] ?? null;
@@ -113,10 +84,6 @@ final class ExternalHttp
         return self::cached($service, 'GET', $url, null, $ttl);
     }
 
-    /**
-     * Prueft eine Download-Adresse, bevor sie an Wings geht oder vom Panel geladen wird:
-     * https, Host aus der Liste, kein Port, keine Zugangsdaten. Liefert die Adresse zurueck.
-     */
     public static function downloadUrl(string $url): string
     {
         $parts = self::parse($url);
@@ -128,7 +95,7 @@ final class ExternalHttp
         return $url;
     }
 
-    /** Darf ein Bild von dieser Adresse im Browser angezeigt werden? (nur cdn.modrinth.com) */
+    // Darf ein Bild von dieser Adresse im Browser angezeigt werden?
     public static function imageUrl(mixed $url): ?string
     {
         if (!is_string($url) || strlen($url) > 255) {
@@ -139,7 +106,6 @@ final class ExternalHttp
         return $parts !== null && $parts['host'] === 'cdn.modrinth.com' ? $url : null;
     }
 
-    /** Laedt eine kleine Datei ins Panel (z. B. den Fabric-Starter). Wirft bei Ueberschreitung von $maxBytes. */
     public static function bytes(string $url, int $maxBytes): string
     {
         $url = self::downloadUrl($url);
@@ -164,7 +130,6 @@ final class ExternalHttp
         return self::SERVICES[$service][0] ?? 'The external service';
     }
 
-    /** @param array<string, scalar> $query */
     private static function url(string $service, string $path, array $query): string
     {
         if (!isset(self::SERVICES[$service]) || !str_starts_with($path, '/') || str_contains($path, '..') || preg_match('/[\s#?\\\\]/', $path)) {
@@ -175,7 +140,6 @@ final class ExternalHttp
         return $query === [] ? $url : $url . '?' . http_build_query($query, '', '&', PHP_QUERY_RFC3986);
     }
 
-    /** @return array{host: string}|null Nur https ohne Port, Zugangsdaten und Fragment. */
     private static function parse(string $url): ?array
     {
         if (strlen($url) > 2000 || preg_match('/[\x00-\x20\x7f\\\\]/', $url)) {
@@ -220,7 +184,7 @@ final class ExternalHttp
         return $data;
     }
 
-    /** Shared https GET/POST. Never follows a redirect. $accept is application/json or star-slash-star. */
+    // Never follows a redirect
     private static function request(string $service, string $method, string $url, ?array $body, int $maxBytes, int $timeout, string $accept): string
     {
         [$label, , $perMinute] = self::SERVICES[$service];
@@ -243,8 +207,6 @@ final class ExternalHttp
             throw ToolsException::upstream($label);
         }
 
-        // Limits des Dienstes beachten: ist das Kontingent fast leer oder kommt 429, pausieren
-        // alle weiteren Aufrufe bis zum genannten Zeitpunkt.
         $status = $response->getStatusCode();
         $remaining = $response->getHeaderLine('X-Ratelimit-Remaining');
         $reset = (int) $response->getHeaderLine('X-Ratelimit-Reset');
@@ -270,7 +232,7 @@ final class ExternalHttp
         return self::read($response, $maxBytes, $label);
     }
 
-    /** Liest hoechstens $max Bytes; groessere Antworten werden verworfen. */
+    // Liest hoechstens $max Bytes; groessere Antworten werden verworfen
     private static function read(ResponseInterface $response, int $max, string $label): string
     {
         $declared = $response->getHeaderLine('Content-Length');
@@ -291,7 +253,7 @@ final class ExternalHttp
         return $data;
     }
 
-    /** Eigene Obergrenze je Minute, damit das Panel nie selbst ein Limit reisst. */
+    // Eigene Obergrenze je Minute, damit das Panel nie selbst ein Limit reisst
     private static function throttle(string $name, int $perMinute, string $label): void
     {
         $key = 'techtyl-tools-ext:' . $name;

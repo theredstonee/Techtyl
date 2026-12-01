@@ -39,7 +39,6 @@ const motionLevel = (): string => {
     return document.documentElement.getAttribute('data-techtyl-motion') || 'dezent';
 };
 
-/** Counts an amount smoothly towards its new value (full motion only). */
 const useCountUp = (goal: number): number => {
     const [shown, setShown] = useState(goal);
     const from = useRef(goal);
@@ -100,7 +99,6 @@ const Legal = ({ overview, t }: { overview: Overview; t: Translate }) => {
     );
 };
 
-// ---------------------------------------------------------------------------------------------
 
 const BalancePanel = ({ overview, t, locale, onError }: Shared) => {
     const amounts = overview.topup_amounts;
@@ -173,7 +171,6 @@ const BalancePanel = ({ overview, t, locale, onError }: Shared) => {
     );
 };
 
-// ---------------------------------------------------------------------------------------------
 
 const statusOf = (subscription: Subscription): { key: string; tone: string } => {
     if (subscription.provision === 'failed' && subscription.status === 'active') {
@@ -378,7 +375,6 @@ const SubscriptionsPanel = ({ overview, t, locale, onError, onChanged }: Shared 
     );
 };
 
-// ---------------------------------------------------------------------------------------------
 
 const OrderPanel = ({ overview, t, locale, onError, onDone }: Shared & { onDone: (text: string) => void }) => {
     const [picked, setPicked] = useState<Package | null>(null);
@@ -599,7 +595,6 @@ const OrderPanel = ({ overview, t, locale, onError, onDone }: Shared & { onDone:
     );
 };
 
-// ---------------------------------------------------------------------------------------------
 
 const REASONS = ['topup', 'daily', 'admin', 'refund'];
 
@@ -632,7 +627,6 @@ const LedgerPanel = ({ overview, t, locale }: { overview: Overview; t: Translate
     </section>
 );
 
-// ---------------------------------------------------------------------------------------------
 
 export default () => {
     const t = useT(texts);
@@ -688,7 +682,6 @@ export default () => {
         setNotice({ tone: 'bad', text });
     };
 
-    // The return notice is derived from the language at render time, so it follows a language change.
     let banner: Notice = notice;
     if (!banner && returned === 'ok') {
         banner = { tone: 'good', text: t('paid_notice') };
@@ -702,7 +695,6 @@ export default () => {
             <div className={'techtyl-billing'}>
                 <header className={'techtyl-billing-top'}>
                     <div>
-                        {/* The theme already prints the page title above the content. */}
                         <h1 className={'techtyl-billing-sr'}>{t('title')}</h1>
                         <p className={'techtyl-billing-muted'}>{t('subtitle')}</p>
                     </div>

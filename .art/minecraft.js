@@ -1,4 +1,3 @@
-/* Banner der Minecraft-Familie auf Basis der Klötzchen-Welt (iso.js). */
 (function () {
   const A = window.A, BW = 1600, BH = 520;
 
@@ -6,7 +5,6 @@
     return n.fbm(i / sc + 3.1, j / sc + 8.4, 4) * amp + 0.3 * amp * n(i / (sc * 2.8), j / (sc * 2.8)) + base;
   }
 
-  // Vanilla: Tageslicht, Wiesen, Wasser, Fels
   A.scene('bn-minecraft-vanilla', BW, BH, function (ctx, W, H) {
     A.isoScene(ctx, W, H, {
       seed: 1107, bg: '#9fd0e8', tw: 34, bh: 17, oy: -230,
@@ -32,7 +30,6 @@
     });
   });
 
-  // Paper: dieselbe Welt als Papiermodell, Wasser in Tintenblau
   A.scene('bn-paper', BW, BH, function (ctx, W, H) {
     A.isoScene(ctx, W, H, {
       seed: 2203, bg: '#efeadf', tw: 34, bh: 17, oy: -230, vary: 0.03, sL: 0.74, sR: 0.88, edge: 0.6,
@@ -55,7 +52,6 @@
     });
   });
 
-  // Forge: Basalt, Glutadern, Funkenflug
   A.scene('bn-forge', BW, BH, function (ctx, W, H) {
     const r = A.rng(77);
     A.isoScene(ctx, W, H, {
@@ -87,7 +83,6 @@
     });
   });
 
-  // Sponge: poröse gelbe Blöcke als Riff im türkisen Wasser
   A.scene('bn-sponge', BW, BH, function (ctx, W, H) {
     A.isoScene(ctx, W, H, {
       seed: 4409, bg: '#0f5c66', tw: 34, bh: 17, oy: -200, sL: 0.6, sR: 0.82,
@@ -118,7 +113,6 @@
     });
   });
 
-  // Bungeecord: schwebende Inseln, mit Seilen verbunden
   A.scene('bn-bungeecord', BW, BH, function (ctx, W, H) {
     A.vgrad(ctx, 0, 0, W, H, [[0, '#1b1f4a'], [0.6, '#2c2a66'], [1, '#191a3e']]);
     A.radial(ctx, W * 0.74, H * 0.2, 620, 'rgba(255,196,120,.28)', 'rgba(255,196,120,0)', 'screen');
@@ -162,7 +156,6 @@
     A.vignette(ctx, W, H, '#0a0a24', 0.45); A.grain(ctx, W, H, 9, 55);
   });
 
-  // Velocity: Würfel auf schnellen Bahnen
   A.scene('bn-velocity', BW, BH, function (ctx, W, H) {
     const r = A.rng(66);
     A.vgrad(ctx, 0, 0, W, H, [[0, '#0a1230'], [0.55, '#10244f'], [1, '#081028']]);
@@ -173,7 +166,6 @@
     const items = [];
     for (let k = 0; k < 11; k++) items.push([r() * W * 1.05, 30 + r() * (H * 0.7), 14 + r() * 18, 280 + r() * 520, r()]);
     items.push([1040, 156, 54, 980, 2]);
-    // Vordergrund: drei schwere Quader, fast schwarz, mit kurzer Bahn
     items.push([180, 340, 70, 420, 0.02]);
     items.push([620, 390, 86, 360, 0.02]);
     items.push([1480, 360, 74, 300, 0.02]);

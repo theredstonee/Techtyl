@@ -1,5 +1,4 @@
 <?php
-
 namespace Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Auth\Notifications;
 
 use Illuminate\Bus\Queueable;
@@ -11,11 +10,6 @@ use Pterodactyl\BlueprintFramework\Extensions\{identifier}\I18n;
 use Pterodactyl\BlueprintFramework\Extensions\{identifier}\Settings;
 use Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Auth\Registrations;
 
-/**
- * Bestaetigungs-Mail der Registrierung. Enthaelt nur den Link, nie ein Passwort und keine vom
- * Absender der Registrierung frei waehlbaren Texte (sonst liesse sich die Mail fuer Spam missbrauchen). Wie alle Mails
- * des Panels laeuft sie ueber die Warteschlange (der Queue-Worker des Panels muss laufen).
- */
 class VerifyRegistration extends Notification implements ShouldQueue, ShouldBeEncrypted
 {
     use Queueable;
@@ -36,14 +30,11 @@ class VerifyRegistration extends Notification implements ShouldQueue, ShouldBeEn
         try {
             $accent = (string) Settings::design()['accent'];
         } catch (\Throwable $e) {
-            // Standardfarbe genuegt.
         }
 
         $minutes = Registrations::LIFETIME_MINUTES;
         $url = rtrim((string) config('app.url'), '/') . '/extensions/{identifier}/auth/verify/' . $this->token;
 
-        // The mail is rendered later by the queue worker, so all texts are resolved here, in the
-        // language the registration was made in.
         return I18n::using($this->language, fn () => (new MailMessage())
             ->subject(I18n::t('auth.mail_subject', ['app' => $app]))
             ->view([
@@ -68,7 +59,6 @@ class VerifyRegistration extends Notification implements ShouldQueue, ShouldBeEn
             ]));
     }
 
-    /** Dunkle oder helle Schrift auf der Akzentfarbe, je nach deren Helligkeit. */
     public static function inkFor(string $hex): string
     {
         if (preg_match('/^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i', $hex, $m) !== 1) {

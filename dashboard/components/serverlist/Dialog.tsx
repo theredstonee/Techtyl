@@ -14,7 +14,6 @@ interface DialogProps {
     children?: React.ReactNode;
 }
 
-// Small confirmation layer. Focus starts on Cancel so a stray Enter does not confirm.
 export default ({ title, text, confirmLabel, cancelLabel, danger, busy, error, onConfirm, onClose, children }: DialogProps) => {
     const box = useRef<HTMLDivElement>(null);
     const cancel = useRef<HTMLButtonElement>(null);

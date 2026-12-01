@@ -1,5 +1,4 @@
 <?php
-
 namespace Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Tools;
 
 use Pterodactyl\Models\User;
@@ -8,14 +7,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Cache;
 
-/**
- * Was die Werkzeuge ueber einen Server wissen: Typ, erkannte Version, Jar-Datei, verfuegbare
- * Werkzeuge und die Rechte des Nutzers. Die Erkennung kostet Wings-Aufrufe und liegt deshalb
- * kurz im Cache; flush() nach jeder Aenderung an der Jar aufrufen.
- */
 final class ServerMeta
 {
-    /** Recht je Faehigkeit (vorhandene Panel-Rechte, eigene sind nicht moeglich). */
     public const PERMISSIONS = [
         'read' => 'file.read',
         'read_content' => 'file.read-content',
@@ -37,7 +30,6 @@ final class ServerMeta
     private const CACHE_SECONDS = 90;
     private const JAR_PATTERN = '/^[\w.-]{1,60}\.jar$/';
 
-    /** Fuer GET /meta. */
     public static function describe(Server $server, User $user): array
     {
         $resolved = ServerTypes::forServer($server);
@@ -63,7 +55,6 @@ final class ServerMeta
             try {
                 $detected = self::detect($server, $type);
             } catch (\Throwable $e) {
-                // Node nicht erreichbar: Typ und Rechte reichen fuer die Seite, Version bleibt offen.
                 Log::info('techtyl tools: Version nicht erkennbar', ['server' => $server->uuid, 'error' => substr($e->getMessage(), 0, 200)]);
             }
         }
@@ -74,7 +65,7 @@ final class ServerMeta
             'type_source' => $resolved['source'],
             'minecraft' => $type !== ServerTypes::NONE,
             'egg' => (string) $server->egg->name,
-            // Bei Velocity ist "version" die Proxy-Version, sonst die Minecraft-Version.
+            // Bei Velocity ist "version" die Proxy-Version, sonst die Minecraft-Version
             'version' => $detected['version'],
             'build' => $detected['build'],
             'version_source' => $detected['source'],
@@ -85,7 +76,6 @@ final class ServerMeta
         ];
     }
 
-    /** Minecraft-Version fuer Filter (null bei Velocity und wenn unbekannt). */
     public static function gameVersion(Server $server): ?string
     {
         $type = ServerTypes::forServer($server)['type'];
@@ -99,7 +89,6 @@ final class ServerMeta
         }
     }
 
-    /** Name der Server-Jar laut Egg-Variable SERVER_JARFILE, sonst server.jar. */
     public static function jarName(Server $server): string
     {
         $value = self::variable($server, 'SERVER_JARFILE');
@@ -125,13 +114,6 @@ final class ServerMeta
         Cache::forget(self::cacheKey($server));
     }
 
-    /**
-     * Reihenfolge: eigener letzter Wechsel (wenn die Jar noch dieselbe Groesse hat), dann
-     * version_history.json, der Ordner versions/, die Egg-Variable und zuletzt der Abgleich der
-     * Jar-Groesse mit den Builds des Dienstes.
-     *
-     * @return array{version: ?string, build: ?string, source: ?string, loader_version: ?string}
-     */
     public static function detect(Server $server, string $type): array
     {
         return Cache::remember(self::cacheKey($server), self::CACHE_SECONDS, function () use ($server, $type) {
@@ -151,7 +133,6 @@ final class ServerMeta
             }
             $result = ['version' => null, 'build' => null, 'source' => null, 'loader_version' => null];
 
-            // 1. Eigener Wechsel.
             $last = DB::table(Tasks::TABLE)->where('server_id', $server->id)
                 ->whereIn('kind', ['version.switch', 'software.switch'])
                 ->where('status', Tasks::DONE)->orderByDesc('id')->value('result');
@@ -166,7 +147,6 @@ final class ServerMeta
                 ];
             }
 
-            // 2. version_history.json (Paper, Purpur, Folia schreiben sie beim Start).
             if ($hasHistory && in_array($type, ['paper', 'purpur', 'folia'], true)) {
                 $history = json_decode((string) $wings->read('/version_history.json', 8192), true);
                 $current = is_array($history) ? ($history['currentVersion'] ?? null) : null;
@@ -182,7 +162,6 @@ final class ServerMeta
                 }
             }
 
-            // 3. Ordner versions/ (Paper und Vanilla entpacken dorthin; der juengste Eintrag zaehlt).
             if ($result['version'] === null && $hasVersionsDir && $type !== 'velocity') {
                 $newest = null;
                 foreach ($wings->list('/versions') as $entry) {
@@ -197,7 +176,6 @@ final class ServerMeta
                 }
             }
 
-            // 4. Egg-Variable, wenn sie eine feste Version nennt.
             $variable = match ($type) {
                 'vanilla' => 'VANILLA_VERSION',
                 'velocity' => 'VELOCITY_VERSION',
@@ -241,7 +219,6 @@ final class ServerMeta
                 }
             }
 
-            // 5. Abgleich der Jar-Groesse mit dem Dienst (liefert bei Paper auch den Build).
             if ($jar !== null && $result['build'] === null) {
                 try {
                     if (in_array($type, ['paper', 'folia', 'velocity'], true)) {
@@ -269,7 +246,6 @@ final class ServerMeta
                         }
                     }
                 } catch (\Throwable $e) {
-                    // Dienst nicht erreichbar: dann bleibt es bei dem, was die Dateien sagen.
                 }
             }
 

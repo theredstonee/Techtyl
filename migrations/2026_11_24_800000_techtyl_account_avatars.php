@@ -1,5 +1,4 @@
 <?php
-
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Database\Migrations\Migration;
@@ -7,8 +6,6 @@ use Illuminate\Database\Migrations\Migration;
 return new class () extends Migration {
     public function up(): void
     {
-        // Profilbild je Nutzer: zufaelliger Dateiname der neu kodierten Fassung (256 x 256).
-        // Die Datei liegt unter storage/.extensions/techtyl/avatars und geht mit dem Nutzer weg.
         if (!Schema::hasTable('techtyl_account_avatars')) {
             Schema::create('techtyl_account_avatars', function (Blueprint $table) {
                 $table->increments('id');

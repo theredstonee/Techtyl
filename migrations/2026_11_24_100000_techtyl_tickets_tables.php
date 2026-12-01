@@ -1,5 +1,4 @@
 <?php
-
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Database\Schema\Blueprint;
@@ -34,12 +33,9 @@ return new class () extends Migration {
                 $table->unsignedInteger('category_id')->nullable();
                 $table->unsignedInteger('server_id')->nullable();
                 $table->string('subject', 120);
-                // open = liegt beim Team, answered = Antwort vom Team, waiting = wartet auf den Nutzer, closed
                 $table->string('status', 16)->default('open');
-                // Ungelesene Nachrichten der jeweils anderen Seite.
                 $table->unsignedInteger('user_unread')->default(0);
                 $table->unsignedInteger('team_unread')->default(0);
-                // Seit wann der Nutzer am Zug ist (Grundlage fuer das automatische Schliessen).
                 $table->timestamp('awaiting_user_since')->nullable();
                 $table->timestamp('last_message_at')->nullable();
                 $table->timestamp('closed_at')->nullable();
@@ -61,7 +57,6 @@ return new class () extends Migration {
                 $table->unsignedInteger('ticket_id');
                 $table->unsignedInteger('user_id')->nullable();
                 $table->boolean('is_team')->default(false);
-                // message = Nachricht; closed, reopened, autoclosed, status = Ereignis im Verlauf
                 $table->string('type', 16)->default('message');
                 $table->text('body')->nullable();
                 $table->timestamp('created_at')->nullable();

@@ -28,7 +28,6 @@ type DesignKey = keyof Design;
 
 const BASE = '/api/client/extensions/techtyl';
 
-// Keys a user may set, grouped by the administrator permission that unlocks them (as on the server).
 const GROUPS: Record<Group, DesignKey[]> = {
     appearance: ['variant', 'accent', 'radius', 'motion'],
     layout: ['navigation', 'server_layout', 'banners', 'banner_height'],
@@ -37,7 +36,6 @@ const GROUPS: Record<Group, DesignKey[]> = {
 
 const SWATCHES = ['#f0a33b', '#ef6f5e', '#e86a9a', '#a885f2', '#5aa9f0', '#2ec4b6', '#7cc48a', '#b8d44a', '#e8c35a', '#c8794a', '#9fb2c4', '#e9f0ee'];
 
-// Colours of the four variants for the small previews (same as the stylesheet).
 const PALETTES: Record<string, [string, string, string, string]> = {
     werft: ['#0f1c23', '#172a33', '#2c4753', '#e9f0ee'],
     papier: ['#e9ecef', '#ffffff', '#c9d0d8', '#161c2b'],
@@ -58,7 +56,7 @@ const initialBackground = (data: Bootstrap): Background => {
     return 'default';
 };
 
-/* ---------- small building blocks ---------- */
+// small building blocks
 
 function Section({ title, locked, children, t }: { title: string; locked: boolean; children: React.ReactNode; t: Translate }) {
     return (
@@ -312,7 +310,7 @@ function MotionArt({ level }: { level: string }) {
     );
 }
 
-/* ---------- banner management ---------- */
+// banner management
 
 interface ServerRow {
     uuid: string;
@@ -429,7 +427,7 @@ function Banners({ data, t, onChanged, onNotice }: { data: Bootstrap; t: Transla
     );
 }
 
-/* ---------- page ---------- */
+// page
 
 export default () => {
     const t = useT(texts) as Translate;
@@ -465,7 +463,6 @@ export default () => {
     useEffect(() => {
         load();
         return () => {
-            // Leaving without saving: back to the saved look.
             if (savedLook.current) applyDesign(savedLook.current.design, savedLook.current.background, savedLook.current.motifs);
             window.clearTimeout(noticeTimer.current);
         };
@@ -473,7 +470,7 @@ export default () => {
 
     const allowed = (group: Group): boolean => !!data && data.permissions[group];
 
-    // The look the user sees: own values for unlocked groups, otherwise the administrator's.
+    // The look the user sees: own values for unlocked groups, otherwise the administrator's
     const effective = useMemo((): Design | null => {
         if (!data) return null;
         const out: Design = { ...data.adminDesign };
@@ -584,7 +581,6 @@ export default () => {
         http.post(`${BASE}/background`, body)
             .then(() => refreshBootstrap())
             .then((fresh) => {
-                // Keep unsaved changes of other values, only the image is new.
                 setData(fresh);
                 setBackground('own');
                 savedLook.current = { design: fresh.design, background: fresh.background.url, motifs: fresh.motifs };

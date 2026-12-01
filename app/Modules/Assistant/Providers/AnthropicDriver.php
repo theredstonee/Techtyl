@@ -1,14 +1,6 @@
 <?php
-
 namespace Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Assistant\Providers;
 
-/**
- * Anthropic Messages API (POST /v1/messages, gestreamt).
- * Stand der Doku 2026-11: Kopfzeilen x-api-key und anthropic-version, Systemnachricht im Feld
- * "system", keine Sampling-Parameter (temperature usw. sind in dieser API-Version nicht erlaubt).
- * Aktuelle Modelle denken immer mit; max_tokens begrenzt Denken und Antwort zusammen, die Tiefe
- * steuert output_config.effort.
- */
 class AnthropicDriver implements Driver
 {
     public const VERSION = '2026-10-21';
@@ -40,8 +32,6 @@ class AnthropicDriver implements Driver
         if ($this->effort !== '') {
             $body['output_config'] = ['effort' => $this->effort];
         }
-        // Lehnt ein Sicherheitsfilter die Anfrage ab, laesst Anthropic sie auf Wunsch von einem
-        // empfohlenen Ausweichmodell beantworten. Nur bei Modellen, die das unterstuetzen.
         if ($this->fallbacks && self::supportsFallback($this->model)) {
             $headers['anthropic-beta'] = self::FALLBACK_BETA;
             $body['fallbacks'] = 'default';

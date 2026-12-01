@@ -1,5 +1,4 @@
 <?php
-
 namespace Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Tools;
 
 use Pterodactyl\Models\Server;
@@ -13,15 +12,6 @@ use Pterodactyl\Repositories\Wings\DaemonCommandRepository;
 use Pterodactyl\Repositories\Wings\DaemonServerRepository;
 use Pterodactyl\Exceptions\Http\Connection\DaemonConnectionException;
 
-/**
- * Gekapselter Zugriff auf die Dateien und den Zustand EINES Servers ueber Wings.
- * Jeder Pfad laeuft durch path()/filename(): kein "..", keine Backslashes, keine Steuerzeichen.
- * Verbindungsfehler werden zu ToolsException::daemon() (Details nur im Log).
- *
- * Grenzen von Wings, die hier beruecksichtigt sind: hoechstens 3 gleichzeitige Downloads je
- * Server, Downloads laufen im Hintergrund (Fortschritt ueber downloads()), keine Datei-Hashes
- * (deshalb hash(): Datei wird gestreamt und im Panel gehasht, ohne sie in den Speicher zu laden).
- */
 class Wings
 {
     public const MAX_PULLS = 3;
@@ -35,10 +25,6 @@ class Wings
         return new self($server);
     }
 
-    /**
-     * Normalisiert einen Pfad relativ zum Server-Verzeichnis ("/plugins", "/plugins/a.jar").
-     * Wirft bei "..", Backslash, Steuerzeichen oder ueberlangen Pfaden.
-     */
     public static function path(string $path): string
     {
         if (strlen($path) > 1024 || preg_match('/[\x00-\x1f\x7f\\\\]/', $path)) {
@@ -58,7 +44,6 @@ class Wings
         return '/' . implode('/', $clean);
     }
 
-    /** Ein einzelner Dateiname ohne Verzeichnisanteil. */
     public static function filename(string $name): string
     {
         if ($name === '' || strlen($name) > 191 || $name === '.' || $name === '..'
@@ -69,19 +54,12 @@ class Wings
         return $name;
     }
 
-    /**
-     * Inhalt eines Verzeichnisses; ein fehlendes Verzeichnis ergibt eine leere Liste.
-     *
-     * @return array<int, array{name: string, size: int, file: bool, modified: string}>
-     */
     public function list(string $directory): array
     {
         $directory = self::path($directory);
         try {
             $entries = $this->files()->getDirectory($directory);
         } catch (DaemonConnectionException $e) {
-            // Wings answers 404 or 500 for a folder that does not exist. To tell that apart from a
-            // real failure, look for the folder in its parent.
             if ($directory !== '/' && in_array($e->getStatusCode(), [404, 500], true)) {
                 $cut = strrpos($directory, '/');
                 $name = substr($directory, $cut + 1);
@@ -115,7 +93,6 @@ class Wings
         return $list;
     }
 
-    /** @return array{name: string, size: int, file: bool, modified: string}|null */
     public function stat(string $directory, string $name): ?array
     {
         $name = self::filename($name);
@@ -153,10 +130,6 @@ class Wings
         }
     }
 
-    /**
-     * Startet einen Download im Hintergrund und liefert dessen Kennung. Die Adresse muss vorher
-     * durch ExternalHttp::downloadUrl() gegangen sein (wird hier noch einmal geprueft).
-     */
     public function pull(string $url, string $directory, string $filename): string
     {
         $url = ExternalHttp::downloadUrl($url);
@@ -177,7 +150,6 @@ class Wings
         return $identifier;
     }
 
-    /** @return array<string, int> Laufende Downloads: Kennung => Fortschritt in Prozent. */
     public function downloads(): array
     {
         $data = $this->request('GET', '/files/pull', [], 'Downloads lesen');
@@ -201,11 +173,9 @@ class Wings
         try {
             $this->request('DELETE', '/files/pull/' . $identifier, [], 'Download abbrechen');
         } catch (\Throwable $e) {
-            // Der Download ist dann meist schon beendet.
         }
     }
 
-    /** @param string[] $names Dateinamen im Verzeichnis */
     public function delete(string $directory, array $names): void
     {
         $directory = self::path($directory);
@@ -220,7 +190,7 @@ class Wings
         }
     }
 
-    /** Benennt eine Datei innerhalb eines Verzeichnisses um (Ziel darf noch nicht existieren). */
+    // Benennt eine Datei innerhalb eines Verzeichnisses um (Ziel darf noch nicht existieren)
     public function rename(string $directory, string $from, string $to): void
     {
         $directory = self::path($directory);
@@ -240,7 +210,6 @@ class Wings
         }
     }
 
-    /** Liest eine kleine Textdatei; null, wenn sie fehlt oder groesser als $maxBytes ist. */
     public function read(string $path, int $maxBytes = 262144): ?string
     {
         try {
@@ -251,15 +220,10 @@ class Wings
             }
             throw $this->failed('Datei lesen', $e);
         } catch (\Throwable $e) {
-            // FileSizeTooLargeException und Aehnliches: Datei gilt als nicht lesbar.
             return null;
         }
     }
 
-    /**
-     * Pruefsumme einer Datei auf dem Server. Wings kennt keine Hashes, deshalb wird die Datei
-     * in Stuecken gelesen und hier gehasht. Null, wenn die Datei fehlt oder zu gross ist.
-     */
     public function hash(string $path, string $algorithm, int $maxBytes = 268435456): ?string
     {
         if (!in_array($algorithm, ['sha1', 'sha256', 'md5'], true)) {
@@ -295,13 +259,6 @@ class Wings
         }
     }
 
-    /**
-     * End of a text file. Wings sends the whole file from the start and ignores range
-     * requests, so a file larger than $maxRead is refused instead of being downloaded.
-     * A file that fits is streamed; only the last $keepBytes stay in memory.
-     *
-     * @return array{text: ?string, missing: bool, too_large: bool, truncated: bool, bytes: int}
-     */
     public function tail(string $path, int $keepBytes, int $maxRead = 33554432): array
     {
         $keepBytes = max(1024, $keepBytes);
@@ -370,10 +327,6 @@ class Wings
         return ['text' => self::utf8($buffer), 'missing' => false, 'too_large' => false, 'truncated' => true, 'bytes' => $size];
     }
 
-    /**
-     * One console line. The caller builds it; this only refuses control characters so a
-     * value cannot smuggle a second command (Wings writes the string plus a newline to stdin).
-     */
     public function command(string $command): void
     {
         if ($command === '' || strlen($command) > 200 || preg_match('/[\x00-\x1f\x7f]/', $command)) {
@@ -389,14 +342,6 @@ class Wings
         }
     }
 
-    /**
-     * Archive files into the given directory. Wings names the result archive-….tar.gz and
-     * blocks until it is finished, so this call waits (at most two minutes) and is not a
-     * background task step.
-     *
-     * @param string[] $names
-     * @return array{name: string, size: int}
-     */
     public function compress(string $directory, array $names): array
     {
         $directory = self::path($directory);
@@ -446,7 +391,6 @@ class Wings
         return ['name' => $archive, 'size' => max(0, (int) ($data['size'] ?? 0))];
     }
 
-    /** Zustand laut Wings: offline, starting, running, stopping. */
     public function state(): string
     {
         try {
@@ -458,7 +402,6 @@ class Wings
         return is_string($details['state'] ?? null) ? $details['state'] : 'offline';
     }
 
-    /** start, stop, restart oder kill. */
     public function power(string $action): void
     {
         if (!in_array($action, ['start', 'stop', 'restart', 'kill'], true)) {

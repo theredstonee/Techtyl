@@ -27,8 +27,6 @@ import { decorateAccount, isForeign, isHidden } from './integrate';
 import texts from '@blueprint/extensions/techtyl/i18n/theme';
 import { useLocale, useT } from '@blueprint/extensions/techtyl/i18n';
 
-// Ersetzt die Kopfleiste des Panels. Je nach data-techtyl-nav ordnet das Stylesheet dieselben
-// Elemente als Seitenleiste, Symbol-Leiste oder Leiste oben an; schmal wird daraus ein Menue.
 export default () => {
     const siteName = useStoreState((state: ApplicationStore) => state.settings.data!.name);
     const user = useStoreState((state: ApplicationStore) => state.user.data!);
@@ -102,7 +100,6 @@ export default () => {
         );
     };
 
-    // Initials until account/Avatar.tsx builds on its own (it still imports a missing dictionary)
     const initials = (user.username || '?').slice(0, 2);
     const inServers = location.pathname === '/' || location.pathname.indexOf('/server') === 0;
 

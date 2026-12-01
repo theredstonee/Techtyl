@@ -18,14 +18,12 @@ const readDismissed = (): string => {
 
 const inPreview = (): boolean => document.documentElement.getAttribute('data-techtyl-preview') === 'an';
 
-/** Announcement from the designer: card above the content, slim strip or floating card. */
 export default function AnnouncementBar({ announcement, raised }: { announcement: Announcement; raised: boolean }) {
     const t = useT(texts);
     const [state, setState] = useState<'shown' | 'leaving' | 'hidden'>(() =>
         announcement.dismissible && !inPreview() && readDismissed() === announcement.revision ? 'hidden' : 'shown'
     );
 
-    // New content (another revision) is shown again.
     useEffect(() => {
         setState(announcement.dismissible && !inPreview() && readDismissed() === announcement.revision ? 'hidden' : 'shown');
     }, [announcement.revision, announcement.dismissible]);
@@ -37,7 +35,6 @@ export default function AnnouncementBar({ announcement, raised }: { announcement
             try {
                 window.localStorage.setItem(STORAGE_KEY, announcement.revision);
             } catch (error) {
-                /* without storage it only stays hidden on this page */
             }
         }
         setState('leaving');

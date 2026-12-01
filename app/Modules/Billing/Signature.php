@@ -1,11 +1,6 @@
 <?php
-
 namespace Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Billing;
 
-/**
- * Prüft den Header "Stripe-Signature" (Schema v1): HMAC-SHA256 über "<t>.<roher Body>" mit dem
- * Webhook-Secret, Vergleich zeitkonstant, Zeitstempel höchstens 5 Minuten alt.
- */
 class Signature
 {
     public const TOLERANCE = 300;
@@ -18,7 +13,6 @@ class Signature
 
         $timestamp = null;
         $signatures = [];
-        // Reihenfolge und Anzahl der Einträge sind nicht festgelegt; unbekannte werden ignoriert.
         foreach (explode(',', $header) as $part) {
             $pair = explode('=', trim($part), 2);
             if (count($pair) !== 2) {
@@ -40,14 +34,13 @@ class Signature
         $expected = hash_hmac('sha256', $timestamp . '.' . $payload, $secret);
         $match = false;
         foreach ($signatures as $signature) {
-            // Kein vorzeitiger Abbruch: jede Signatur wird zeitkonstant verglichen.
+            // Kein vorzeitiger Abbruch: jede Signatur wird zeitkonstant verglichen
             $match = hash_equals($expected, $signature) || $match;
         }
 
         return $match;
     }
 
-    /** Erzeugt einen gültigen Header (für Tests mit selbst signierten Ereignissen). */
     public static function header(string $payload, string $secret, ?int $timestamp = null): string
     {
         $timestamp ??= time();

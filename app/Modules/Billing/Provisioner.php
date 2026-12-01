@@ -1,5 +1,4 @@
 <?php
-
 namespace Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Billing;
 
 use Pterodactyl\Models\Egg;
@@ -12,25 +11,10 @@ use Pterodactyl\Services\Deployment\AllocationSelectionService;
 use Pterodactyl\Exceptions\Service\Deployment\NoViableNodeException;
 use Pterodactyl\Exceptions\Service\Deployment\NoViableAllocationException;
 
-/**
- * Legt den Server zu einem bezahlten Abo an. Läuft nie innerhalb einer Datenbank-Transaktion
- * (Wings fragt den Server während der Installation beim Panel ab).
- *
- * Schutz vor doppeltem Anlegen:
- *  1. Der Zustand wird mit EINEM UPDATE von "none" auf "provisioning" gesetzt; nur wer diese Zeile
- *     ändert, legt an.
- *  2. Der Server trägt die eindeutige external_id "techtyl-billing-<Abo>"; ein zweiter Server mit
- *     derselben Kennung ist in der Panel-Datenbank nicht möglich. Ein vorhandener wird übernommen.
- */
 class Provisioner
 {
-    /** Nach dieser Zeit gilt ein hängender Versuch als abgebrochen. */
     public const STALE_MINUTES = 10;
 
-    /**
-     * @param bool $retry true = auch nach "failed" erneut versuchen (Admin-Aktion)
-     * @return string "done", "failed" oder "skipped" (nicht zuständig oder läuft bereits)
-     */
     public static function provision(int $subscriptionId, bool $retry = false): string
     {
         $states = $retry ? ['none', 'failed'] : ['none'];
@@ -56,7 +40,6 @@ class Provisioner
         $subscription = DB::table(Billing::SUBSCRIPTIONS)->where('id', $subscriptionId)->first();
 
         try {
-            // Gab es schon einen Versuch, der den Server angelegt, aber nicht mehr vermerkt hat?
             $server = Server::query()->where('external_id', Billing::externalId($subscriptionId))->first();
             if ($server !== null && (int) $server->owner_id !== (int) $subscription->user_id) {
                 throw new \RuntimeException('Vorhandener Server gehört einem anderen Nutzer.');
@@ -66,7 +49,6 @@ class Provisioner
             }
         } catch (\Throwable $e) {
             $noSpace = $e instanceof NoViableNodeException || $e instanceof NoViableAllocationException;
-            // Stored as a code; translated where it is shown.
             $message = $noSpace ? 'no_space' : 'error';
             Log::error('techtyl billing: Bereitstellung fehlgeschlagen', [
                 'subscription' => $subscriptionId,
@@ -94,7 +76,7 @@ class Provisioner
             throw new \RuntimeException('Paketdaten des Abos nicht lesbar.');
         }
 
-        /** @var Egg $egg */
+        // @var Egg $egg
         $egg = Egg::query()->with('variables')->findOrFail((int) $subscription->egg_id);
         $images = array_values((array) $egg->docker_images);
         if ($images === []) {
@@ -105,8 +87,6 @@ class Provisioner
             $environment[$variable->env_variable] = $variable->default_value;
         }
 
-        // Node suchen: genug Arbeitsspeicher und Speicherplatz (Panel-Dienst), eingeschränkt auf die
-        // Locations bzw. Nodes des Pakets; danach eine freie Allocation auf einem dieser Nodes.
         $nodes = app(FindViableNodesService::class)
             ->setLocations(Billing::ids($spec['location_ids'] ?? []))
             ->setMemory((int) $spec['memory'])

@@ -1,17 +1,9 @@
 <?php
-
 namespace Pterodactyl\BlueprintFramework\Extensions\{identifier};
 
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
-/**
- * Entries of the Techtyl group in the admin sidebar (views/adminnav.blade.php).
- *
- * Runs on every admin page, so it must never throw and never cost more than one cached
- * count: without Techtyl tables, without settings or without a signed-in root admin it
- * simply returns fewer entries or none.
- */
 class AdminNav
 {
     private const ROOT = '/admin/extensions/{identifier}';
@@ -21,7 +13,6 @@ class AdminNav
     private const TICKETS_WAITING_FOR_TEAM = 'open';
     private const CACHE_SECONDS = 60;
 
-    /** Module key => Font Awesome 4 icon, matching the icon set of the panel's sidebar. */
     private const MODULE_ICONS = [
         'tickets' => 'fa-life-ring',
         'billing' => 'fa-credit-card',
@@ -30,9 +21,6 @@ class AdminNav
         'assistant' => 'fa-commenting-o',
     ];
 
-    /**
-     * @return array<int, array{key: string, label: string, href: string, icon: string, active: bool, count: int, hint: string}>
-     */
     public static function items(): array
     {
         try {
@@ -77,7 +65,6 @@ class AdminNav
         }
     }
 
-    /** @return array{key: string, label: string, href: string, icon: string, active: bool, count: int, hint: string} */
     private static function item(string $key, string $href, string $icon, bool $active): array
     {
         return [
@@ -91,7 +78,6 @@ class AdminNav
         ];
     }
 
-    /** Tab of the Techtyl admin page that is open right now, or null on any other page. */
     private static function currentTab(): ?string
     {
         $request = request();
@@ -99,18 +85,12 @@ class AdminNav
             return null;
         }
 
-        // Same rule as the admin controller: anything unknown shows the design tab.
         $tab = $request->query('tab', 'design');
         $tab = is_string($tab) ? $tab : 'design';
 
         return ($tab === 'modules' || Modules::exists($tab)) ? $tab : 'design';
     }
 
-    /**
-     * Tickets whose last word came from the user, i.e. the team has to answer.
-     * One indexed count, cached for a minute. A missing table (migration not run yet) counts as 0
-     * and is cached as well, so a broken state does not query on every page view.
-     */
     private static function ticketsWaiting(): int
     {
         try {

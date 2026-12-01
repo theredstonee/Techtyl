@@ -1,5 +1,3 @@
-// Shared shapes for the server list. Folder names are plain text from the API.
-
 export type Chip = 'all' | 'running' | 'offline' | 'mine' | 'shared';
 export type FolderPick = 'all' | 'none' | number;
 export type LayoutId = 'raster' | 'liste' | 'kompakt';

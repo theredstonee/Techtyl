@@ -1,5 +1,4 @@
 <?php
-
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Database\Migrations\Migration;
@@ -7,8 +6,6 @@ use Illuminate\Database\Migrations\Migration;
 return new class () extends Migration {
     public function up(): void
     {
-        // Gespraeche je Nutzer. Der gewaehlte Server und die Zustimmung zum Mitschicken von
-        // Server-Daten gelten nur fuer dieses eine Gespraech.
         if (!Schema::hasTable('techtyl_assistant_conversations')) {
             Schema::create('techtyl_assistant_conversations', function (Blueprint $table) {
                 $table->increments('id');
@@ -23,8 +20,6 @@ return new class () extends Migration {
             });
         }
 
-        // Nachrichten eines Gespraechs. Mitgeschickte Server-Daten werden nicht gespeichert,
-        // nur ihr Umfang (context_lines).
         if (!Schema::hasTable('techtyl_assistant_messages')) {
             Schema::create('techtyl_assistant_messages', function (Blueprint $table) {
                 $table->increments('id');
@@ -43,7 +38,6 @@ return new class () extends Migration {
             });
         }
 
-        // Verbrauch je Nutzer und Tag (Zaehler fuer das Tageslimit und die Admin-Uebersicht).
         if (!Schema::hasTable('techtyl_assistant_usage')) {
             Schema::create('techtyl_assistant_usage', function (Blueprint $table) {
                 $table->increments('id');

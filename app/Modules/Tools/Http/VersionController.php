@@ -1,5 +1,4 @@
 <?php
-
 namespace Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Tools\Http;
 
 use Pterodactyl\Models\Server;
@@ -13,7 +12,6 @@ use Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Tools\Version
 use Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Tools\VersionSwitcher;
 use Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Tools\Http\Requests\VersionRequest;
 
-/** Versionswechsler: Versionen und Builds auflisten, Zusammenfassung zeigen, Wechsel starten. */
 class VersionController extends Controller
 {
     private const ID_RULE = ['required', 'string', 'regex:' . VersionSources::ID_PATTERN];
@@ -26,7 +24,6 @@ class VersionController extends Controller
         try {
             $current = ServerMeta::detect($server, $type);
         } catch (\Throwable $e) {
-            // Node nicht erreichbar: Liste trotzdem zeigen.
         }
 
         return $this->respond('techtyl_tools_versions', [

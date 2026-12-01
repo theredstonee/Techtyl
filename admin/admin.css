@@ -1,13 +1,3 @@
-/* Techtyl Admin.
-   Gestaltet den gesamten Admin-Bereich (AdminLTE 2 / Bootstrap 3) in der Techtyl-Sprache.
-   Farben je Variante stehen hier selbst (dashboard.css wird im Admin nicht geladen),
-   Akzent, Ecken, Hintergrund, Deckkraft und Unschaerfe kommen als --techtyl-* aus dem Wrapper.
-   Aufbau: 1 Schriften, 2 Variablen, 3 Grundlage, 4 Geruest, 5 Flaechen, 6 Tabellen,
-   7 Formulare, 8 Knoepfe, 9 Marken und Meldungen, 10 Reiter und Seiten, 11 Dialoge,
-   12 Blueprint, 13 Techtyl-Seite, 14 Schmale Fenster, 15 Bewegung (Konzept und Stufen stehen dort). */
-
-/* ---------- 1 Schriften (liegen in public/fonts, SIL OFL 1.1) ---------- */
-
 @font-face {
   font-family: 'Bricolage Grotesque';
   src: url('/extensions/techtyl/fonts/bricolage-grotesque-var.woff2') format('woff2');
@@ -57,10 +47,8 @@
   font-display: swap;
 }
 
-/* ---------- 2 Variablen ---------- */
+/* 2 Variablen */
 
-/* Akzent und Radius werden hier bewusst nicht gesetzt: sie kommen aus dem Wrapper
-   und wuerden sonst je nach Reihenfolge ueberschrieben. */
 :root {
   --techtyl-bg: #0f1c23;
   --techtyl-surface-c: #172a33;
@@ -118,15 +106,12 @@ body {
   --tt-surface: color-mix(in srgb, var(--techtyl-surface-c) var(--techtyl-opacity, 100%), transparent);
   --tt-raise: color-mix(in srgb, var(--techtyl-raise-c) var(--techtyl-opacity, 100%), transparent);
   --tt-glass: blur(var(--techtyl-blur, 0px));
-  /* Rand von Bedienelementen: deutlicher als die Trennlinie, damit Felder erkennbar bleiben. */
   --tt-edge: color-mix(in srgb, var(--techtyl-muted) 48%, var(--techtyl-line));
-  /* Schrift auf Akzentflaechen und Akzent als Textfarbe. Rueckfall fuer aeltere Browser. */
   --tt-ink: #1d1404;
   --tt-accent-text: color-mix(in srgb, var(--tt-accent) 72%, var(--techtyl-text));
   --tt-display: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif;
   --tt-body: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif;
   --tt-mono: 'IBM Plex Mono', Consolas, 'Liberation Mono', monospace;
-  /* Bewegung: drei Dauern, eine Kurve. --tt-ease ist die Kurzform fuer schnelle Reaktionen. */
   --tt-t1: 120ms;
   --tt-t2: 220ms;
   --tt-t3: 380ms;
@@ -134,8 +119,6 @@ body {
   --tt-ease: var(--tt-t1) var(--tt-curve);
 }
 
-/* Die Akzentfarbe ist frei waehlbar. Schrift darauf und Akzent-Text werden deshalb aus ihrer
-   Helligkeit berechnet, damit beides in jeder Variante lesbar bleibt. */
 @supports (color: oklch(from red l c h)) {
   body {
     --tt-ink: oklch(from var(--tt-accent) clamp(0.17, calc((0.66 - l) * 999), 0.99) 0.025 h);
@@ -147,14 +130,12 @@ body {
   }
 }
 
-/* ---------- 3 Grundlage ---------- */
+/* 3 Grundlage */
 
 html {
   background: var(--techtyl-bg);
 }
 
-/* Die Grundfarbe liegt auf html; body bleibt durchsichtig, damit Bild und Abdunklung
-   (body::before/::after) darunter sichtbar sind. */
 body,
 body.skin-blue {
   background-color: transparent;
@@ -166,8 +147,6 @@ body.skin-blue {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Hintergrundbild aus dem Designer, darueber die Abdunklung. Kein eigener Stapel am
-   .wrapper: Dialoge liegen in der Seite, ihr Schleier aber direkt in body. */
 body.skin-blue::before,
 body.skin-blue::after {
   content: '';
@@ -221,7 +200,6 @@ body h6 small {
   color: var(--techtyl-muted);
 }
 
-/* Verweise bleiben ruhig: Textfarbe mit feiner Linie, Akzent erst beim Ueberfahren. */
 body a {
   color: var(--techtyl-text);
   text-decoration: underline;
@@ -274,7 +252,6 @@ body ::selection {
   color: var(--tt-ink);
 }
 
-/* Tastatur-Fokus: ueberall derselbe Ring. */
 body :focus {
   outline: 0;
 }
@@ -321,7 +298,6 @@ body pre code {
   font-size: inherit;
 }
 
-/* Hilfsfarben aus AdminLTE auf die Zustandsfarben abbilden */
 body .text-muted,
 body .text-gray,
 body .help-block {
@@ -352,7 +328,6 @@ body .text-light-blue {
   color: var(--techtyl-text) !important;
 }
 
-/* Farbflaechen der Vorlage werden neutral; die Bedeutung traegt nur noch das Symbol. */
 body [class*='bg-'] {
   --tt-tone: var(--techtyl-muted);
   background-color: var(--tt-raise) !important;
@@ -395,7 +370,7 @@ body .bg-fuchsia {
   --tt-tone: var(--techtyl-muted);
 }
 
-/* ---------- 4 Geruest ---------- */
+/* 4 Geruest */
 
 /* Kopfzeile */
 body.skin-blue .main-header {
@@ -438,7 +413,6 @@ body.skin-blue .main-header .logo:hover {
   color: var(--techtyl-text);
 }
 
-/* Markenzeichen: kleines Akzent-Quadrat hinter dem Namen */
 body.skin-blue .main-header .logo::after {
   content: '';
   display: inline-block;
@@ -522,7 +496,6 @@ body.skin-blue .sidebar-menu > li.header {
   font-size: 13px;
   font-weight: 500;
   letter-spacing: 0;
-  /* Die Vorlage liefert die Gruppen in Grossbuchstaben; hier als normaler Text. */
   text-transform: lowercase;
 }
 
@@ -567,7 +540,6 @@ body.skin-blue .sidebar-menu > li.active > a {
   color: var(--techtyl-text);
 }
 
-/* Aktiv-Indikator: waechst beim Ueberfahren an und steht beim aktiven Eintrag voll. */
 body.skin-blue .sidebar-menu > li > a::before {
   content: '';
   position: absolute;
@@ -718,7 +690,7 @@ body .main-footer .pull-right {
   line-height: 1.5;
 }
 
-/* ---------- 5 Flaechen ---------- */
+/* 5 Flaechen */
 
 body .box,
 body .nav-tabs-custom > .tab-content,
@@ -769,7 +741,6 @@ body .box-header > .ion {
   line-height: 1.25;
 }
 
-/* Statt farbiger Oberkante: ein Zustandspunkt vor dem Titel, nur wo er etwas bedeutet. */
 body .box.box-danger > .box-header .box-title::before,
 body .box.box-warning > .box-header .box-title::before,
 body .box.box-success > .box-header .box-title::before {
@@ -827,7 +798,6 @@ body .well {
   padding: 16px;
 }
 
-/* Kennzahl-Kacheln (Node-Uebersicht) */
 body .info-box {
   min-height: 78px;
   display: flex;
@@ -981,7 +951,7 @@ body .progress > .progress-bar-danger {
   background: var(--techtyl-bad);
 }
 
-/* ---------- 6 Tabellen ---------- */
+/* 6 Tabellen */
 
 body .table {
   margin-bottom: 0;
@@ -1058,7 +1028,6 @@ body .table > tbody > tr.active > td {
   background: var(--tt-raise);
 }
 
-/* Einzelne Vorlagen setzen den linken Zellenabstand fest auf 15px; hier an das Raster angleichen. */
 body .table > tbody > tr > td[style*='padding-left: 15px'] {
   padding-left: 20px !important;
 }
@@ -1068,7 +1037,6 @@ body .table-responsive {
   margin-bottom: 0;
 }
 
-/* Letzte Zeile folgt der Rundung der Flaeche */
 body .box > .box-body:last-child .table > tbody:last-child > tr:last-child > td:first-child {
   border-bottom-left-radius: var(--tt-r);
 }
@@ -1103,7 +1071,7 @@ body dl dd {
   margin-bottom: 10px;
 }
 
-/* ---------- 7 Formulare ---------- */
+/* 7 Formulare */
 
 body label,
 body .control-label {
@@ -1251,7 +1219,6 @@ body .input-group-sm > .form-control {
   height: 34px;
 }
 
-/* Suche + "Create New" in den Listenkoepfen: drei Teile, ein Koerper */
 body .input-group .input-group-btn > .btn:not(:last-child) {
   border-radius: 0;
 }
@@ -1300,7 +1267,6 @@ body .has-warning .form-control {
   border-color: var(--techtyl-warn);
 }
 
-/* Checkbox und Radio ohne Huelle */
 body input[type='checkbox'],
 body input[type='radio'] {
   -webkit-appearance: none;
@@ -1371,7 +1337,6 @@ body .radio-inline {
   cursor: pointer;
 }
 
-/* Checkbox und Radio mit Huelle (.checkbox / .radio zeichnen das Kaestchen am Label) */
 body .checkbox,
 body .radio {
   margin-top: 6px;
@@ -1605,7 +1570,7 @@ body li.select2-results__option--highlighted[aria-selected='false'] > .user-bloc
   opacity: 0.75;
 }
 
-/* ---------- 8 Knoepfe ---------- */
+/* 8 Knoepfe */
 
 body .btn {
   --tt-btn-tone: var(--techtyl-line);
@@ -1694,7 +1659,6 @@ body .btn-primary.active {
   color: var(--tt-ink) !important;
 }
 
-/* Anlegen und Speichern sind in der Vorlage gruen markiert: hier dieselbe Hauptaktion. */
 body .btn-success,
 body .btn-success:focus {
   background-color: var(--tt-accent);
@@ -1710,7 +1674,6 @@ body .btn-success:active {
   color: var(--tt-ink) !important;
 }
 
-/* Warnen und Loeschen: ruhige Flaeche, die Farbe sitzt nur in Schrift und Rand. */
 body .btn-warning {
   --tt-btn-tone: var(--techtyl-warn);
 }
@@ -1737,7 +1700,6 @@ body .btn-danger:active {
   color: var(--techtyl-text) !important;
 }
 
-/* Auswahlgruppen (z. B. 2-Faktor-Pflicht): nur die gewaehlte Stufe traegt den Akzent. */
 body .btn-group[data-toggle='buttons'] > .btn,
 body .btn-group[data-toggle='buttons'] > .btn:focus {
   background-color: transparent;
@@ -1768,7 +1730,6 @@ body .btn-group[data-toggle='buttons'] > .btn:has(input:focus-visible) {
   z-index: 3;
 }
 
-/* Uebersicht: die vier Verweise auf Hilfe und Projekt sind Nebensache und bleiben neutral. */
 body .content > .row > .text-center > a > .btn,
 body .content > .row > .text-center > a > .btn:focus {
   padding: 12px 14px;
@@ -1916,9 +1877,8 @@ body .tooltip.in {
   opacity: 1;
 }
 
-/* ---------- 9 Marken und Meldungen ---------- */
+/* 9 Marken und Meldungen */
 
-/* Marken: neutrale Pille; ein Punkt zeigt den Zustand, wo es einen gibt. */
 body .label,
 body .badge,
 body tag {
@@ -1988,7 +1948,6 @@ body .callout.callout-slim {
   text-shadow: none;
 }
 
-/* Zustandspunkt wie bei den Statusanzeigen */
 body .alert::before,
 body .callout::before {
   content: '';
@@ -2071,7 +2030,6 @@ body .callout-nomargin {
   margin: 0;
 }
 
-/* Blueprint-Hinweis oben rechts (erscheint nach dem Speichern, verschwindet von selbst) */
 @keyframes techtyl-notice {
   0% {
     opacity: 0;
@@ -2115,9 +2073,8 @@ body .notification {
   pointer-events: none;
 }
 
-/* ---------- 10 Reiter und Seiten ---------- */
+/* 10 Reiter und Seiten */
 
-/* Einfache Reiter (nav-tabs) und die Reiterleisten der Detailseiten sehen gleich aus. */
 body .nav-tabs {
   display: flex;
   gap: 2px;
@@ -2382,7 +2339,7 @@ body .box-footer .pagination {
   vertical-align: middle;
 }
 
-/* ---------- 11 Dialoge ---------- */
+/* 11 Dialoge */
 
 body .modal-backdrop,
 body .sweet-overlay {
@@ -2562,7 +2519,7 @@ body .sweet-alert .la-ball-fall {
   color: var(--tt-ink);
 }
 
-/* ---------- 12 Blueprint ---------- */
+/* 12 Blueprint */
 
 body .content-header .blueprint-page-header,
 body .content .blueprint-statusbar,
@@ -2597,7 +2554,6 @@ body .content-header .blueprint-statusbar.blueprint-statusbar-warning {
   box-shadow: inset 3px 0 0 var(--techtyl-warn);
 }
 
-/* Extension-Kacheln: Symbol, Name, Version. Das weichgezeichnete Doppelbild entfaellt. */
 body .btn.extension-btn,
 body .btn.extension-btn:focus {
   position: relative;
@@ -2744,7 +2700,6 @@ body .blueprint\:push-repo::after {
   border-color: transparent transparent var(--tt-edge) transparent;
 }
 
-/* Blueprint-Dialoge bestehen aus getrennten Karten fuer Kopf, Inhalt und Fuss. */
 body .modal-content[style*='transparent'] {
   border: 0;
   box-shadow: none;
@@ -2761,9 +2716,8 @@ body .modal-content[style*='transparent'] .close {
   color: var(--techtyl-text) !important;
 }
 
-/* ---------- 13 Techtyl-Seite ---------- */
+/* 13 Techtyl-Seite */
 
-/* Einstellungen an/aus als Schalter wie in der Vorschau */
 body .techtyl-admin input[type='checkbox'] {
   width: 38px;
   height: 22px;
@@ -2804,7 +2758,7 @@ body .techtyl-admin input[type='number'].form-control {
   font-variant-numeric: tabular-nums;
 }
 
-/* ---------- 14 Schmale Fenster ---------- */
+/* 14 Schmale Fenster */
 
 @media (max-width: 991px) {
   body .content-header > .breadcrumb {
@@ -2915,15 +2869,7 @@ body .techtyl-admin input[type='number'].form-control {
   }
 }
 
-/* ---------- 15 Bewegung ---------- */
-
-/* Konzept: Flaechen steigen beim Laden kurz und gestaffelt auf (Kopf, dann Boxen zeilenweise,
-   dann Tabellenzeilen), Reaktionen auf Eingaben sind schnell (--tt-t1), Wechsel von Flaechen
-   mittel (--tt-t2), Eingaenge lang (--tt-t3). Bewegt werden nur transform und opacity; Farben
-   blenden ueber. Nichts haelt die Bedienung auf: Eingaenge blockieren keine Klicks.
-   Stufen ueber html[data-techtyl-motion]: voll = alles, dezent = nur Reaktionen,
-   aus und prefers-reduced-motion = keine Bewegung.
-   Die Eingaenge gelten ohne Attribut, weil es erst nach dem ersten Bild gesetzt wird. */
+/* 15 Bewegung */
 
 @keyframes techtyl-rise {
   from {
@@ -2965,7 +2911,6 @@ body .techtyl-admin input[type='number'].form-control {
   }
 }
 
-/* Reaktionen (voll und dezent) */
 body :focus-visible {
   animation: techtyl-focus var(--tt-t2) var(--tt-curve);
 }
@@ -2979,7 +2924,6 @@ body .tooltip.fade {
   transition: opacity var(--tt-t1) var(--tt-curve);
 }
 
-/* Eingaenge beim Laden (nur voll) */
 body .content > .row:nth-child(2) {
   --tt-row: 1;
 }
@@ -3026,7 +2970,6 @@ body .content-header {
   animation-delay: 0ms;
 }
 
-/* Verschachtelte Flaechen steigen nicht ein zweites Mal auf. */
 body .content .box .box,
 body .content .box .callout,
 body .content .box .alert,
@@ -3093,7 +3036,6 @@ body .progress > .progress-bar {
   animation: techtyl-grow-x 600ms var(--tt-curve) 200ms backwards;
 }
 
-/* Stufe dezent: keine Eingaenge, Reaktionen bleiben. */
 html[data-techtyl-motion='dezent'] body .content-header,
 html[data-techtyl-motion='dezent'] body .content .box,
 html[data-techtyl-motion='dezent'] body .content .nav-tabs-custom,
@@ -3111,7 +3053,7 @@ html[data-techtyl-motion='dezent'] body .progress > .progress-bar {
   animation: none;
 }
 
-/* Stufe aus: gar keine Bewegung. Ladesymbole drehen weiter, sonst wirkten sie eingefroren. */
+/* Ladesymbole drehen weiter, sonst wirkten sie eingefroren */
 html[data-techtyl-motion='aus'] body *:not(.fa-spin):not(.notification),
 html[data-techtyl-motion='aus'] body *::before,
 html[data-techtyl-motion='aus'] body *::after {
@@ -3146,15 +3088,6 @@ html[data-techtyl-motion='aus'] body .notification {
     transition: none !important;
   }
 }
-
-/* ==========================================================================
-   16 Admin-Uebersicht (/admin)
-   Gehoert zu views/admin/overview.blade.php und public/admin/overview.js. Alle Klassen tragen das
-   Praefix techtyl-ov-; nichts hier wirkt auf andere Admin-Seiten. Ruhige Flaechen, der Akzent nur in
-   Balken und Schnellaktionen, grosse Zahlen mit Tabellenziffern. Bewegung: Kacheln und Karten steigen
-   gestaffelt auf, Balken wachsen; "dezent" schaltet die Eingaenge ab, "aus" und
-   prefers-reduced-motion greifen ueber die allgemeinen Regeln in Abschnitt 15.
-   ========================================================================== */
 
 body .techtyl-ov[hidden],
 body [data-techtyl-ov-replaced] {
@@ -3242,7 +3175,6 @@ body .techtyl-ov-flag > .techtyl-ov-dot {
   vertical-align: 0;
 }
 
-/* Verweise im Block: ruhig wie im Rest, ohne Akzent auf ganzen Kacheln */
 body .techtyl-ov a {
   text-decoration: none;
 }
@@ -3253,7 +3185,6 @@ body .techtyl-ov a:focus-visible {
   text-decoration-color: currentColor;
 }
 
-/* Balken: Breite setzt das Skript aus data-p als --techtyl-ov-p (0 bis 1) */
 body .techtyl-ov-meter {
   position: relative;
   display: block;
@@ -3284,7 +3215,6 @@ body .techtyl-ov-meter--none {
   visibility: hidden;
 }
 
-/* Gestapelter Balken: Server nach Zustand, Anteile setzt das Skript als flex-grow */
 body .techtyl-ov-stack {
   display: flex;
   gap: 2px;
@@ -3307,7 +3237,6 @@ body .techtyl-ov-stack-part--bad {
   background: var(--techtyl-bad);
 }
 
-/* Update-Hinweis (ersetzt die Box "System Information" der Panel-Seite) */
 body .techtyl-ov-update {
   display: flex;
   align-items: center;
@@ -3349,7 +3278,6 @@ body .techtyl-ov .techtyl-ov-update-links a {
 }
 
 /* Kennzahl-Kacheln */
-/* Festes Raster (4 / 3 / 2 Spalten), damit Zeilen ruhig bleiben, egal wie viele Karten sichtbar sind */
 body .techtyl-ov-kpis {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -3386,7 +3314,6 @@ body .techtyl-ov .techtyl-ov-kpi {
     transform var(--tt-t2) var(--tt-curve);
 }
 
-/* Pfeil oben rechts: zeigt beim Ueberfahren, dass die Kachel weiterfuehrt */
 body .techtyl-ov a.techtyl-ov-kpi::after {
   content: '\2192';
   position: absolute;
@@ -3427,7 +3354,6 @@ body .techtyl-ov-kpi-label {
   color: var(--techtyl-muted);
 }
 
-/* One line, so the large figures of all tiles stay on the same height */
 body .techtyl-ov-kpi-label > span {
   min-width: 0;
   overflow: hidden;
@@ -3500,7 +3426,6 @@ body .techtyl-ov-legend {
   font-variant-numeric: tabular-nums;
 }
 
-/* Zwei Spalten: links Listen, rechts Aktionen und System */
 body .techtyl-ov-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.7fr) minmax(300px, 1fr);
@@ -3711,7 +3636,6 @@ body .techtyl-ov-table td.techtyl-ov-right {
   font-size: 13px;
 }
 
-/* Schnellaktionen: der einzige Ort mit Akzentflaechen, klein gehalten */
 body .techtyl-ov-actiongrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -3875,7 +3799,6 @@ body .techtyl-ov-sr {
   border: 0;
 }
 
-/* Weitere Kartenformen: breite Liste, eigener Text */
 body .techtyl-ov .techtyl-ov-kpi--wide {
   grid-column: span 2;
 }
@@ -3939,7 +3862,6 @@ body .techtyl-ov-nocards {
   border-radius: var(--tt-r);
 }
 
-/* Werkzeugleiste: Stand links, "Karten anpassen" rechts */
 body .techtyl-ov-toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -3958,7 +3880,6 @@ body .techtyl-ov-customize {
   margin-left: auto;
 }
 
-/* Offen: volle Breite in eigener Zeile, der Knopf bleibt rechts */
 body .techtyl-ov-customize[open] {
   flex-basis: 100%;
 }
@@ -4206,7 +4127,6 @@ body .techtyl-ov-iconpick > label > input:focus-visible + .fa {
   outline-offset: 2px;
 }
 
-/* Schmalere Fenster: eine Spalte, Reihenfolge nach Wichtigkeit */
 @media (max-width: 1199px) {
   body .techtyl-ov-grid {
     grid-template-columns: minmax(0, 1fr);
@@ -4329,7 +4249,6 @@ body .techtyl-ov-iconpick > label > input:focus-visible + .fa {
     padding: 14px;
   }
 
-  /* Tabellen werden zu Zeilen mit Beschriftung */
   body .techtyl-ov-table thead {
     position: absolute;
     width: 1px;
@@ -4409,7 +4328,6 @@ body .techtyl-ov-iconpick > label > input:focus-visible + .fa {
   }
 }
 
-/* Eingaenge (Stufe voll und ohne Attribut): Hinweis, Kacheln, dann Karten je Spalte */
 @keyframes techtyl-ov-in {
   from {
     opacity: 0;
@@ -4472,7 +4390,6 @@ body .techtyl-ov-stack {
   animation-delay: calc(220ms + var(--techtyl-ov-i, 0) * 55ms);
 }
 
-/* Stufe dezent: keine Eingaenge, Reaktionen bleiben */
 html[data-techtyl-motion='dezent'] body .techtyl-ov-update,
 html[data-techtyl-motion='dezent'] body .techtyl-ov .techtyl-ov-kpi,
 html[data-techtyl-motion='dezent'] body .techtyl-ov-card,
@@ -4482,7 +4399,6 @@ html[data-techtyl-motion='dezent'] body .techtyl-ov-stack {
   animation: none;
 }
 
-/* Stufe aus und reduzierte Bewegung: auch kein Anheben beim Ueberfahren */
 html[data-techtyl-motion='aus'] body .techtyl-ov a.techtyl-ov-kpi:hover,
 html[data-techtyl-motion='aus'] body .techtyl-ov a.techtyl-ov-kpi:focus-visible,
 html[data-techtyl-motion='aus'] body .techtyl-ov .techtyl-ov-action:active {
@@ -4496,12 +4412,6 @@ html[data-techtyl-motion='aus'] body .techtyl-ov .techtyl-ov-action:active {
     transform: none;
   }
 }
-
-/* ---------- Techtyl-Gruppe in der Seitenleiste (app/AdminNav.php) ---------- */
-
-/* Eintraege kommen aus views/adminnav.blade.php und nutzen die Regeln der Seitenleiste oben
-   (Abschnitt 4). Hier steht nur, was die Gruppe zusaetzlich braucht: der Zaehler der Tickets,
-   die auf das Team warten, und sein Ersatz in der eingeklappten Leiste. */
 
 body.skin-blue .sidebar-menu > li.techtyl-nav-item > a {
   white-space: nowrap;
@@ -4531,7 +4441,6 @@ body.skin-blue .sidebar-menu > li.techtyl-nav-item > a > .techtyl-nav-count {
 }
 
 @media (min-width: 768px) {
-  /* Eingeklappt blendet AdminLTE alle Texte aus; ein Punkt am Symbol zeigt wartende Tickets. */
   body.skin-blue.sidebar-mini.sidebar-collapse .sidebar-menu > li.techtyl-nav-item > a {
     overflow: visible;
   }

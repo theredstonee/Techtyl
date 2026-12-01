@@ -35,9 +35,6 @@ export interface PageInfo {
 
 export { fallbackIcon };
 
-// Pages Techtyl itself ships: icon and group. Routes of other extensions are
-// placed by integrate.ts (Extensions, unless their techtyl.json names a group).
-// Labels for these paths live in i18n/theme.ts.
 export const serverPages: Record<string, PageInfo> = {
     '/': { icon: faTerminal, group: 'overview' },
     '/activity': { icon: faHistory, group: 'overview' },
@@ -78,7 +75,6 @@ export const accountPages: Record<string, { icon: IconDefinition }> = {
 
 type Translate = (key: string, replace?: Record<string, string | number>) => string;
 
-// Label of a page: translated if Techtyl knows the path, otherwise the name the route brings along.
 export const pageLabel = (t: Translate, prefix: 's' | 'a', route: { path: string; name: string | undefined }): string => {
     const key = prefix + ':' + route.path;
     const text = t(key);

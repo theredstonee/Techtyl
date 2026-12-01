@@ -1,5 +1,4 @@
 <?php
-
 namespace Pterodactyl\BlueprintFramework\Extensions\{identifier}\Overview;
 
 use Illuminate\Http\RedirectResponse;
@@ -10,14 +9,9 @@ use Illuminate\Validation\ValidationException;
 use Prologue\Alerts\Facades\Alert;
 use Pterodactyl\BlueprintFramework\Extensions\{identifier}\I18n;
 
-/**
- * Saves the card layout of the admin overview. Only reachable for signed-in root admins
- * (middleware in routes.web.php), every request is a normal form post with CSRF token and
- * redirects back to /admin. Works without JavaScript: the arrow buttons post a "move".
- */
+// php), every request is a normal form post with CSRF token and redirects back to /admin
 class CardsController extends Controller
 {
-    /** Session flag that keeps the "customize" panel open after a reload. */
     public const OPEN_FLAG = 'techtyl_overview_customize';
 
     public function update(Request $request): RedirectResponse
@@ -40,7 +34,6 @@ class CardsController extends Controller
 
         try {
             if ($request->has('reset')) {
-                // Default order and visibility; the admin's own cards are kept.
                 Cards::store(['order' => [], 'hidden' => Cards::DEFAULT_HIDDEN, 'custom' => $config['custom']]);
                 Alert::success(I18n::t('overview.cards_reset_done'))->flash();
             } elseif ($request->filled('remove')) {
@@ -116,7 +109,6 @@ class CardsController extends Controller
         return self::back(true);
     }
 
-    /** @param list<string> $order */
     private static function move(array $order, string $id, string $direction): array
     {
         $index = array_search($id, $order, true);

@@ -1,6 +1,3 @@
-/* Tickets. Farben kommen aus den --techtyl-* Variablen des Designers; die Statusfarben sind
-   hier je Variante festgelegt. Bewegung richtet sich nach html[data-techtyl-motion]. */
-
 .techtyl-tickets {
   --tt-ok: #5fd39a;
   --tt-warn: #f0c24a;
@@ -35,7 +32,7 @@ html[data-techtyl-variant='papier'] .techtyl-tickets {
   color: var(--techtyl-muted);
 }
 
-/* ---------- Kopf ---------- */
+/* Kopf */
 
 .techtyl-tickets-top {
   display: flex;
@@ -69,7 +66,7 @@ html[data-techtyl-variant='papier'] .techtyl-tickets {
   overflow-wrap: anywhere;
 }
 
-/* ---------- Knoepfe und Felder ---------- */
+/* Knoepfe und Felder */
 
 .techtyl-tickets-btn {
   display: inline-flex;
@@ -159,8 +156,6 @@ html[data-techtyl-variant='papier'] .techtyl-tickets {
   font-size: 11px;
 }
 
-/* ---------- Aufteilung: Liste links, Gespraech rechts ---------- */
-
 .techtyl-tickets-grid {
   display: grid;
   grid-template-columns: minmax(280px, 340px) minmax(0, 1fr);
@@ -179,7 +174,7 @@ html[data-techtyl-variant='papier'] .techtyl-tickets {
   backdrop-filter: blur(var(--techtyl-blur, 0px));
 }
 
-/* ---------- Liste ---------- */
+/* Liste */
 
 .techtyl-tickets-tools {
   display: grid;
@@ -370,7 +365,7 @@ html[data-techtyl-variant='papier'] .techtyl-tickets {
   background: var(--techtyl-muted);
 }
 
-/* ---------- Gespraech ---------- */
+/* Gespraech */
 
 .techtyl-tickets-thread,
 .techtyl-tickets-new {
@@ -438,7 +433,6 @@ html[data-techtyl-variant='papier'] .techtyl-tickets {
   overscroll-behavior: contain;
 }
 
-/* Kurze Verlaeufe stehen unten am Eingabefeld, nicht oben im leeren Raum. */
 .techtyl-tickets-scroll > :first-child {
   margin-top: auto;
 }
@@ -531,7 +525,7 @@ html[data-techtyl-variant='papier'] .techtyl-tickets {
   background: var(--techtyl-line);
 }
 
-/* ---------- Eingabe ---------- */
+/* Eingabe */
 
 .techtyl-tickets-composer,
 .techtyl-tickets-closed {
@@ -612,7 +606,7 @@ html[data-techtyl-variant='papier'] .techtyl-tickets {
   color: var(--tt-bad);
 }
 
-/* ---------- Neues Ticket ---------- */
+/* Neues Ticket */
 
 .techtyl-tickets-form {
   display: grid;
@@ -655,7 +649,7 @@ html[data-techtyl-variant='papier'] .techtyl-tickets {
   font-size: 13px;
 }
 
-/* ---------- Hinweise, leere und ladende Zustaende ---------- */
+/* Hinweise, leere und ladende Zustaende */
 
 .techtyl-tickets-alert {
   display: flex;
@@ -745,7 +739,7 @@ html[data-techtyl-variant='papier'] .techtyl-tickets {
   width: 64%;
 }
 
-/* ---------- Bewegung ---------- */
+/* Bewegung */
 
 @keyframes techtyl-tickets-shimmer {
   from {
@@ -791,7 +785,6 @@ html[data-techtyl-variant='papier'] .techtyl-tickets {
   animation: techtyl-tickets-fade 0.25s ease both;
 }
 
-/* Wechsel des Gespraechs: Inhalt blendet weich ein. */
 .techtyl-tickets-main > * {
   animation: techtyl-tickets-fade 0.2s ease both;
 }
@@ -817,8 +810,6 @@ html[data-techtyl-motion='aus'] .techtyl-tickets *::before {
     transition: none !important;
   }
 }
-
-/* ---------- Schmale Bildschirme: erst die Liste, dann das Gespraech ---------- */
 
 @media (max-width: 900px) {
   .techtyl-tickets-grid {

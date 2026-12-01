@@ -1,19 +1,15 @@
 <?php
-
 namespace Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Auth;
 
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
-/** Einladungscodes. In der Datenbank liegt nur der SHA-256-Wert des normalisierten Codes. */
 class Invites
 {
     public const TABLE = 'techtyl_auth_invites';
 
-    /** Ohne leicht verwechselbare Zeichen (0/O, 1/I/L). */
     private const ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 
-    /** Grossbuchstaben und Ziffern, ohne Trennzeichen. */
     public static function normalize(string $code): string
     {
         return strtoupper(preg_replace('/[^A-Za-z0-9]/', '', $code) ?? '');
@@ -24,9 +20,6 @@ class Invites
         return hash('sha256', self::normalize($code));
     }
 
-    /**
-     * Legt einen Code an und liefert den Klartext (20 Zeichen, rund 99 Bit) genau einmal zurueck.
-     */
     public static function create(?string $label, int $maxUses, ?CarbonImmutable $expiresAt, ?int $createdBy): string
     {
         $raw = '';
@@ -50,7 +43,6 @@ class Invites
         return implode('-', str_split($raw, 5));
     }
 
-    /** ID eines gueltigen (nicht widerrufenen, nicht abgelaufenen, nicht aufgebrauchten) Codes oder null. */
     public static function findUsable(string $code): ?int
     {
         $normalized = self::normalize($code);
@@ -63,7 +55,6 @@ class Invites
         return $id === null ? null : (int) $id;
     }
 
-    /** Verbraucht eine Nutzung; false, wenn der Code inzwischen nicht mehr gilt. Atomar. */
     public static function consume(int $id): bool
     {
         return self::usable()->where('id', $id)->update([

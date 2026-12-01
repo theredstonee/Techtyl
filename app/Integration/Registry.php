@@ -1,5 +1,4 @@
 <?php
-
 namespace Pterodactyl\BlueprintFramework\Extensions\{identifier}\Integration;
 
 use Illuminate\Support\Facades\Cache;
@@ -8,17 +7,6 @@ use Pterodactyl\BlueprintFramework\Extensions\{identifier}\Design;
 use Pterodactyl\BlueprintFramework\Extensions\{identifier}\I18n;
 use Pterodactyl\BlueprintFramework\Libraries\ExtensionLibrary\Client\BlueprintClientLibrary;
 
-/**
- * Reads optional techtyl.json files from other Blueprint extensions and the
- * admin switches that hide those pages from the Techtyl navigation.
- *
- * A file lives at .blueprint/extensions/<extension>/private/techtyl.json
- * (the extension's data directory after Blueprint builds it). Paths are
- * discovered with glob. Nothing in the path comes from a request.
- *
- * Invalid files are ignored. A notice is written to the log. Callers get
- * empty data instead of an error.
- */
 class Registry
 {
     public const RECORD = 'nav_hidden';
@@ -33,7 +21,6 @@ class Registry
 
     private const MAX_LABEL = 40;
 
-    /** @var array<string, true> Kebab-case names. Keep in sync with dashboard/components/theme/icons.ts. */
     private const ICONS = [
         'address-book' => true,
         'address-card' => true,
@@ -119,7 +106,6 @@ class Registry
         'wrench' => true,
     ];
 
-    /** @var array<string, true> */
     private const GROUPS = [
         'manage' => true,
         'configure' => true,
@@ -127,12 +113,6 @@ class Registry
         'extensions' => true,
     ];
 
-    /**
-     * Normalised integration maps for the client bootstrap.
-     * Empty maps are objects so JSON encodes {} rather than [].
-     *
-     * @return array{server: \stdClass, account: \stdClass}
-     */
     public static function forClient(): array
     {
         $data = self::cached();
@@ -143,12 +123,6 @@ class Registry
         ];
     }
 
-    /**
-     * Pages the administrator turned off, plus whole extensions that have
-     * no integration file and were turned off. Default is nothing hidden.
-     *
-     * @return array{extensions: list<string>, pages: list<string>}
-     */
     public static function hidden(): array
     {
         $empty = ['extensions' => [], 'pages' => []];
@@ -196,11 +170,6 @@ class Registry
         ];
     }
 
-    /**
-     * Rows for the admin box. ok is false only when the list could not be built.
-     *
-     * @return array{ok: bool, rows: list<array{key: string, identifier: string, side: string, path: string, name: string}>}
-     */
     public static function catalog(): array
     {
         try {
@@ -212,15 +181,6 @@ class Registry
         }
     }
 
-    /**
-     * Updates nav_hidden from the admin form.
-     * $present is every row the form showed. $visible is the checked ones.
-     * Rows that were not on the form keep their previous state.
-     *
-     * @param list<mixed> $present
-     * @param list<mixed> $visible
-     * @return 'saved'|'unavailable'|'invalid'
-     */
     public static function saveVisible(array $present, array $visible): string
     {
         if (count($present) > 500 || count($visible) > 500) {
@@ -306,9 +266,6 @@ class Registry
         return 'saved';
     }
 
-    /**
-     * @return array{ok: bool, rows: list<array{key: string, identifier: string, side: string, path: string, name: string}>}
-     */
     private static function buildCatalog(): array
     {
         $data = self::cached();
@@ -360,7 +317,6 @@ class Registry
         return ['ok' => true, 'rows' => $rows];
     }
 
-    /** @return array{server: array<string, array<string, mixed>>, account: array<string, array<string, mixed>>, pages: list<array<string, mixed>>} */
     private static function cached(): array
     {
         try {
@@ -374,7 +330,6 @@ class Registry
         return is_array($data) ? $data : self::emptyScan();
     }
 
-    /** @return array{server: array<string, array<string, mixed>>, account: array<string, array<string, mixed>>, pages: list<array<string, mixed>>} */
     private static function scan(): array
     {
         $result = self::emptyScan();
@@ -410,7 +365,6 @@ class Registry
         return $result;
     }
 
-    /** @param array{server: array<string, array<string, mixed>>, account: array<string, array<string, mixed>>, pages: list<array<string, mixed>>} $result */
     private static function readExtension(string $id, string $path, array &$result): void
     {
         if (!is_file($path)) {
@@ -483,10 +437,6 @@ class Registry
         }
     }
 
-    /**
-     * @param array<string, mixed> $entry
-     * @return array{merged: array<string, mixed>, label: array<string, string>}
-     */
     private static function normaliseEntry(string $id, string $side, array $entry): array
     {
         $label = [];
@@ -519,7 +469,6 @@ class Registry
         return ['merged' => $merged, 'label' => $label];
     }
 
-    /** @param array<string, array<string, mixed>> $entries */
     private static function exportSide(array $entries): \stdClass
     {
         $out = [];
@@ -556,7 +505,6 @@ class Registry
         return (object) $out;
     }
 
-    /** @return list<string> */
     private static function extensionIds(): array
     {
         $ids = [];
@@ -594,7 +542,6 @@ class Registry
         return count($keys) > 200 ? array_slice($keys, 0, 200) : $keys;
     }
 
-    /** @param array<string, mixed> $label */
     private static function displayName(array $label, string $path): string
     {
         try {
@@ -612,7 +559,6 @@ class Registry
         return $text !== '' ? $text : $path;
     }
 
-    /** @return array{server: array<string, array<string, mixed>>, account: array<string, array<string, mixed>>, pages: list<array<string, mixed>>} */
     private static function emptyScan(): array
     {
         return ['server' => [], 'account' => [], 'pages' => []];
@@ -714,7 +660,7 @@ class Registry
                 'reason' => $reason,
             ]);
         } catch (\Throwable $e) {
-            // A logging failure must not take the navigation or the admin page down.
+            // A logging failure must not take the navigation or the admin page down
         }
     }
 }

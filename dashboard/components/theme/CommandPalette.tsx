@@ -43,7 +43,6 @@ const matches = (command: Command, words: string[]) => {
 
 const sectionOrder = ['this', 'servers', 'pages'];
 
-// Same order as the server navigation. `order` from an integration file sorts inside a group.
 const groupRank: Record<string, number> = {
     overview: 0,
     manage: 1,
@@ -52,7 +51,6 @@ const groupRank: Record<string, number> = {
     extensions: 4,
 };
 
-// Strg+K: Seiten, Server und Aktionen suchen und mit der Tastatur ausloesen.
 export default ({ onClose, onSignOut }: { onClose: () => void; onSignOut: () => void }) => {
     const history = useHistory();
     const location = useLocation();
@@ -78,7 +76,6 @@ export default ({ onClose, onSignOut }: { onClose: () => void; onSignOut: () => 
         };
     }, []);
 
-    // Serversuche ueber die API des Panels, kurz verzoegert
     useEffect(() => {
         let active = true;
         const text = query.trim();

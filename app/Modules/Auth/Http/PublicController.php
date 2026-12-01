@@ -1,5 +1,4 @@
 <?php
-
 namespace Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Auth\Http;
 
 use Illuminate\Http\JsonResponse;
@@ -10,7 +9,7 @@ use Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Auth\Config;
 
 class PublicController extends Controller
 {
-    /** Was die Anmeldeseite wissen muss: welche Wege es gibt und der oeffentliche Site-Key. */
+    // Was die Anmeldeseite wissen muss: welche Wege es gibt und der oeffentliche Site-Key
     public function config(): JsonResponse
     {
         $providers = [];

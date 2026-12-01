@@ -99,7 +99,6 @@ const Page = ({ meta, server }: { meta: ToolsMeta; server: string }) => {
                 return;
             }
         } else if (useConsole) {
-            // Console while the server is running.
         } else if (!useFile) {
             push('danger', data && (data.state === 'starting' || data.state === 'stopping') ? t('players_wait') : running ? t('players_no_console') : t('players_no_files'));
 

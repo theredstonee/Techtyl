@@ -138,7 +138,6 @@ export const getTicket = async (id: number): Promise<Ticket> => {
     return toTicket(data);
 };
 
-/** Ohne Bilder als JSON, mit Bildern als Formular (der Browser setzt dann die Begrenzung selbst). */
 const payload = (fields: Record<string, string>, files: File[]): FormData | Record<string, string> => {
     if (files.length === 0) return fields;
     const form = new FormData();
@@ -180,7 +179,6 @@ export const reopenTicket = async (id: number): Promise<Ticket> =>
 
 export type Translate = (key: string, replace?: Record<string, string | number>) => string;
 
-/** Fehlermeldung fuer Menschen: sagt, was los ist und was man tun kann. */
 export const explain = (t: Translate, error: any, fallback: string): string => {
     const status = error && error.response ? error.response.status : 0;
     if (status === 429) return t('err_too_fast');

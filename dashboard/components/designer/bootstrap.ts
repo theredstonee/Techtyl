@@ -1,9 +1,6 @@
 import http from '@/api/http';
 import { isHttpUrl } from './markdown';
 
-// Data from GET /api/client/extensions/techtyl/bootstrap that the designer parts need.
-// Loaded once per page load and shared; refreshBootstrap() forces a new request.
-
 export const VARIANTS = ['werft', 'papier', 'hafen', 'kiefer'] as const;
 export const NAVIGATION = ['sidebar', 'icons', 'top'] as const;
 export const SERVER_LAYOUTS = ['raster', 'liste', 'kompakt'] as const;
@@ -112,8 +109,6 @@ const cleanText = (value: unknown, max: number, multiline: boolean): string => {
     return out;
 };
 
-// Same checks as on the server, applied again to anything that reaches the dashboard
-// (bootstrap data and the designer preview event).
 export const cleanAnnouncement = (value: any): Announcement | null => {
     if (!value || typeof value !== 'object') return null;
     const text = cleanText(value.text, 600, true);
@@ -147,7 +142,6 @@ export const cleanLinks = (value: any): LinkSet | null => {
     };
 };
 
-// Image addresses for CSS: own panel paths or https, without characters that break out of url("...").
 export const imageValue = (url: unknown): string | null => {
     if (typeof url !== 'string' || url === '' || url.length > 500) return null;
     if (/["'()\\<>\s]/.test(url)) return null;
@@ -158,7 +152,6 @@ export const imageValue = (url: unknown): string | null => {
 const knownScene = (value: unknown): value is string =>
     value === 'auto' || value === 'none' || (typeof value === 'string' && (SCENES as readonly string[]).includes(value));
 
-// Full designs always carry a scene. A stored row from before the setting existed behaves as auto.
 const withScene = (design: any): Design => {
     if (!design || typeof design !== 'object') return design;
     if (knownScene(design.scene)) return design;

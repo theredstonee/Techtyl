@@ -1,12 +1,6 @@
 import http from '@/api/http';
 import { fallbackLocale } from '@blueprint/extensions/techtyl/i18n';
 
-/*
- * Turnstile auf den Anmeldeseiten des Panels. Das Widget liefert ein Token; ein Interceptor
- * haengt es an POST /auth/login und POST /auth/password. Der Server prueft es verbindlich,
- * dieser Code transportiert es nur.
- */
-
 const SCRIPT = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
 const FIELD = 'cf-turnstile-response';
 const PROTECTED = ['/auth/login', '/auth/password'];
@@ -59,7 +53,6 @@ const loadScript = (): Promise<TurnstileApi> => {
     return scriptPromise;
 };
 
-/** Zeigt das Widget im Element an. onProblem meldet, wenn es nicht geladen oder geloest werden kann. */
 export const mountWidget = (element: HTMLElement, siteKey: string, onProblem: (problem: boolean) => void): (() => void) => {
     let cancelled = false;
 
@@ -93,14 +86,13 @@ export const mountWidget = (element: HTMLElement, siteKey: string, onProblem: (p
             try {
                 turnstile.remove(widget);
             } catch (error) {
-                /* Widget war schon weg */
+                // Widget war schon weg
             }
         }
         widget = null;
     };
 };
 
-/** Wartet kurz auf ein Token; ohne Token geht die Anfrage leer hinaus und der Server lehnt ab. */
 const takeToken = (): Promise<string> => {
     if (token) {
         const value = token;
@@ -126,7 +118,6 @@ const takeToken = (): Promise<string> => {
 const isProtected = (method?: string, url?: string): boolean =>
     (method || '').toLowerCase() === 'post' && PROTECTED.indexOf(url || '') !== -1;
 
-/** Jedes Token gilt nur einmal: nach einer geschuetzten Anfrage ein neues holen. */
 const renew = (method?: string, url?: string) => {
     if (!isProtected(method, url)) return;
     token = '';
@@ -135,12 +126,10 @@ const renew = (method?: string, url?: string) => {
         try {
             turnstile.reset(widget);
         } catch (error) {
-            /* naechster Seitenaufruf rendert neu */
         }
     }
 };
 
-/** Haengt das Token an die geschuetzten Anfragen. Rueckgabe: Funktion zum Entfernen. */
 export const attachToken = (): (() => void) => {
     const request = http.interceptors.request.use((config) => {
         if (!isProtected(config.method, config.url)) {

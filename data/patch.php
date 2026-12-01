@@ -1,21 +1,5 @@
 <?php
-
-/*
- * Techtyl: tauscht bei der Installation gezielt Bausteine des Panels gegen eigene aus.
- *
- *   php patch.php apply     Originale sichern, Ersetzungen aus patches.json anwenden
- *   php patch.php restore   alle gesicherten Originale zurueckschreiben
- *   php patch.php status    Zustand jeder Ersetzung ausgeben
- *
- * Arbeitsverzeichnis ist der Panel-Ordner. Jede Ersetzung ist ein exakter Textaustausch
- * (kein regulaerer Ausdruck). Findet sich der Suchtext nicht genau einmal, bleibt die Datei
- * unveraendert und das Panel behaelt an dieser Stelle sein normales Aussehen.
- *
- * Sicherungen liegen in .blueprint/extensions/techtyl/private/.backup/<pfad>. Wurde eine Datei
- * seit dem letzten Lauf von aussen veraendert (Panel- oder Blueprint-Update), wird sie als neues
- * Original gesichert, statt sie mit einer veralteten Sicherung zu ueberschreiben.
- */
-
+// Mit apply, restore oder status aufrufen; extern geänderte Dateien nie überschreiben
 $mode = $argv[1] ?? 'status';
 $panel = getcwd();
 $private = $panel . '/.blueprint/extensions/techtyl/private';
@@ -30,7 +14,6 @@ function techtyl_out(string $line): void
 
 function techtyl_safe_path(string $relative): ?string
 {
-    // Nur Dateien unterhalb von resources/ oder app/ des Panels, ohne Ausbruch aus dem Ordner.
     if (!preg_match('#^(resources|app)/[A-Za-z0-9_./-]+$#', $relative) || str_contains($relative, '..')) {
         return null;
     }
@@ -58,8 +41,6 @@ if ($mode === 'restore') {
         if (techtyl_safe_path($relative) === null || !is_file($backup)) {
             continue;
         }
-        // Nur zurueckschreiben, wenn die Datei noch unseren Stand hat; sonst wurde sie inzwischen
-        // von aussen ersetzt und ist bereits wieder ein Original.
         if (is_file($target) && hash_file('sha256', $target) !== ($info['patched'] ?? '')) {
             techtyl_out("uebersprungen (seitdem veraendert): $relative");
             continue;
@@ -74,7 +55,7 @@ if ($mode === 'restore') {
     exit(0);
 }
 
-// patches.json plus jede Datei in patches/*.json (je Bereich eine eigene Liste).
+// Listen laden
 $files = array_merge(is_file($listFile) ? [$listFile] : [], glob(__DIR__ . '/patches/*.json') ?: []);
 $list = [];
 foreach ($files as $file) {
@@ -88,7 +69,7 @@ foreach ($files as $file) {
     }
 }
 
-// Ersetzungen je Datei sammeln.
+// Nach Datei gruppieren
 $byFile = [];
 foreach ($list as $index => $patch) {
     $relative = is_array($patch) ? techtyl_safe_path((string) ($patch['file'] ?? '')) : null;
@@ -114,7 +95,6 @@ foreach ($byFile as $relative => $patches) {
     $currentHash = hash('sha256', $current);
     $known = $state[$relative] ?? null;
 
-    // Original bestimmen: vorhandene Sicherung, solange die Datei noch unseren letzten Stand hat.
     if ($known !== null && is_file($backup) && $currentHash === ($known['patched'] ?? null)) {
         $original = (string) file_get_contents($backup);
     } else {
@@ -148,7 +128,7 @@ foreach ($byFile as $relative => $patches) {
     }
 }
 
-// Dateien, die nicht mehr in der Liste stehen, auf das Original zuruecksetzen.
+// Verwaiste zurücksetzen
 if ($mode === 'apply') {
     foreach (array_keys($state) as $relative) {
         if (isset($byFile[$relative])) {

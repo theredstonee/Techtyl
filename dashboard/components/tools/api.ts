@@ -1,15 +1,8 @@
 import http, { httpErrorToHuman } from '@/api/http';
 import { tt } from './text';
 
-/*
- * Client der Server-Werkzeuge (/api/client/extensions/techtyl/tools/servers/<uuid>/...).
- * Weitere Seiten (Spieler, Welten, Eigenschaften, Logs) nutzen getMeta(), die Vorgaenge und
- * request() fuer eigene Endpunkte.
- */
-
 const base = (server: string) => `/api/client/extensions/techtyl/tools/servers/${server}`;
 
-/** GET/POST auf einen Endpunkt der Werkzeuge; liefert die "attributes" der Antwort. */
 export const request = async <T>(server: string, method: 'get' | 'post', path: string, data?: Record<string, unknown>): Promise<T> => {
     const response =
         method === 'get'
@@ -19,7 +12,6 @@ export const request = async <T>(server: string, method: 'get' | 'post', path: s
     return (response.data ? response.data.attributes : undefined) as T;
 };
 
-/** Fehlermeldung fuer Menschen; ohne Antwort des Servers ein Hinweis auf die Verbindung. */
 export const explain = (error: unknown, fallback?: string): string => {
     const anyError = error as { response?: { status?: number; data?: unknown } };
     if (!anyError || !anyError.response) {
@@ -48,7 +40,7 @@ export const statusOf = (error: unknown): number => {
     return (anyError && anyError.response && anyError.response.status) || 0;
 };
 
-/* ------------------------------------------------------------------ Meta */
+// Meta
 
 export type ToolKey = 'content' | 'versions' | 'players' | 'worlds' | 'properties' | 'logs';
 
@@ -69,7 +61,7 @@ export interface ToolsMeta {
 
 export const getMeta = (server: string) => request<ToolsMeta>(server, 'get', '/meta');
 
-/* ------------------------------------------------------------------ Vorgaenge */
+// Vorgaenge
 
 export interface ToolsTask {
     uuid: string;
@@ -94,7 +86,7 @@ export interface TaskOverview {
 export const getTasks = (server: string) => request<TaskOverview>(server, 'get', '/tasks');
 export const getTask = (server: string, uuid: string) => request<ToolsTask>(server, 'get', `/tasks/${uuid}`);
 
-/* ------------------------------------------------------------------ Plugins und Mods */
+// Plugins und Mods
 
 export interface ContentFilters {
     kind: 'plugin' | 'mod';
@@ -238,7 +230,7 @@ export const updateContent = (server: string, file: string) => request<ToolsTask
 
 export const removeContent = (server: string, file: string) => request<void>(server, 'post', '/content/remove', { file });
 
-/* ------------------------------------------------------------------ Versionen */
+// Versionen
 
 export interface VersionEntry {
     id: string;
@@ -354,11 +346,10 @@ export const previewSoftware = (server: string, loader: string, game: string, bu
 export const switchSoftware = (server: string, loader: string, game: string, build: string, confirm: string, backup: boolean, start: boolean) =>
     request<ToolsTask>(server, 'post', '/software/switch', { loader, game, build, confirm, backup, start });
 
-/** Server ueber die Panel-API schalten (start, stop, restart). */
 export const sendPower = (server: string, signal: 'start' | 'stop' | 'restart') =>
     http.post(`/api/client/servers/${server}/power`, { signal });
 
-/* ------------------------------------------------------------------ Eigenschaften */
+// Eigenschaften
 
 export interface PropertyField {
     key: string;
@@ -394,7 +385,7 @@ export const getProperties = (server: string) => request<PropertiesView>(server,
 export const saveProperties = (server: string, changes: Record<string, string>, create: boolean) =>
     request<PropertiesSave>(server, 'post', '/properties', { changes, create });
 
-/* ------------------------------------------------------------------ Logs */
+// Logs
 
 export interface LogView {
     file: string;
@@ -426,7 +417,7 @@ export const getCrash = (server: string, file: string) => request<LogView>(serve
 
 export const shareLog = (server: string, content: string) => request<LogShare>(server, 'post', '/logs/share', { content });
 
-/* ------------------------------------------------------------------ Spieler */
+// Spieler
 
 export interface PlayerRow {
     name: string;
@@ -482,7 +473,7 @@ export const playerCommand = (server: string, action: PlayerAction, player: stri
 export const playerFile = (server: string, action: PlayerAction, player: string, reason: string) =>
     request<{ ok: boolean; via: string }>(server, 'post', '/players/files', { action, player, reason });
 
-/* ------------------------------------------------------------------ Welten */
+// Welten
 
 export interface WorldRow {
     folder: string;

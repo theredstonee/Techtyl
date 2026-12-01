@@ -1,14 +1,9 @@
 <?php
-
 namespace Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Tools;
 
 use Pterodactyl\Models\Server;
 use Illuminate\Support\Facades\Log;
 
-/**
- * Minecraft Server List Ping (1.7 and newer) from the panel to this server's own allocation.
- * The host and port come only from the allocation record. Any failure is "unknown".
- */
 final class ServerListPing
 {
     private const TIMEOUT = 3;
@@ -17,7 +12,6 @@ final class ServerListPing
 
     private const MAX_PACKET = 65536;
 
-    /** @return array{status: string, online: ?int, max: ?int, sample: array<int, array{name: string, uuid: ?string}>} */
     public static function query(Server $server): array
     {
         $unknown = self::unknown();
@@ -40,13 +34,11 @@ final class ServerListPing
         return self::ping($server, $host, $port);
     }
 
-    /** @return array{status: string, online: ?int, max: ?int, sample: array<int, array{name: string, uuid: ?string}>} */
     public static function unknown(): array
     {
         return ['status' => 'unknown', 'online' => null, 'max' => null, 'sample' => []];
     }
 
-    /** Unsigned VarInt used by the Minecraft protocol. */
     public static function varInt(int $value): string
     {
         $out = '';
@@ -78,7 +70,6 @@ final class ServerListPing
         return $host;
     }
 
-    /** @return array{status: string, online: ?int, max: ?int, sample: array<int, array{name: string, uuid: ?string}>} */
     private static function ping(Server $server, string $host, int $port): array
     {
         $errno = 0;
@@ -119,7 +110,6 @@ final class ServerListPing
         }
     }
 
-    /** @return array{status: string, online: ?int, max: ?int, sample: array<int, array{name: string, uuid: ?string}>}|null */
     private static function parse(string $payload): ?array
     {
         $offset = 0;
@@ -168,7 +158,7 @@ final class ServerListPing
         return null;
     }
 
-    /** @param resource $socket */
+    // @param resource $socket
     private static function readVarInt($socket): ?int
     {
         $result = 0;
@@ -206,7 +196,7 @@ final class ServerListPing
         return null;
     }
 
-    /** @param resource $socket */
+    // @param resource $socket
     private static function readExact($socket, int $length): ?string
     {
         $data = '';

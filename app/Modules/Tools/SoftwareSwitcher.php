@@ -1,5 +1,4 @@
 <?php
-
 namespace Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Tools;
 
 use Pterodactyl\Models\Egg;
@@ -18,16 +17,7 @@ use Pterodactyl\Services\Servers\ReinstallServerService;
 use Pterodactyl\Services\Servers\StartupModificationService;
 use Pterodactyl\BlueprintFramework\Extensions\{identifier}\I18n;
 
-/**
- * Software switch (task "software.switch").
- *
- * A user picks a loader type. The server resolves that type to the single allowed egg
- * (lowest id). Nothing is deleted: plugins/ or mods/ are renamed aside, and the old jar
- * is renamed. Egg, nest, startup, image and variables are written through the panel's
- * StartupModificationService inside a transaction. The egg install script then runs.
- * A step never waits. Expected failures call fail(), they do not throw, so the task is
- * not retried into a second rename.
- */
+// A step never waits
 final class SoftwareSwitcher
 {
     public const STEPS = [
@@ -39,7 +29,7 @@ final class SoftwareSwitcher
         'install' => 'step_reinstall',
     ];
 
-    /** Variable => value key. Every one of these must exist on the target egg and be editable. */
+    // Every one of these must exist on the target egg and be editable
     private const REQUIRED = [
         'paper' => ['MINECRAFT_VERSION' => 'game', 'BUILD_NUMBER' => 'build', 'SERVER_JARFILE' => 'jar'],
         'folia' => ['MINECRAFT_VERSION' => 'game', 'BUILD_NUMBER' => 'build', 'SERVER_JARFILE' => 'jar'],
@@ -50,12 +40,10 @@ final class SoftwareSwitcher
         'neoforge' => ['NEOFORGE_VERSION' => 'neoforge_version', 'SERVER_JARFILE' => 'jar'],
     ];
 
-    /** Set when the egg has them. A locked or illegal value refuses the switch. */
     private const OPTIONAL = [
         'neoforge' => ['MC_VERSION' => 'game', 'MINECRAFT_VERSION' => 'game'],
     ];
 
-    /** Cleared so a stale download URL cannot override the installer. Not user-editable on stock eggs. */
     private const CLEAR = [
         'paper' => ['DL_PATH'],
         'folia' => ['DL_PATH'],
@@ -63,7 +51,6 @@ final class SoftwareSwitcher
 
     private const INSTALL_TIMEOUT = 1500;
 
-    /** What the versions page needs before it offers a switch. Reading does not change the server. */
     public static function describe(Server $server, User $user): array
     {
         $type = ServerTypes::forServer($server)['type'];
@@ -145,11 +132,7 @@ final class SoftwareSwitcher
         ];
     }
 
-    /**
-     * Read-only plan. The browser never sends an egg id. internal is removed by the controller.
-     *
-     * @return array<string, mixed>
-     */
+    // The browser never sends an egg id
     public static function plan(Server $server, User $user, string $loader, string $game, string $build): array
     {
         $from = ServerTypes::forServer($server)['type'];
@@ -488,7 +471,6 @@ final class SoftwareSwitcher
                         return;
                     }
                     $state['egg_changed'] = true;
-                    // The egg (and so the server type) changed: forget the cached detection right away.
                     ServerMeta::flush($server);
                 }
                 if (empty($state['install_triggered'])) {
@@ -538,7 +520,6 @@ final class SoftwareSwitcher
                     self::activity($task);
                     $result = self::outcome($task, true);
                     $result['started'] = $started;
-                    // The jar was replaced by the install script: detect the version again on the next read.
                     ServerMeta::flush($fresh);
                     $task->done($result);
 
@@ -569,7 +550,6 @@ final class SoftwareSwitcher
         $task->result = self::outcome($task, false);
     }
 
-    /** @return array{0: string, 1: array<string, string|int>}|null */
     private static function validate(TaskContext $task, bool $afterMove = false): ?array
     {
         $server = $task->server;
@@ -598,7 +578,6 @@ final class SoftwareSwitcher
         if (!in_array($loader, ServerTypes::SOFTWARE, true) || !in_array($from, ServerTypes::SOFTWARE, true)) {
             return ['software_not_offered', []];
         }
-        // After the egg write, the server already is the target loader. Don't treat that as "same".
         if (!$afterMove && $from === $loader) {
             return ['software_same', []];
         }
@@ -608,7 +587,6 @@ final class SoftwareSwitcher
         }
         $blocked = self::serverBlock($server);
         if ($blocked !== null && !($afterMove && $blocked === 'server_installing' && !empty($payload['state']['install_triggered']))) {
-            // A server we already set to installing is past this check. Any other block still stops us.
             if (!$afterMove || empty($payload['state']['egg_changed'])) {
                 return [$blocked, []];
             }
@@ -659,10 +637,7 @@ final class SoftwareSwitcher
         return null;
     }
 
-    /**
-     * Rename, never delete. One stamp per task. An existing .techtyl-backup is left in place.
-     * Returns an error key, or null when every planned rename is done.
-     */
+    // Rename, never delete
     private static function moveAside(TaskContext $task): ?string
     {
         $state = &$task->payload['state'];
@@ -735,7 +710,6 @@ final class SoftwareSwitcher
         return null;
     }
 
-    /** Writes egg, nest, startup, image and variables. Throws to roll the transaction back. */
     private static function configure(TaskContext $task): void
     {
         $server = $task->server;
@@ -795,10 +769,6 @@ final class SoftwareSwitcher
         $task->payload['state']['image_changed'] = $image !== null && $image !== $beforeImage;
     }
 
-    /**
-     * @param array<string, string> $extra
-     * @return array{ok: bool, error: ?string, params: array<string, string>, environment: array<string, string>, variables: array<int, array<string, mixed>>, jar: string, required: array<string, string>}
-     */
     private static function assess(Server $server, Egg $egg, string $loader, string $game, string $build, array $extra): array
     {
         $fail = function (string $key, array $params = []) {
@@ -890,13 +860,6 @@ final class SoftwareSwitcher
         return null;
     }
 
-    /**
-     * Desired image is the smallest Java on the target egg that is new enough.
-     * The current image is kept when it is already that image. Without the image
-     * permission, only the egg default is acceptable, and only when it is the desired one.
-     *
-     * @return array{ok: bool, error: string, params: array<string, int|string>, image: ?string, keep: bool, label: string, from_label: string}
-     */
     private static function imageChoice(Server $server, Egg $egg, User $user, int $required): array
     {
         $images = is_array($egg->docker_images) ? $egg->docker_images : [];
@@ -944,7 +907,6 @@ final class SoftwareSwitcher
         return ['ok' => false, 'error' => 'software_image_default', 'params' => ['java' => $required], 'image' => null, 'keep' => false, 'label' => '', 'from_label' => $fromLabel];
     }
 
-    /** @return array<int, string> */
     private static function folders(string $from, string $to): array
     {
         $fromPlugin = in_array($from, ServerTypes::PLUGIN_LOADERS, true);
@@ -1007,7 +969,6 @@ final class SoftwareSwitcher
         return null;
     }
 
-    /** @return array{possible: bool, reason: ?string, used: int, limit: int} */
     private static function backupState(Server $server, User $user): array
     {
         $limit = (int) $server->backup_limit;
@@ -1039,7 +1000,6 @@ final class SoftwareSwitcher
         return mb_strtolower($typed) === mb_strtolower($word);
     }
 
-    /** @param array<int, string> $moved */
     private static function remember(array $moved, string $name): array
     {
         if (!in_array($name, $moved, true)) {
@@ -1049,7 +1009,6 @@ final class SoftwareSwitcher
         return $moved;
     }
 
-    /** @return array<string, array{name: string, file: bool}> */
     private static function listing(Wings $wings): array
     {
         $map = [];
@@ -1060,7 +1019,6 @@ final class SoftwareSwitcher
         return $map;
     }
 
-    /** @param array<string, string|int> $params */
     private static function stop(TaskContext $task, string $key, array $params = []): void
     {
         self::maybeRestart($task);
@@ -1087,7 +1045,6 @@ final class SoftwareSwitcher
         }
     }
 
-    /** @return array<string, mixed> */
     private static function outcome(TaskContext $task, bool $ok): array
     {
         $payload = $task->payload;

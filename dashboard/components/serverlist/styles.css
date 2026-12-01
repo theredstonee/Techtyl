@@ -1,7 +1,3 @@
-/* Server list toolbar, card controls, folder menu and dialogs.
-   The menu, dialog and bulk bar are portaled to the document body, so their
-   rules cannot live only under .techtyl-toolbar. */
-
 .techtyl-toolbar {
   display: flex;
   flex-direction: column;

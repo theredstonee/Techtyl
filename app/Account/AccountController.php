@@ -1,5 +1,4 @@
 <?php
-
 namespace Pterodactyl\BlueprintFramework\Extensions\{identifier}\Account;
 
 use Illuminate\Http\Request;
@@ -24,20 +23,14 @@ use Pterodactyl\BlueprintFramework\Extensions\{identifier}\Settings;
 use Pterodactyl\BlueprintFramework\Extensions\{identifier}\ImageRejected;
 use Pterodactyl\BlueprintFramework\Extensions\{identifier}\ImageProcessor;
 
-/**
- * Kontobereich unter /api/client/extensions/techtyl/account. Alles bezieht sich auf den
- * angemeldeten Nutzer; fremde Konten lassen sich hier weder lesen noch aendern. E-Mail, Passwort,
- * Zwei-Faktor, API- und SSH-Schluessel laufen weiter ueber die Client-API des Panels.
- */
 class AccountController extends Controller
 {
     private const MAX_LOOKUP = 100;
     private const NAME_RULES = ['required', 'string', 'min:1', 'max:191', 'regex:/^[^\p{Cc}\p{Cf}<>]+$/u'];
 
-    /** Alles, was die Kontoseiten beim Start brauchen. */
     public function me(Request $request): JsonResponse
     {
-        /** @var User $user */
+        // @var User $user
         $user = $request->user();
         $settings = AccountSettings::get();
         $avatar = Avatar::describe($user->id);
@@ -59,7 +52,6 @@ class AccountController extends Controller
                 'permissions' => [
                     'upload_avatar' => $settings['uploads'],
                     'change_name' => $settings['names'],
-                    // Das Panel laesst Benutzernamen nur vom Admin aendern; daran aendert Techtyl nichts.
                     'change_username' => false,
                 ],
                 'limits' => [
@@ -77,7 +69,6 @@ class AccountController extends Controller
         ]);
     }
 
-    /** Vor- und Nachname aendern, nur wenn der Admin das erlaubt. */
     public function updateProfile(Request $request): JsonResponse
     {
         if (!AccountSettings::get()['names']) {
@@ -96,7 +87,7 @@ class AccountController extends Controller
             'last_name.string' => I18n::t('account.last_name_required'),
         ]);
 
-        /** @var User $user */
+        // @var User $user
         $user = $request->user();
         $old = trim($user->name_first . ' ' . $user->name_last);
         $first = trim($data['first_name']);
@@ -140,7 +131,7 @@ class AccountController extends Controller
             throw new HttpException(500, I18n::t('account.image_failed'));
         }
 
-        /** @var User $user */
+        // @var User $user
         $user = $request->user();
         try {
             $previous = DB::transaction(function () use ($user, $name) {
@@ -165,7 +156,7 @@ class AccountController extends Controller
 
     public function deleteAvatar(Request $request): JsonResponse
     {
-        /** @var User $user */
+        // @var User $user
         $user = $request->user();
         $previous = DB::table(Avatar::TABLE)->where('user_id', $user->id)->value('file');
         if ($previous !== null) {
@@ -176,11 +167,6 @@ class AccountController extends Controller
         return $this->avatarResponse($user);
     }
 
-    /**
-     * Profilbilder anderer Nutzer: ?ids=1,2,3 (hoechstens 100). Geliefert werden nur Nutzer, mit
-     * denen der Anfragende zu tun hat (er selbst, das Team = Root-Admins, Besitzer und Subuser
-     * gemeinsamer Server); Root-Admins sehen alle. Unbekannte oder fremde IDs fehlen in der Antwort.
-     */
     public function avatars(Request $request): JsonResponse
     {
         $raw = $request->query('ids', '');
@@ -203,7 +189,7 @@ class AccountController extends Controller
             $ids[(int) $part] = (int) $part;
         }
 
-        /** @var User $user */
+        // @var User $user
         $user = $request->user();
         $visible = $this->visibleUserIds($user, array_values($ids));
         $out = [];
@@ -214,7 +200,6 @@ class AccountController extends Controller
         return new JsonResponse(['object' => 'techtyl_avatars', 'data' => (object) $out]);
     }
 
-    /** Liefert ein gespeichertes Profilbild aus (nur fuer angemeldete Nutzer). */
     public function image(string $token): BinaryFileResponse
     {
         $found = Avatar::find($token);
@@ -229,31 +214,23 @@ class AccountController extends Controller
             'Content-Security-Policy' => "default-src 'none'; sandbox",
             'Cross-Origin-Resource-Policy' => 'same-origin',
         ]);
-        // Jeder Upload bekommt einen neuen Namen; der Inhalt unter einem Namen aendert sich nie.
+        // Jeder Upload bekommt einen neuen Namen; der Inhalt unter einem Namen aendert sich nie
         $response->setCache(['private' => true, 'max_age' => 31536000, 'immutable' => true]);
 
         return $response;
     }
 
-    /** Aktuelle Sitzung (Geraet, IP) fuer die Sicherheitsseite. */
     public function security(Request $request): JsonResponse
     {
         return new JsonResponse([
             'object' => 'techtyl_account_security',
             'attributes' => [
                 'session' => $this->sessionInfo($request),
-                // Das Panel speichert Sitzungen nicht je Nutzer abrufbar (Redis/Datei); eine Liste aller
-                // Geraete gibt es deshalb nicht, wohl aber das Abmelden aller anderen Sitzungen.
                 'can_logout_others' => $request->hasSession() && Auth::guard('web') instanceof SessionGuard,
             ],
         ]);
     }
 
-    /**
-     * Meldet alle anderen Browser-Sitzungen ab (Laravel logoutOtherDevices, wie es das Panel nach
-     * einer Passwortaenderung selbst verwendet). Die aktuelle Sitzung bleibt angemeldet.
-     * API-Schluessel sind davon nicht betroffen.
-     */
     public function logoutOthers(Request $request): JsonResponse
     {
         $data = $request->validate(['password' => ['required', 'string', 'max:255']], [
@@ -262,7 +239,7 @@ class AccountController extends Controller
             'password.max' => I18n::t('account.password_wrong'),
         ]);
         $guard = Auth::guard('web');
-        /** @var User $user */
+        // @var User $user
         $user = $request->user();
         if (!$request->hasSession() || !$guard instanceof SessionGuard || $guard->user()?->id !== $user->id) {
             throw new BadRequestHttpException(I18n::t('account.browser_only'));
@@ -273,7 +250,6 @@ class AccountController extends Controller
 
         try {
             $guard->logoutOtherDevices($data['password']);
-            // Neuen Passwort-Hash in die eigene Sitzung schreiben, damit sie angemeldet bleibt.
             $request->session()->put(
                 'password_hash_' . Auth::getDefaultDriver(),
                 method_exists($guard, 'hashPasswordForCookie') ? $guard->hashPasswordForCookie($guard->user()->getAuthPassword()) : $guard->user()->getAuthPassword(),
@@ -287,10 +263,6 @@ class AccountController extends Controller
         return new JsonResponse([], JsonResponse::HTTP_NO_CONTENT);
     }
 
-    /**
-     * Sets the panel language of the own account (users.language). Only "en" and "de"; the
-     * interface follows immediately because both the frontend store and I18n read this value.
-     */
     public function updateLanguage(Request $request): JsonResponse
     {
         $data = $request->validate(['language' => ['required', 'string', 'in:' . implode(',', I18n::SUPPORTED)]], [
@@ -299,11 +271,8 @@ class AccountController extends Controller
             'language.in' => I18n::t('account.language_invalid'),
         ]);
 
-        /** @var User $user */
+        // @var User $user
         $user = $request->user();
-        // The panel validates users.language against the folders in resources/lang on every save of
-        // the user. Without resources/lang/de a German account could no longer change its password
-        // or email, so the language is only accepted when the panel knows it.
         if (!array_key_exists($data['language'], $user->getAvailableLanguages())) {
             throw ValidationException::withMessages(['language' => [I18n::t('account.language_missing')]]);
         }
@@ -319,7 +288,7 @@ class AccountController extends Controller
         return new JsonResponse([], JsonResponse::HTTP_NO_CONTENT);
     }
 
-    /* ------------------------------------------------------------------ intern */
+    // intern
 
     private function avatarResponse(User $user): JsonResponse
     {
@@ -331,7 +300,6 @@ class AccountController extends Controller
         ]);
     }
 
-    /** @return array{ip: ?string, user_agent: string} */
     private function sessionInfo(Request $request): array
     {
         return [
@@ -340,10 +308,6 @@ class AccountController extends Controller
         ];
     }
 
-    /**
-     * @param array<int, int> $ids
-     * @return array<int, int>
-     */
     private function visibleUserIds(User $user, array $ids): array
     {
         if ($ids === []) {
@@ -354,10 +318,8 @@ class AccountController extends Controller
         }
 
         $visible = in_array($user->id, $ids, true) ? [$user->id] : [];
-        // Das Team (Root-Admins), z. B. als Antwortende in Tickets.
         $visible = array_merge($visible, DB::table('users')->whereIn('id', $ids)->where('root_admin', true)->pluck('id')->all());
 
-        // Besitzer und Subuser von Servern, die der Nutzer selbst sieht.
         $servers = DB::table('servers')->where('owner_id', $user->id)->pluck('id')
             ->merge(DB::table('subusers')->where('user_id', $user->id)->pluck('server_id'))
             ->unique()->values()->all();
@@ -372,7 +334,6 @@ class AccountController extends Controller
         return array_values(array_unique(array_map('intval', $visible)));
     }
 
-    /** Raeumt gelegentlich verwaiste Dateien weg (z. B. von geloeschten Nutzern). */
     private function pruneSometimes(): void
     {
         if (random_int(1, 20) !== 1) {

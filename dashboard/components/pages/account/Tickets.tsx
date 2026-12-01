@@ -22,7 +22,6 @@ import {
 } from '../../tickets/api';
 import '../../tickets/styles.css';
 
-/* ------------------------------------------------------------------ Texte und Hilfen */
 
 const FILTERS: { key: StatusFilter; label: string }[] = [
     { key: 'all', label: 'filter_all' },
@@ -43,7 +42,6 @@ const fullDate = (date: Date, locale: Locale) =>
 const statusText = (t: Translate, status: string): string =>
     status === 'open' || status === 'answered' || status === 'waiting' || status === 'closed' ? t('status_' + status) : t('status_changed');
 
-/** Kurz fuer die Liste: "gerade eben", "vor 12 Min.", "13:20", "gestern", "Montag", "03.11.2026". */
 const shortTime = (t: Translate, locale: Locale, date: Date): string => {
     const minutes = Math.floor((Date.now() - date.getTime()) / 60000);
     if (minutes < 1) return t('just_now');
@@ -56,7 +54,6 @@ const shortTime = (t: Translate, locale: Locale, date: Date): string => {
     return fullDate(date, locale);
 };
 
-/** Fuer Nachrichten: "heute 13:20", "gestern 13:20", "03.11.2026 13:20". */
 const longTime = (t: Translate, locale: Locale, date: Date): string => {
     const days = daysAgo(date);
     const time = clock(date, locale);
@@ -66,8 +63,6 @@ const longTime = (t: Translate, locale: Locale, date: Date): string => {
     return t('date_at', { date: fullDate(date, locale), time });
 };
 
-/* Entwuerfe ueberleben den Wechsel zwischen Tickets und ein Neuladen des Tabs (sessionStorage);
-   angehaengte Bilder bleiben, solange die Seite offen ist. */
 const DRAFT_PREFIX = 'techtyl-tickets-draft-';
 const fileDrafts: Record<string, File[]> = {};
 
@@ -84,7 +79,6 @@ const writeDraft = (key: string, value: string) => {
         if (value === '') window.sessionStorage.removeItem(DRAFT_PREFIX + key);
         else window.sessionStorage.setItem(DRAFT_PREFIX + key, value);
     } catch (e) {
-        // Ohne Speicher bleibt der Entwurf nur im geoeffneten Formular.
     }
 };
 
@@ -101,7 +95,6 @@ const useDraft = (key: string): [string, (value: string) => void] => {
     return [value, set];
 };
 
-/* ------------------------------------------------------------------ kleine Bausteine */
 
 const StatusPill = ({ status }: { status: TicketStatus }) => {
     const t = useT(texts);
@@ -128,7 +121,6 @@ const Notice = ({ children, onRetry }: { children: React.ReactNode; onRetry?: ()
     );
 };
 
-/** Nutzertext: nur Text. Adressen mit http(s) werden zu Links, alles andere bleibt Buchstabe fuer Buchstabe. */
 const MessageText = ({ text }: { text: string }) => {
     const parts: React.ReactNode[] = [];
     const pattern = /https?:\/\/[^\s<>"'`]+/gi;
@@ -173,7 +165,6 @@ const eventText = (t: Translate, message: TicketMessage): string => {
     }
 };
 
-/* ------------------------------------------------------------------ Anhaenge */
 
 interface PickerProps {
     meta: TicketMeta;
@@ -183,7 +174,6 @@ interface PickerProps {
     disabled: boolean;
 }
 
-/** Prueft neue Bilder gegen die Grenzen des Servers, bevor sie hochgeladen werden. */
 const mergeFiles = (t: Translate, meta: TicketMeta, current: File[], added: File[]): { files: File[]; problem: string } => {
     const limits = meta.limits;
     const files = current.slice();
@@ -286,7 +276,6 @@ const pastedImages = (event: React.ClipboardEvent): File[] => {
     return items ? Array.prototype.slice.call(items).filter((file: File) => file.type.indexOf('image/') === 0) : [];
 };
 
-/* ------------------------------------------------------------------ Neues Ticket */
 
 interface NewDraft {
     subject: string;
@@ -493,7 +482,6 @@ const NewTicketForm = ({
     );
 };
 
-/* ------------------------------------------------------------------ Gespraech */
 
 interface ThreadProps {
     id: number;
@@ -525,7 +513,6 @@ const Thread = ({ id, meta, onChanged, onBack }: ThreadProps) => {
     const stick = useRef(true);
     const alive = useRef(true);
     const sendingRef = useRef(false);
-    // Nur wirklich neu hinzugekommene Nachrichten werden eingeblendet, nicht der ganze Verlauf beim Oeffnen.
     const known = useRef<number[] | null>(null);
     const fresh = useRef<number[]>([]);
 
@@ -554,7 +541,6 @@ const Thread = ({ id, meta, onChanged, onBack }: ThreadProps) => {
         (quiet: boolean) => {
             getTicket(id)
                 .then((next) => {
-                    // Waehrend des Sendens nicht ueberschreiben: die eigene Nachricht steht schon vorlaeufig da.
                     if (!sendingRef.current) apply(next, true);
                     if (alive.current) setLoadError('');
                 })
@@ -580,7 +566,6 @@ const Thread = ({ id, meta, onChanged, onBack }: ThreadProps) => {
         };
     }, [load]);
 
-    // Am Ende bleiben, wenn der Nutzer dort war; wer nach oben gelesen hat, wird nicht weggerissen.
     useEffect(() => {
         const node = scroller.current;
         if (node && stick.current) node.scrollTop = node.scrollHeight;
@@ -625,7 +610,6 @@ const Thread = ({ id, meta, onChanged, onBack }: ThreadProps) => {
             .catch((error) => {
                 sendingRef.current = false;
                 if (!alive.current) {
-                    // Die Ansicht wurde gewechselt: Entwurf zuruecklegen, damit nichts verloren geht.
                     writeDraft(key, sentText);
                     fileDrafts[key] = sentFiles;
 
@@ -876,7 +860,6 @@ const Thread = ({ id, meta, onChanged, onBack }: ThreadProps) => {
     );
 };
 
-/* ------------------------------------------------------------------ Seite */
 
 type Selection = number | 'new' | null;
 
@@ -924,7 +907,6 @@ export default () => {
 
     useEffect(loadMeta, [loadMeta]);
 
-    // Suche erst abschicken, wenn kurz nichts getippt wurde.
     useEffect(() => {
         const timer = window.setTimeout(() => setSearch(query.trim()), 250);
 
@@ -942,7 +924,6 @@ export default () => {
                     setRefreshing(false);
                     setList((current) => {
                         if (!quiet || !current || current.tickets.length <= next.perPage) return next;
-                        // Im Hintergrund aktualisiert: weiter unten bereits nachgeladene Tickets behalten.
                         const fresh = next.tickets.map((ticket) => ticket.id);
 
                         return {
@@ -988,7 +969,6 @@ export default () => {
             .then(() => setLoadingMore(false));
     };
 
-    // Das geoeffnete Ticket hat sich geaendert (gelesen, beantwortet, geschlossen): Liste sofort angleichen.
     const onChanged = useCallback(
         (ticket: Ticket) => {
             setList((current) => {
@@ -1035,7 +1015,6 @@ export default () => {
             <div className={'techtyl-tickets'} data-pane={selected === null ? 'list' : 'detail'}>
                 <header className={'techtyl-tickets-top'}>
                     <div>
-                        {/* Den sichtbaren Seitentitel setzt die Techtyl-Shell; diese Ueberschrift ist fuer Screenreader. */}
                         <h1 className={'techtyl-tickets-sr'}>{t('title')}</h1>
                         <p className={'techtyl-tickets-muted'} aria-live={'polite'}>
                             {subtitle}

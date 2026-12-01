@@ -1,5 +1,4 @@
 <?php
-
 namespace Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Auth\Http;
 
 use Illuminate\Http\Request;
@@ -15,20 +14,14 @@ use Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Auth\Turnstil
 use Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Auth\Registrations;
 use Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Auth\RegistrationFailed;
 
-/**
- * Registrierung mit E-Mail-Bestaetigung. Antworten verraten nie, ob zu einer Adresse schon ein
- * Konto besteht: nach dem Absenden folgt immer dieselbe Seite.
- */
 class RegisterController extends Controller
 {
     public const SESSION_EMAIL = 'techtyl_auth_pending_email';
 
-    /** Mindestdauer der Antwort auf "Registrieren" und "Erneut senden". */
     private const FLOOR_MICROSECONDS = 350000;
 
     public const USERNAME_RULES = ['required', 'string', 'min:3', 'max:32', 'regex:/^[a-z0-9]([\w\.-]+)[a-z0-9]$/'];
 
-    /** @return array<string, string> Validation messages in the current language. */
     public static function messages(): array
     {
         return [
@@ -73,7 +66,6 @@ class RegisterController extends Controller
         ];
         $back = fn (array $errors) => redirect(Pages::BASE . '/register')->withErrors($errors)->withInput($input);
 
-        // Zuerst die Sicherheitspruefung, davor wird nichts nachgeschlagen.
         if (Config::turnstileOn() && !Turnstile::verify($request)) {
             return $back(['turnstile' => Pages::t('turnstile_failed')]);
         }
@@ -110,7 +102,6 @@ class RegisterController extends Controller
                 'name_last' => $last,
             ], $inviteId);
         } catch (\Throwable $e) {
-            // Auch dann dieselbe Antwort; der Betreiber sieht den Grund im Log.
             Log::error('techtyl auth: Registrierung konnte nicht gespeichert werden', ['error' => $e->getMessage()]);
         }
 
@@ -215,11 +206,6 @@ class RegisterController extends Controller
         return redirect('/');
     }
 
-    /**
-     * Prueft Benutzername und Passwort der Abschluss-Seiten.
-     *
-     * @return array<string, mixed> Fehler je Feld, leer wenn alles passt
-     */
     public static function credentialErrors(Request $request, ?string $username, string $email): array
     {
         $min = (int) Config::get('min_password');
@@ -236,7 +222,6 @@ class RegisterController extends Controller
         }
 
         $password = (string) $request->input('password');
-        // bcrypt wertet nur die ersten 72 Bytes aus; laengere Passwoerter waeren truegerisch.
         if (strlen($password) > 72) {
             return ['password' => Pages::t('password_too_long')];
         }
@@ -259,11 +244,6 @@ class RegisterController extends Controller
         };
     }
 
-    /**
-     * Haelt die Antwortzeit auf einer festen Untergrenze. Ob eine Mail eingereiht wurde oder die
-     * Adresse schon ein Konto hat, laesst sich so nicht an der Dauer ablesen (solange die Mails,
-     * wie beim Panel ueblich, ueber die Warteschlange und nicht waehrend der Anfrage verschickt werden).
-     */
     private static function settle(float $started): void
     {
         $remaining = self::FLOOR_MICROSECONDS - (int) ((microtime(true) - $started) * 1000000);

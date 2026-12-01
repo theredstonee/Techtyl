@@ -1,4 +1,3 @@
-/* Living scenes for canvas#techtyl-scene. API: TechtylScene.scenes and TechtylScene.refresh(). */
 (function () {
   'use strict';
   if (window.TechtylScene) return;
@@ -35,7 +34,6 @@
     text: { r: 233, g: 240, b: 238, a: 1 }
   };
 
-  /* Marching squares. Bits: 1 TL, 2 TR, 4 BR, 8 BL. Edges: 0 top, 1 right, 2 bottom, 3 left. */
   var MARCH = [
     [],
     [3, 0],
@@ -99,7 +97,6 @@
     return p;
   }
 
-  /* Shift the accent around the wheel. Saturation and lightness are clamped so neighbours stay quiet. */
   function shiftHue(c, deg, satMul, litAdd) {
     var r = c.r / 255, g = c.g / 255, b = c.b / 255;
     var max = Math.max(r, g, b), min = Math.min(r, g, b), h = 0, s = 0, l = (max + min) / 2, d = max - min;
@@ -148,12 +145,10 @@
     g.arcTo(x, y + h, x, y, rr); g.arcTo(x, y, x + w, y, rr); g.closePath();
   }
 
-  /* Two pulses a minute. */
   function breathOf(t) {
     return 0.5 + 0.5 * Math.sin(t * Math.PI / 15);
   }
 
-  /* About 0.42 in the central 40% of the width, 1 at the edges. */
   function centerQuiet(x, y, w, h) {
     var dx = (x - w * 0.5) / (w * 0.2); var dy = (y - h * 0.46) / (h * 0.3); var q = dx * dx + dy * dy;
     if (q >= 1) return 1;
@@ -257,7 +252,6 @@
     return s(pal.accent) + '|' + s(pal.bg) + '|' + s(pal.surface) + '|' + s(pal.raise) + '|' + s(pal.text);
   }
 
-  /* Contours: a nautical chart. Coarse noise drifts; lines march on a finer lattice up to one summit. */
   function initContours(w, h, pal, rand, env) {
     var cell = Math.round((env.calm || env.tier ? 132 : 106) * env.ratio);
     if (cell < 12) cell = 12;
@@ -330,7 +324,6 @@
           }
         }
         var accent = li === 6; var strong = li % 5 === 0; g.strokeStyle = accent ? pal.accentCss : pal.lineCss;
-        /* Alphas sit above the brief's 0.12-0.22 so the lines still read under the panel's dim wash. */
         g.globalAlpha = accent ? 0.62 : strong ? 0.52 : 0.4;
         if (pal.light && !accent) g.globalAlpha = strong ? 0.5 : 0.36;
         g.lineWidth = strong ? 1.35 : 1; g.stroke();
@@ -338,7 +331,6 @@
       g.globalAlpha = 1;
     }
 
-    /* Offset moves a fraction of a pixel between rebuilds, so the cache stays continuous. */
     var cache = null; var cacheN = 99; var gap = env.tier ? 8 : 4;
     return {
       frame: function (t) {
@@ -381,7 +373,6 @@
     };
   }
 
-  /* Aurora: slow curtains in the accent and two neighbours, over a faint star field and a low moon. */
   function initAurora(w, h, pal, rand, env) {
     var haze = hazeOf(env.variant); var back = makeCanvas(w, h);
     paintAuroraBack(back.getContext('2d'), w, h, pal, rand, env, haze);
@@ -403,7 +394,6 @@
     var curtains = [];
     for (i = 0; i < use.length; i++) curtains.push(buildCurtain(w, h, pal, use[i]));
     var dotX = w * 0.74; var dotY = h * 0.6; var dotS = 9 * env.ratio;
-    /* One bow down the curtain. Slice count keeps neighbouring offsets under ~2 px, so no stair-steps. */
     var slices = env.calm ? 32 : 52;
     return {
       frame: function (t) {
@@ -456,7 +446,6 @@
     var ch = h > 900 ? 900 : h | 0; var sprite = makeCanvas(cw, ch);
     var g = sprite.getContext('2d'); var colors = [pal.accent, pal.warm, pal.cool];
     var col = colors[spec.col] || pal.accent; var a = pal.light ? 0.62 : 0.55;
-    /* One soft vertical bell. Two peaks read as horizontal stripes once the curtain is sliced. */
     var grd = g.createLinearGradient(0, 0, 0, ch); grd.addColorStop(0, rgba(col, 0));
     grd.addColorStop(0.16, rgba(col, a * 0.2)); grd.addColorStop(0.4, rgba(col, a));
     grd.addColorStop(0.64, rgba(col, a * 0.38)); grd.addColorStop(0.88, rgba(col, 0));
@@ -477,7 +466,6 @@
     };
   }
 
-  /* Stars: three parallax depths, a baked galactic band, a rare soft streak, one lantern. */
   function initStars(w, h, pal, rand, env) {
     var back = makeCanvas(w, h); paintGalaxy(back.getContext('2d'), w, h, pal, rand);
     var layers = [
@@ -575,7 +563,6 @@
     var s = Math.max(1, env.ratio); g.fillRect(shoot.x - s, shoot.y - s, s * 2, s * 2);
   }
 
-  /* Forest: parallax pines sway (the valley stays put), fog travels, fireflies and a lantern shaft. */
   function initForest(w, h, pal, rand, env) {
     var haze = hazeOf(env.variant); var sky = makeCanvas(w, h);
     var sg = sky.getContext('2d'); var skyG = sg.createLinearGradient(0, 0, 0, h);
@@ -740,7 +727,6 @@
     g.lineTo(sw, sh); g.lineTo(0, sh); g.closePath(); g.fill(); return c;
   }
 
-  /* Harbor: edge quays, rare window breaths, shimmering water, one boat, a moon on the fairway. */
   function initHarbor(w, h, pal, rand, env) {
     var horizon = h * 0.58; var back = makeCanvas(w, h);
     var wins = []; paintHarborBack(back.getContext('2d'), w, h, pal, rand, env, horizon, wins);
@@ -861,7 +847,7 @@
     g.fillRect(bx + 26 * env.ratio, horizon - 5.5 * env.ratio, s, s);
   }
 
-  /* Grid: a perspective floor. Latitudes use a power curve. Pulses are wide and slow, never a scanline. */
+  // Pulses are wide and slow, never a scanline
   function initGrid(w, h, pal, rand, env) {
     var horizon = h * 0.76; var vanishX = w * 0.5; var back = makeCanvas(w, h); var bg = back.getContext('2d');
     var glow = bg.createRadialGradient(vanishX, horizon, 4, vanishX, horizon, w * 0.42);
@@ -1177,7 +1163,7 @@
         attributes: true,
         attributeFilter: ['data-techtyl-scene', 'data-techtyl-motion', 'data-techtyl-variant', 'style']
       });
-    } catch (err2) { /* attribute reads still work via refresh */ }
+    } catch (err2) { }
     document.addEventListener('visibilitychange', function () {
       if (document.hidden) stopLoop();
       else {

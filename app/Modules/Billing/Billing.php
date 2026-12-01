@@ -1,11 +1,9 @@
 <?php
-
 namespace Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Billing;
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
-/** Gemeinsame Bausteine des Moduls: Tabellennamen, Stripe-Zugang, Protokoll. */
 class Billing
 {
     public const PACKAGES = 'techtyl_billing_packages';
@@ -14,13 +12,8 @@ class Billing
     public const EVENTS = 'techtyl_billing_events';
     public const LOG = 'techtyl_billing_log';
 
-    /** Kennung, die jeder von diesem Modul angelegte Server als external_id trägt. */
     public const EXTERNAL_PREFIX = 'techtyl-billing-';
 
-    /**
-     * Stripe-Zugang. Ist im Container eine Umsetzung von StripeGateway gebunden (Tests), wird sie
-     * verwendet, sonst die echte HTTP-Umsetzung mit dem hinterlegten Schlüssel.
-     */
     public static function stripe(): StripeGateway
     {
         if (app()->bound(StripeGateway::class)) {
@@ -30,7 +23,6 @@ class Billing
         return new HttpStripeGateway(Config::secretKey());
     }
 
-    /** Text of this module in the current language (lang/billing.php). */
     public static function t(string $key, array $replace = []): string
     {
         return \Pterodactyl\BlueprintFramework\Extensions\{identifier}\I18n::t('billing.' . $key, $replace);
@@ -41,7 +33,7 @@ class Billing
         return self::EXTERNAL_PREFIX . $subscriptionId;
     }
 
-    /** Schreibt eine Zeile ins Abrechnungs-Protokoll (und ins Panel-Log). Scheitert nie laut. */
+    // Scheitert nie laut
     public static function log(string $action, string $detail = '', ?int $subscriptionId = null, ?int $userId = null, ?int $serverId = null, ?int $actorId = null): void
     {
         try {
@@ -60,7 +52,6 @@ class Billing
         Log::info('techtyl billing: ' . $action, ['subscription' => $subscriptionId, 'user' => $userId, 'server' => $serverId, 'detail' => $detail]);
     }
 
-    /** @return array<string, mixed> Technische Daten eines Pakets, wie sie am Abo festgehalten werden. */
     public static function specOf(object $package): array
     {
         return [
@@ -75,7 +66,6 @@ class Billing
         ];
     }
 
-    /** @return int[] JSON-Liste aus der Datenbank als Liste positiver Ganzzahlen. */
     public static function ids(mixed $json): array
     {
         $decoded = is_string($json) ? json_decode($json, true) : $json;

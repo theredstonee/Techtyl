@@ -1,4 +1,3 @@
-// Remembers search, filter chip and last folder for this browser tab only.
 import { Chip, FolderPick } from './types';
 
 const QUERY = 'techtyl.serverlist.query';
@@ -19,7 +18,6 @@ const writeStore = (key: string, value: string): void => {
     try {
         sessionStorage.setItem(key, value);
     } catch (error) {
-        // Private mode and blocked storage: the list still works, it just forgets.
     }
 };
 

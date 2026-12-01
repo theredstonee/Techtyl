@@ -7,17 +7,10 @@ import { deleteAvatar, explain, uploadAvatar } from './api';
 import { patchAccount, useAccount } from './store';
 import { Button, Modal, Notice, Saved, useSaved } from './ui';
 
-/*
- * Profile picture: pick, crop a square in the browser (own canvas cropper, no packages), upload.
- * The browser sends a PNG of the chosen square; the server checks it again with the shared image
- * pipeline and stores a 256 x 256 version without metadata.
- */
-
 const MAX_SOURCE_BYTES = 20 * 1024 * 1024;
 const OUTPUT_SIZES = [512, 384, 256];
 const MAX_ZOOM = 4;
 
-/** Type from the first bytes, independent of name and browser guess. */
 const sniff = async (file: Blob): Promise<string | null> => {
     const head = new Uint8Array(await new Response(file.slice(0, 12)).arrayBuffer());
     const is = (bytes: number[], offset = 0) => bytes.every((byte, index) => head[offset + index] === byte);
@@ -198,8 +191,6 @@ const CropDialog = ({ source, onClose, onDone }: { source: { url: string; image:
         setView({ zoom: 1, x: (side - width * s) / 2, y: (side - height * s) / 2 });
     };
 
-    // The frame only exists once the dialog has rendered; measure it through a callback ref and
-    // keep measuring while it lives (narrow screens, rotation).
     const observer = useRef<ResizeObserver | null>(null);
     const frameRef = useCallback((element: HTMLDivElement | null) => {
         (frame as React.MutableRefObject<HTMLDivElement | null>).current = element;
@@ -225,7 +216,6 @@ const CropDialog = ({ source, onClose, onDone }: { source: { url: string; image:
     useEffect(center, [source, side]);
 
     const zoomTo = (zoom: number) => {
-        // Keep the middle of the frame where it is.
         const cx = (side / 2 - view.x) / scale;
         const cy = (side / 2 - view.y) / scale;
         const next = base * Math.max(1, Math.min(MAX_ZOOM, zoom));
@@ -266,7 +256,6 @@ const CropDialog = ({ source, onClose, onDone }: { source: { url: string; image:
                 context.drawImage(image, sourceX, sourceY, sourceSide, sourceSide, 0, 0, size, size);
                 blob = await toBlob(canvas, 'image/png');
                 if (blob && blob.size <= account.limits.maxUploadBytes) break;
-                // Too large as PNG: try a compressed format the server can read.
                 for (const type of ['image/webp', 'image/jpeg']) {
                     if (!account.limits.mimeTypes.includes(type)) continue;
                     const smaller = await toBlob(canvas, type, 0.86);

@@ -1,8 +1,5 @@
 import { Design, Motif, SCENES, SCENE_FOR_VARIANT, imageValue, MOTION, NAVIGATION, SERVER_LAYOUTS, VARIANTS } from './bootstrap';
 
-// Applies design values directly to <html> (CSS variables and data attributes), the same way the
-// wrapper and the admin designer preview do. Every value is checked before it is used.
-
 const root = (): HTMLElement => document.documentElement;
 
 const inList = (value: unknown, list: readonly string[]): value is string => typeof value === 'string' && list.includes(value);
@@ -18,23 +15,17 @@ export const accentIsLight = (hex: string): boolean => {
     return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2] > 0.36;
 };
 
-/** Included image of a variant (used when the background is left on "default"). */
 export const variantDefault = (motifs: Motif[], variant: string): string => {
     const found = motifs.find((motif) => motif.variant === variant);
     return found ? found.url : '';
 };
 
-/** Real image address for a stored background value ('' = variant default, 'none' = no image). */
 export const resolveBackground = (background: string, variant: string, motifs: Motif[]): string => {
     if (background === 'none') return '';
     if (background === '') return variantDefault(motifs, variant);
     return imageValue(background) || '';
 };
 
-/**
- * Scene written onto <html>. "auto" becomes the variant's scene, or "none" when the shown
- * image is not one of the included motifs (own upload or an external address).
- */
 export const resolveScene = (scene: unknown, variant: string, backgroundUrl: string, motifs: Motif[]): string => {
     if (scene === 'none') return 'none';
     if (typeof scene === 'string' && (SCENES as readonly string[]).includes(scene)) return scene;
@@ -48,7 +39,7 @@ const refreshScene = (): void => {
     try {
         engine.refresh();
     } catch (error) {
-        // The engine reports its own failures. A throw must not break the design page.
+        // A throw must not break the design page
     }
 };
 

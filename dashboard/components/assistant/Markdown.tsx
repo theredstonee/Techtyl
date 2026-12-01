@@ -5,13 +5,6 @@ import texts from '@blueprint/extensions/techtyl/i18n/assistant';
 
 type Translate = (key: string, replace?: Record<string, string | number>) => string;
 
-/*
- * Kleine, strikt escapende Markdown-Darstellung fuer Antworten des Modells. Die Antwort ist nicht
- * vertrauenswuerdig: Es entsteht nie HTML aus dem Text, alles laeuft als Text durch React.
- * Unterstuetzt: Absaetze, Listen, Code-Bloecke, `Code`, **fett**, *kursiv*, Ueberschriften, Links.
- * Bilder werden nie geladen; Links gibt es nur fuer http/https und fuer bekannte Panel-Seiten.
- */
-
 type Block =
     | { kind: 'code'; lang: string; text: string }
     | { kind: 'list'; ordered: boolean; start: number; items: string[] }
@@ -48,7 +41,6 @@ const parseBlocks = (source: string): Block[] => {
             const marker = fence[1].charAt(0);
             const code: string[] = [];
             i++;
-            // Ein offener Block (noch im Stream) reicht bis zum Ende des Textes.
             while (i < lines.length && !(lines[i].trim().charAt(0) === marker && /^\s{0,3}(```+|~~~+)\s*$/.test(lines[i]))) {
                 code.push(lines[i]);
                 i++;
@@ -88,7 +80,6 @@ const parseBlocks = (source: string): Block[] => {
                 if (item) {
                     items.push(ordered ? item[2] : item[1]);
                 } else if (current.trim() !== '' && /^\s{2,}\S/.test(current) && !FENCE.test(current) && items.length) {
-                    // Eingerueckte Folgezeile gehoert zum Punkt davor.
                     items[items.length - 1] += '\n' + current.trim();
                 } else {
                     break;
@@ -121,7 +112,6 @@ const parseBlocks = (source: string): Block[] => {
 
 type Href = { kind: 'external' | 'internal'; value: string } | null;
 
-/** Erlaubt sind nur http(s)-Adressen ohne Zugangsdaten und feste Pfade im Panel. */
 export const safeHref = (raw: string): Href => {
     const value = raw.trim();
     if (/^\/(server\/[a-f0-9]{8}(\/[a-z]{1,24})?|account(\/[a-z]{1,24})?)$/.test(value)) {
@@ -142,14 +132,12 @@ export const safeHref = (raw: string): Href => {
     }
 };
 
-// 1-2: `Code`, 3-4: Bild, 5-6: Link, 7: fett, 8: kursiv, 9: blanke Adresse
 const INLINE =
     /(`+)([^`\n]|[^`\n][^\n]*?[^`\n])\1(?!`)|!\[([^\]\n]*)\]\(([^)\s]+)(?:\s+"[^"\n]*")?\)|\[([^\]\n]+)\]\(([^)\s]+)(?:\s+"[^"\n]*")?\)|\*\*([^\s*](?:[^\n]*?[^\s*])?)\*\*|\*([^\s*](?:[^*\n]*[^\s*])?)\*|(https?:\/\/[^\s<>"'`\])]+)/g;
 
 const renderLink = (label: React.ReactNode, raw: string, key: string): React.ReactNode => {
     const href = safeHref(raw);
     if (!href) {
-        // Unerlaubte Ziele (z. B. javascript:) bleiben sichtbarer Text.
         return (
             <span key={key}>
                 {label} ({raw})
@@ -196,7 +184,7 @@ const renderInline = (text: string, prefix: string, t: Translate, depth = 0): Re
                 </code>
             );
         } else if (match[4] !== undefined && match[3] !== undefined) {
-            // Bilder werden nie geladen (kein Nachladen fremder Adressen, kein Zaehlpixel).
+            // Bilder werden nie geladen (kein Nachladen fremder Adressen, kein Zaehlpixel)
             out.push(
                 <span key={key} className={'techtyl-assistant-noimage'}>
                     {t('image_blocked', { alt: match[3] ? `: ${match[3]}` : '' })}

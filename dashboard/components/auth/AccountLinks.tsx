@@ -4,11 +4,6 @@ import { useLocale, useT } from '@blueprint/extensions/techtyl/i18n';
 import texts from '@blueprint/extensions/techtyl/i18n/auth';
 import './styles.css';
 
-/*
- * Konto-Seite: Discord/Google mit dem eigenen Konto verknuepfen oder die Verknuepfung loesen.
- * Beides verlangt das Passwort; geprueft wird es auf dem Server.
- */
-
 const BASE = '/extensions/techtyl/auth';
 const AUTHORIZE = ['https://discord.com/', 'https://accounts.google.com/'];
 
@@ -23,7 +18,6 @@ interface Link {
 
 type Notice = { tone: 'ok' | 'bad'; text: string } | null;
 
-// Result of the return from the provider (query parameter) => [tone, text key]
 const RESULTS: Record<string, ['ok' | 'bad', string]> = {
     ok: ['ok', 'result_ok'],
     vergeben: ['bad', 'result_taken'],
@@ -52,7 +46,6 @@ const formatDate = (value: string | null, locale: string): string => {
         : date.toLocaleDateString(locale === 'de' ? 'de-DE' : 'en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
 };
 
-/** Liest das Ergebnis der Rueckkehr vom Anbieter aus der Adresse und raeumt sie danach auf. */
 const takeResult = (): ['ok' | 'bad', string] | null => {
     const params = new URLSearchParams(window.location.search);
     const result = params.get('techtyl-link');

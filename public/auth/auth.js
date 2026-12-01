@@ -1,6 +1,4 @@
-// Techtyl, kleine Helfer fuer die Seiten der Registrierung und Anmeldung.
-// Alles hier ist Komfort: die Pruefungen selbst macht der Server. Es wird nie HTML aus
-// Daten erzeugt, nur Text, Klassen und Attribute gesetzt.
+// Es wird nie HTML aus Daten erzeugt, nur Text, Klassen und Attribute gesetzt
 (function () {
   'use strict';
 
@@ -15,7 +13,6 @@
     });
   }
 
-  /* Benutzername: gleich klein schreiben, so wie der Server ihn speichert */
   all('[data-ta-lower]').forEach(function (input) {
     input.addEventListener('input', function () {
       var lower = input.value.toLowerCase();
@@ -27,7 +24,6 @@
     });
   });
 
-  /* Einladungscode: Grossbuchstaben in Fuenfergruppen */
   all('[data-ta-invite]').forEach(function (input) {
     input.addEventListener('input', function () {
       var raw = input.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 20);
@@ -35,13 +31,11 @@
     });
   });
 
-  /* Absenden: Knopf sperren, damit nichts doppelt abgeschickt wird */
   all('form[data-ta-form]').forEach(function (form) {
     form.addEventListener('submit', function () {
       busy(form, true);
     });
   });
-  // Nach "Zurueck" im Browser sind die Knoepfe wieder frei
   window.addEventListener('pageshow', function (event) {
     if (event.persisted) {
       all('form[data-ta-form]').forEach(function (form) {
@@ -50,7 +44,6 @@
     }
   });
 
-  /* Passwort: Laenge und Uebereinstimmung live anzeigen */
   all('form[data-ta-password]').forEach(function (form) {
     var min = parseInt(form.getAttribute('data-ta-password'), 10) || 12;
     var password = form.querySelector('input[name="password"]');
@@ -89,7 +82,6 @@
     });
   });
 
-  /* Erneut senden: kurze Wartezeit, passend zum Limit des Servers */
   all('form[data-ta-wait]').forEach(function (form) {
     var seconds = parseInt(form.getAttribute('data-ta-wait'), 10) || 60;
     var button = form.querySelector('button[type="submit"]');
@@ -111,7 +103,6 @@
     }, 1000);
   });
 
-  /* Zwei-Faktor-Seite: Code an den Checkpoint des Panels schicken */
   all('form[data-ta-2fa]').forEach(function (form) {
     var token = form.getAttribute('data-ta-2fa');
     var error = document.querySelector('[data-ta-2fa-error]');

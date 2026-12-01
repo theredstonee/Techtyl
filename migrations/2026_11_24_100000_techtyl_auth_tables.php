@@ -1,5 +1,4 @@
 <?php
-
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Database\Migrations\Migration;
@@ -7,7 +6,6 @@ use Illuminate\Database\Migrations\Migration;
 return new class () extends Migration {
     public function up(): void
     {
-        // Einladungscodes: nur der SHA-256-Wert liegt in der Datenbank, der Klartext wird einmalig angezeigt.
         if (!Schema::hasTable('techtyl_auth_invites')) {
             Schema::create('techtyl_auth_invites', function (Blueprint $table) {
                 $table->increments('id');
@@ -24,7 +22,6 @@ return new class () extends Migration {
             });
         }
 
-        // Ausstehende Registrierungen: ein Nutzerkonto entsteht erst nach dem Klick auf den Link in der E-Mail.
         if (!Schema::hasTable('techtyl_auth_pending')) {
             Schema::create('techtyl_auth_pending', function (Blueprint $table) {
                 $table->increments('id');
@@ -44,7 +41,6 @@ return new class () extends Migration {
             });
         }
 
-        // Verknuepfte Discord-/Google-Konten. Angemeldet wird nur ueber Anbieter + Anbieter-ID.
         if (!Schema::hasTable('techtyl_auth_identities')) {
             Schema::create('techtyl_auth_identities', function (Blueprint $table) {
                 $table->increments('id');

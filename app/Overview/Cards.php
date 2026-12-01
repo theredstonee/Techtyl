@@ -1,33 +1,21 @@
 <?php
-
 namespace Pterodactyl\BlueprintFramework\Extensions\{identifier}\Overview;
 
 use Pterodactyl\BlueprintFramework\Extensions\{identifier}\Design;
 use Pterodactyl\BlueprintFramework\Libraries\ExtensionLibrary\Client\BlueprintClientLibrary;
 
-/**
- * Which cards the admin overview shows, in which order, plus the admin's own cards.
- * Stored as JSON in dbSet('techtyl', 'overview_cards'):
- *   {"order": ["servers", "module:tickets", "custom:1a2b3c4d", ...],
- *    "hidden": ["databases", ...],
- *    "custom": {"1a2b3c4d": {"title": "...", "text": "...", "link": "https://...", "icon": "star"}}}
- * Everything read from storage is validated again; unknown entries are dropped.
- */
 class Cards
 {
     public const RECORD = 'overview_cards';
 
-    /** Built-in cards in their default order. */
     public const BUILTIN = [
         'servers', 'memory', 'disk', 'users',
         'users_new', 'suspended', 'backups', 'eggs',
         'databases', 'maintenance', 'allocations',
     ];
 
-    /** Hidden until the admin turns them on (their figures are also in the System card). */
     public const DEFAULT_HIDDEN = ['databases', 'maintenance', 'allocations'];
 
-    /** Font Awesome 4.7 icons offered for custom cards. */
     public const ICONS = [
         'star', 'bookmark', 'link', 'book', 'life-ring', 'bullhorn', 'info-circle', 'shield', 'bolt',
         'heart', 'globe', 'envelope', 'github', 'cog', 'wrench', 'server', 'users', 'credit-card',
@@ -44,7 +32,6 @@ class Cards
 
     public const ID_PATTERN = '/^(?:[a-z][a-z_]{1,19}|module:[a-z]{2,20}|custom:[a-f0-9]{8})$/';
 
-    /** @return array{order: list<string>, hidden: list<string>, custom: array<string, array{title: string, text: string, link: ?string, icon: string}>} */
     public static function config(): array
     {
         try {
@@ -62,7 +49,6 @@ class Cards
         app(BlueprintClientLibrary::class)->dbSet(Design::TABLE, self::RECORD, json_encode(self::sanitize($config)));
     }
 
-    /** Cleans a configuration (from storage or from a form). */
     public static function sanitize(array $input): array
     {
         $custom = [];
@@ -99,11 +85,6 @@ class Cards
         return ['order' => $ids, 'hidden' => $hidden, 'custom' => $custom];
     }
 
-    /**
-     * Validates a custom card. Title is required; text and link are optional.
-     *
-     * @return array{title: string, text: string, link: ?string, icon: string}|null
-     */
     public static function cleanCustom(array $card): ?array
     {
         $title = self::cleanText($card['title'] ?? '', self::TITLE_MAX);
@@ -121,7 +102,6 @@ class Cards
         ];
     }
 
-    /** Single line of plain text without control characters. */
     public static function cleanText(mixed $value, int $max): string
     {
         if (!is_string($value)) {
@@ -132,9 +112,6 @@ class Cards
         return mb_substr(trim(preg_replace('/\s+/u', ' ', $value) ?? ''), 0, $max);
     }
 
-    /**
-     * Absolute http(s) link without credentials, or '' when empty, or null when invalid.
-     */
     public static function cleanLink(mixed $value): ?string
     {
         if ($value === null || $value === '') {
@@ -155,13 +132,6 @@ class Cards
         return $value;
     }
 
-    /**
-     * Puts the available cards in the configured order. Cards that are not in the stored order yet
-     * (new built-ins, newly enabled modules) are appended in their default position.
-     *
-     * @param array<string, array> $available id => card data (with at least 'title')
-     * @return list<array> every available card with 'id', 'visible' and its data
-     */
     public static function arrange(array $available, array $config): array
     {
         $order = array_values(array_filter($config['order'], static fn ($id) => isset($available[$id])));

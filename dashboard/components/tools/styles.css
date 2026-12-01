@@ -1,7 +1,3 @@
-/* Server-Werkzeuge (Mods und Plugins, Versionen und die weiteren Seiten des Moduls).
-   Farben kommen aus den --techtyl-* Variablen des Designers; Bewegung richtet sich nach
-   html[data-techtyl-motion] (voll, dezent, aus) und prefers-reduced-motion. */
-
 .techtyl-tools {
   --tw-r: var(--techtyl-radius, 10px);
   --tw-r-s: calc(var(--tw-r) * 0.7);
@@ -59,7 +55,7 @@
   flex: none;
 }
 
-/* ---------- Kopf ---------- */
+/* Kopf */
 
 .techtyl-tools-top {
   display: flex;
@@ -127,7 +123,7 @@
   letter-spacing: -0.01em;
 }
 
-/* ---------- Knoepfe ---------- */
+/* Knoepfe */
 
 .techtyl-tools-btn {
   display: inline-flex;
@@ -231,7 +227,7 @@
   cursor: pointer;
 }
 
-/* ---------- Umschalter ---------- */
+/* Umschalter */
 
 .techtyl-tools-seg {
   display: inline-flex;
@@ -286,7 +282,7 @@
   color: #1c1503;
 }
 
-/* ---------- Suche und Filter ---------- */
+/* Suche und Filter */
 
 .techtyl-tools-toolbar {
   display: flex;
@@ -377,7 +373,7 @@
   font-size: 13px;
 }
 
-/* ---------- Trefferliste ---------- */
+/* Trefferliste */
 
 .techtyl-tools-results {
   display: flex;
@@ -553,7 +549,7 @@
   margin-top: 14px;
 }
 
-/* ---------- Fortschritt ---------- */
+/* Fortschritt */
 
 .techtyl-tools-bar {
   height: 6px;
@@ -595,7 +591,7 @@
   }
 }
 
-/* ---------- Skelett ---------- */
+/* Skelett */
 
 .techtyl-tools-sk {
   display: block;
@@ -635,7 +631,7 @@
   }
 }
 
-/* ---------- Hinweise ---------- */
+/* Hinweise */
 
 .techtyl-tools-notice {
   display: flex;
@@ -747,7 +743,7 @@
   margin-top: 8px;
 }
 
-/* ---------- Marken ---------- */
+/* Marken */
 
 .techtyl-tools-tag {
   display: inline-flex;
@@ -778,7 +774,7 @@
   background: var(--tw-wash);
 }
 
-/* ---------- Dialog ---------- */
+/* Dialog */
 
 .techtyl-tools-overlay {
   position: fixed;
@@ -858,7 +854,7 @@
   }
 }
 
-/* ---------- Projektansicht ---------- */
+/* Projektansicht */
 
 .techtyl-tools-project-head {
   display: grid;
@@ -959,7 +955,6 @@
   opacity: 0.75;
 }
 
-/* Beschreibung (aus Markdown, nur Text) */
 .techtyl-tools-md {
   overflow-wrap: anywhere;
   font-size: 15px;
@@ -1047,7 +1042,7 @@
   font-style: italic;
 }
 
-/* ---------- Meldungen ---------- */
+/* Meldungen */
 
 .techtyl-tools-toasts {
   position: fixed;
@@ -1108,7 +1103,7 @@
   }
 }
 
-/* ---------- Versionen ---------- */
+/* Versionen */
 
 .techtyl-tools-current {
   display: flex;
@@ -1383,7 +1378,7 @@
   border-top: 0;
 }
 
-/* ---------- Bewegung ---------- */
+/* Bewegung */
 
 html[data-techtyl-motion='voll'] .techtyl-tools-results:not(.techtyl-tools-static) > .techtyl-tools-item:not(.techtyl-tools-skeleton) {
   animation: techtyl-tools-rise 0.34s var(--tw-ease) both;
@@ -1457,7 +1452,7 @@ html[data-techtyl-motion='aus'] .techtyl-tools-sk {
   }
 }
 
-/* ---------- Schmale Fenster ---------- */
+/* Schmale Fenster */
 
 @media (max-width: 760px) {
   .techtyl-tools-pick {
@@ -1487,7 +1482,7 @@ html[data-techtyl-motion='aus'] .techtyl-tools-sk {
   }
 }
 
-/* ---------- Eigenschaften, Logs, Spieler, Welten ---------- */
+/* Eigenschaften, Logs, Spieler, Welten */
 
 .techtyl-tools-fold {
   border-top: 1px solid var(--tw-hair);

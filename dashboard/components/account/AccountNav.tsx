@@ -16,13 +16,6 @@ import { useT } from '@blueprint/extensions/techtyl/i18n';
 import texts from '@blueprint/extensions/techtyl/i18n/account';
 import { useAccount } from './store';
 
-/*
- * Reiter des Kontobereichs. Eigene Seiten (Uebersicht bis Aktivitaet) und die Techtyl-Seiten der
- * anderen Module (Design, Tickets, Abrechnung, KI-Assistent; nur wenn das Modul an ist).
- * Andere Seiten unter /account koennen diese Leiste ebenfalls einbinden:
- *   import AccountNav from '../../account/AccountNav';
- */
-
 interface Item {
     to: string;
     label: string;
@@ -53,7 +46,6 @@ export default function AccountNav() {
         { to: '/account/assistant', label: t('tab_assistant'), icon: <SparklesIcon />, show: account?.modules.assistant },
     ].filter((item) => item.show !== false && (item.show === undefined || item.show));
 
-    // Leuchtende Leiste unter dem aktiven Reiter: misst den aktiven Link und gleitet dorthin.
     const measure = () => {
         const active = list.current?.querySelector<HTMLElement>('a.is-active');
         if (!active || !list.current) {

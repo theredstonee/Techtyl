@@ -1,14 +1,8 @@
 <?php
-
 use Illuminate\Support\Facades\Route;
 use Pterodactyl\BlueprintFramework\Extensions\{identifier}\Overview\CardsController;
 
-/*
-| Card layout of the admin overview (/admin). Included from routes/web.php, so the paths are
-| /extensions/techtyl/overview/... with session and CSRF from the web router.
-| Same protection as the panel's admin area: session, two-factor requirement, root admins only
-| (everyone else gets 403 from AdminAuthenticate), plus a request limit.
-*/
+// with session and CSRF from the web router
 Route::prefix('/overview')
     ->middleware([
         'auth.session',

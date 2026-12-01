@@ -1,5 +1,3 @@
-/* Date, device and event texts for the account pages. All texts come from the dictionary (t). */
-
 import { Locale } from '@blueprint/extensions/techtyl/i18n';
 import { Translate } from './api';
 
@@ -32,7 +30,6 @@ const dayStart = (date: Date) => new Date(date.getFullYear(), date.getMonth(), d
 export const dayKey = (date: Date) => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 export const daysAgo = (date: Date) => Math.round((dayStart(new Date()) - dayStart(date)) / 86400000);
 
-/** Heading of a day group: "Today", "Yesterday", "Monday, November 23". */
 export const dayLabel = (t: Translate, locale: Locale, date: Date): string => {
     const days = daysAgo(date);
     if (days <= 0) return t('today');
@@ -44,7 +41,6 @@ export const dayLabel = (t: Translate, locale: Locale, date: Date): string => {
     return locale === 'de' ? `${weekday}, ${date.getDate()}. ${month}${year}` : `${weekday}, ${month} ${date.getDate()}${year ? `,${year}` : ''}`;
 };
 
-/** "just now", "5 min ago", "3 h ago", "yesterday 13:20", "Nov 3, 2026". */
 export const relative = (t: Translate, locale: Locale, date: Date): string => {
     const minutes = Math.floor((Date.now() - date.getTime()) / 60000);
     const days = daysAgo(date);
@@ -58,7 +54,6 @@ export const relative = (t: Translate, locale: Locale, date: Date): string => {
     return shortDate(date, locale);
 };
 
-/** How long someone has been a member. */
 export const memberFor = (t: Translate, date: Date): string => {
     const days = Math.max(0, daysAgo(date));
     if (days < 1) return t('member_today');
@@ -71,7 +66,7 @@ export const memberFor = (t: Translate, date: Date): string => {
     return years === 1 ? t('member_year') : t('member_years', { count: years });
 };
 
-/* ------------------------------------------------------------------ devices */
+// devices
 
 export interface Device {
     browser: string;
@@ -128,7 +123,7 @@ export const deviceLabel = (t: Translate, device: Device | null): string => {
     return device.system ? t('device_on', { browser, system: device.system }) : browser;
 };
 
-/* ------------------------------------------------------------------ events */
+// events
 
 export type EventCategory = 'login' | 'fail' | 'security' | 'key' | 'account' | 'other';
 
@@ -159,7 +154,6 @@ const EVENTS: Record<string, [string, EventCategory]> = {
     'user:two-factor.delete': ['ev_totp_off', 'security'],
 };
 
-/** Readable sentence and category for an activity log event (values are inserted as plain text). */
 export const describeEvent = (t: Translate, event: string, properties: Record<string, unknown>): { text: string; category: EventCategory } => {
     const known = EVENTS[event];
     if (!known) {
@@ -169,21 +163,18 @@ export const describeEvent = (t: Translate, event: string, properties: Record<st
     ['old', 'new', 'identifier', 'fingerprint', 'language'].forEach((key) => {
         values[key] = text(properties[key]);
     });
-    // Variant without values if the panel did not store them.
     const [key, category] = known;
     const needs = key === 'ev_email_changed' ? values.old && values.new : key === 'ev_name_changed' ? values.new : key.startsWith('ev_api_') ? values.identifier : true;
 
     return { text: t(needs ? key : `${key}_plain`, values), category };
 };
 
-/** Short fingerprint for display: "SHA256:ab12…ef90". */
 export const shortFingerprint = (value: string) => (value.length > 26 ? `${value.slice(0, 16)}…${value.slice(-8)}` : value);
 
-/* ------------------------------------------------------------------ password strength */
+// password strength
 
 const COMMON = ['passwort', 'password', '123456', 'qwertz', 'qwerty', 'hallo', 'hello', 'admin', 'letmein', 'iloveyou', 'abc123', 'test'];
 
-/** Rough estimate 0-100 % with a hint; helps choosing, the server rules still apply. */
 export const passwordStrength = (t: Translate, value: string, context: string[] = []): { percent: number; label: string; hint: string } => {
     if (!value) return { percent: 0, label: '', hint: t('pw_hint_empty') };
     let pool = 0;

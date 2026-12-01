@@ -1,5 +1,4 @@
 <?php
-
 namespace Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Assistant;
 
 use Pterodactyl\Models\User;
@@ -9,16 +8,11 @@ use Illuminate\Support\Facades\Log;
 use Pterodactyl\Repositories\Wings\DaemonRepository;
 use Pterodactyl\Repositories\Wings\DaemonServerRepository;
 
-/**
- * Server-Daten fuer ein Gespraech: Basisdaten und die letzten Konsolenzeilen. Wird nur gebaut,
- * wenn der Nutzer fuer dieses Gespraech zugestimmt hat und die Konsole des Servers sehen darf.
- * Alles wird vor dem Senden maskiert und in der Laenge begrenzt.
- */
 class ServerContext
 {
     public const MARKER = 'SERVER DATA';
 
-    /** Server anhand der Kurz-ID oder UUID, aber nur wenn der Nutzer dessen Konsole sehen darf. */
+    // Server anhand der Kurz-ID oder UUID, aber nur wenn der Nutzer dessen Konsole sehen darf
     public static function find(User $user, string $identifier): ?Server
     {
         $server = Server::query()
@@ -28,17 +22,11 @@ class ServerContext
         return $server !== null && self::allowed($user, $server) ? $server : null;
     }
 
-    /** Dieselbe Pruefung wie die Konsole im Panel: Besitzer, Subuser mit control.console, Root-Admin. */
     public static function allowed(User $user, Server $server): bool
     {
         return $user->can(Permission::ACTION_CONTROL_CONSOLE, $server);
     }
 
-    /**
-     * Server, die der Nutzer auswaehlen kann (eigene und freigegebene mit Konsolen-Recht).
-     *
-     * @return array<int, array{id: string, name: string, egg: string}>
-     */
     public static function selectable(User $user): array
     {
         $servers = $user->accessibleServers()->with('egg:id,name')->orderBy('servers.name')->limit(200)->get();
@@ -56,9 +44,6 @@ class ServerContext
         return $list;
     }
 
-    /**
-     * @return array{text: string, lines: int} maskierter Datenblock samt Zeilenzahl der Konsole
-     */
     public static function build(Server $server, int $maxLines, int $maxChars): array
     {
         $server->loadMissing(['egg:id,name,nest_id', 'egg.nest:id,name']);
@@ -95,7 +80,6 @@ class ServerContext
             $facts[] = 'State and console: not available right now (the node does not respond).';
         }
 
-        // Juengste Zeilen behalten, bis die Zeichengrenze erreicht ist.
         $kept = [];
         $budget = $maxChars;
         foreach (array_reverse($console) as $row) {
@@ -113,13 +97,12 @@ class ServerContext
             ? "\nConsole: no lines available."
             : "\nConsole (last " . count($kept) . " lines, oldest first):\n" . implode("\n", $kept);
 
-        // Der Inhalt darf den Datenblock nicht vorzeitig beenden oder einen neuen vortaeuschen.
+        // Der Inhalt darf den Datenblock nicht vorzeitig beenden oder einen neuen vortaeuschen
         $text = str_replace(['[[', ']]'], ['[ [', '] ]'], $text);
 
         return ['text' => $text, 'lines' => count($kept)];
     }
 
-    /** Verpackt den Datenblock mit einer zufaelligen Kennung, die im Inhalt nicht vorkommen kann. */
     public static function wrap(string $text): string
     {
         $id = bin2hex(random_bytes(4));
@@ -127,11 +110,9 @@ class ServerContext
         return '[[' . self::MARKER . ' ' . $id . " BEGIN]]\n" . $text . "\n[[" . self::MARKER . ' ' . $id . ' END]]';
     }
 
-    /** @return string[] */
     private static function console(Server $server, int $lines): array
     {
         $repository = new class (app()) extends DaemonRepository {
-            /** @return string[] */
             public function logs(int $size): array
             {
                 $response = $this->getHttpClient()->get(sprintf('/api/servers/%s/logs', $this->server->uuid), ['query' => ['size' => $size]]);
@@ -141,7 +122,6 @@ class ServerContext
             }
         };
 
-        // Wings liefert hoechstens 100 Zeilen.
         return array_slice($repository->setServer($server)->logs(min(100, $lines)), -$lines);
     }
 

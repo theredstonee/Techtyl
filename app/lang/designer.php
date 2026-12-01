@@ -1,7 +1,4 @@
 <?php
-
-// Texts of the designer (admin page, server-side messages, admin entry box).
-// The admin page (designer.js) receives the whole dictionary of the active language.
 return [
     'en' => [
         // Page frame
@@ -352,7 +349,6 @@ return [
         'links_many' => ':count links',
         'open' => 'Open designer',
 
-        // Included images (English names; the manifest carries the German ones)
         'motif_werft' => 'Sea chart',
         'motif_papier' => 'Paper cut',
         'motif_hafen' => 'Night harbour',

@@ -1,5 +1,3 @@
-{{-- Techtyl group in the admin sidebar. Included from layouts/admin.blade.php through
-     data/patches/admin.json. Renders nothing if the class is missing or returns no entries. --}}
 @php
   $techtylNavClass = '\Pterodactyl\BlueprintFramework\Extensions\{identifier}\AdminNav';
   try {

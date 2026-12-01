@@ -1,5 +1,4 @@
 <?php
-
 namespace Pterodactyl\BlueprintFramework\Extensions\{identifier};
 
 use Pterodactyl\Models\Egg;
@@ -10,15 +9,10 @@ use Pterodactyl\Services\Nests\NestCreationService;
 use Pterodactyl\Services\Eggs\Sharing\EggImporterService;
 use Pterodactyl\BlueprintFramework\Libraries\ExtensionLibrary\Client\BlueprintClientLibrary;
 
-/**
- * Importiert die mit Techtyl gelieferten Eggs (data/eggs/*.json) einmalig ins Panel.
- * Vorhandene Eggs gleichen Namens im selben Nest werden nie ueberschrieben oder doppelt angelegt.
- */
 class Eggs
 {
     public const RECORD = 'eggs_imported';
 
-    /** Datei => Name des Nests, in das der Egg gehoert */
     public const FILES = [
         'nodejs-generic.json' => 'Generic',
         'nodemon.json' => 'Generic',
@@ -34,7 +28,6 @@ class Eggs
         return base_path('.blueprint/extensions/{identifier}/private/eggs');
     }
 
-    /** Fuehrt den Import nur aus, solange er noch nicht erfolgreich gelaufen ist. Wirft nie. */
     public static function importOnce(): array
     {
         try {
@@ -43,8 +36,6 @@ class Eggs
                 return ['imported' => [], 'skipped' => [], 'failed' => [], 'already' => true];
             }
             $result = self::import();
-            // Erst als erledigt merken, wenn der Ordner da war und nichts fehlschlug;
-            // sonst versucht es der naechste Aufruf erneut.
             if ($result['failed'] === [] && ($result['imported'] !== [] || $result['skipped'] !== [])) {
                 $library->dbSet(Design::TABLE, self::RECORD, 'yes');
             }
@@ -57,7 +48,6 @@ class Eggs
         }
     }
 
-    /** @return array{imported: string[], skipped: string[], failed: string[], already: bool} */
     public static function import(): array
     {
         $result = ['imported' => [], 'skipped' => [], 'failed' => [], 'already' => false];

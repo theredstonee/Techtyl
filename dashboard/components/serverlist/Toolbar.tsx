@@ -82,7 +82,6 @@ const readLayout = (): LayoutId => {
     return isLayout(current) ? current : 'raster';
 };
 
-// The panel draws the cards. This bar only filters the ones on the current page.
 export default () => {
     const t = useT(texts);
     const list = useListState();
@@ -141,7 +140,7 @@ export default () => {
     }, [list.folders]);
 
     const trimmed = query.trim();
-    // A saved folder must not hide every card while the folder list is still loading.
+    // A saved folder must not hide every card while the folder list is still loading
     let folderForFilter: FolderPick = folder;
     if (!list.foldersReady || (typeof folder === 'number' && folderIndexOf(list.folders, folder) === -1)) {
         folderForFilter = 'all';

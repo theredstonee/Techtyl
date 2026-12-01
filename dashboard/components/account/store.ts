@@ -2,8 +2,6 @@ import { useEffect, useState } from 'react';
 import { AccountData, getAccount } from './api';
 import { publishOwnAvatar } from './Avatar';
 
-/* Gemeinsamer Stand der Kontoseiten: einmal laden, beim Reiterwechsel sofort da. */
-
 let current: AccountData | null = null;
 let loading: Promise<AccountData> | null = null;
 let failure: unknown = null;

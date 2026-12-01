@@ -135,7 +135,6 @@ export interface ChatHandlers {
 
 export type Translate = (key: string, replace?: Record<string, string | number>) => string;
 
-/** The error carries a message that can be shown as it is. */
 export class ChatError extends Error {
     status: number;
 
@@ -158,7 +157,6 @@ const failure = async (response: Response, t: Translate): Promise<ChatError> => 
         const first = Array.isArray(data?.errors) ? data.errors[0] : null;
         text = first && typeof first.detail === 'string' ? first.detail : '';
     } catch (e) {
-        // Antwort ohne JSON: es bleibt bei der allgemeinen Meldung unten.
     }
     if (!text || /^[A-Za-z ]+\.?$/.test(text)) {
         if (response.status === 419 || response.status === 401) {
@@ -194,10 +192,6 @@ const dispatch = (event: string, payload: any, handlers: ChatHandlers, t: Transl
     }
 };
 
-/**
- * Stellt eine Frage und liest die Antwort als Ereignisstrom. Bricht der Aufrufer ueber das Signal
- * ab, beendet der Server die Erzeugung und speichert, was bis dahin da war.
- */
 export const streamChat = async (request: ChatRequest, handlers: ChatHandlers, signal: AbortSignal, t: Translate): Promise<void> => {
     const canStream = typeof ReadableStream !== 'undefined' && typeof TextDecoder !== 'undefined';
     const response = await fetch(`${BASE}/chat`, {
@@ -206,7 +200,6 @@ export const streamChat = async (request: ChatRequest, handlers: ChatHandlers, s
         signal,
         headers: {
             'Content-Type': 'application/json',
-            // Nur JSON anfordern: Sonst leitet Laravel bei ungueltigen Eingaben um, statt den Fehler als JSON zu liefern.
             Accept: 'application/json',
             'X-Requested-With': 'XMLHttpRequest',
             'X-XSRF-TOKEN': xsrfToken(),
@@ -222,7 +215,6 @@ export const streamChat = async (request: ChatRequest, handlers: ChatHandlers, s
 
     const type = response.headers.get('Content-Type') || '';
     if (type.indexOf('text/event-stream') === -1) {
-        // Ohne Streaming kommt ein JSON-Dokument mit denselben Ereignissen.
         const data = await response.clone().json().catch(() => null);
         const events = data?.attributes;
         if (!events || (!response.ok && !events.error)) {
@@ -260,7 +252,6 @@ export const streamChat = async (request: ChatRequest, handlers: ChatHandlers, s
                     dispatch(event, JSON.parse(lines.join('\n')), handlers, t);
                     if (event === 'done' || event === 'error') finished = true;
                 } catch (e) {
-                    // Ein unlesbares Ereignis wird uebergangen.
                 }
             }
             index = buffer.indexOf('\n\n');

@@ -1,21 +1,15 @@
 <?php
-
 namespace Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Tools;
 
 use Pterodactyl\Models\Server;
 use Illuminate\Support\Facades\Cache;
 
-/**
- * Worlds are root folders that contain level.dat. Actions accept only a folder that
- * detection just found. Wings writes the backup as archive-….tar.gz in the server root.
- */
 final class Worlds
 {
     public const LEVEL_PHRASE = 'DELETE LEVEL';
 
     private const SCAN_LIMIT = 40;
 
-    /** @return array<string, mixed> */
     public static function show(Server $server, bool $readLevel): array
     {
         $wings = Wings::for($server);
@@ -29,7 +23,6 @@ final class Worlds
         ];
     }
 
-    /** @return array{folder: string, archive: string, size: int} */
     public static function backup(Server $server, string $folder, bool $confirmRunning, bool $readLevel): array
     {
         return self::locked($server, function (Wings $wings) use ($folder, $confirmRunning, $readLevel) {
@@ -45,7 +38,6 @@ final class Worlds
         });
     }
 
-    /** @return array{folder: string, deleted: bool} */
     public static function remove(Server $server, string $folder, string $confirm, string $confirmLevel, bool $readLevel): array
     {
         return self::locked($server, function (Wings $wings) use ($folder, $confirm, $confirmLevel, $readLevel) {
@@ -80,11 +72,6 @@ final class Worlds
         return true;
     }
 
-    /**
-     * @template T
-     * @param \Closure(Wings): T $work
-     * @return T
-     */
     private static function locked(Server $server, \Closure $work): mixed
     {
         $lock = Cache::lock('techtyl:tools:world:' . $server->id, 150);
@@ -100,7 +87,6 @@ final class Worlds
         }
     }
 
-    /** @return array{folder: string, role: string, primary: bool, size: ?int, modified: string} */
     private static function known(Wings $wings, string $folder, bool $readLevel): array
     {
         if (!self::folderOk($folder)) {
@@ -114,9 +100,6 @@ final class Worlds
         throw ToolsException::invalid('world_unknown');
     }
 
-    /**
-     * @return array{level: ?string, truncated: bool, worlds: array<int, array<string, mixed>>}
-     */
     private static function detect(Wings $wings, bool $readLevel): array
     {
         $level = $readLevel ? self::levelName($wings) : null;
@@ -156,8 +139,6 @@ final class Worlds
             $worlds[] = [
                 'folder' => $folder,
                 'role' => is_string($level) ? self::role($folder, $level) : 'other',
-                // Without the level name every folder is treated as the main world, so deleting
-                // still asks for the extra confirmation.
                 'primary' => !is_string($level) || $folder === $level,
                 'size' => $size > 0 ? $size : null,
                 'modified' => (string) ($dirs[$folder]['modified'] ?? ''),
@@ -172,8 +153,6 @@ final class Worlds
         try {
             $value = Properties::readKey($wings, 'level-name');
         } catch (ToolsException $e) {
-            // Unreadable properties: do not guess "world", or the real level folder could be
-            // deleted without the extra confirmation.
             return null;
         }
         if (is_string($value)) {

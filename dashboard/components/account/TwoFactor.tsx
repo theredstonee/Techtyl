@@ -12,7 +12,6 @@ import { explain } from './api';
 import { patchAccount, useAccount } from './store';
 import { Button, CopyValue, Field, Modal, Notice, fallbackCopy } from './ui';
 
-/** Status and setup of two-factor sign-in (panel API: /api/client/account/two-factor). */
 export default function TwoFactorCard() {
     const t = useT(texts);
     const { account } = useAccount();

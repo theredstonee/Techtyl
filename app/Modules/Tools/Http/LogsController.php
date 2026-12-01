@@ -1,5 +1,4 @@
 <?php
-
 namespace Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Tools\Http;
 
 use Pterodactyl\Models\Server;
@@ -11,7 +10,6 @@ use Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Tools\Wings;
 use Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Tools\Http\Requests\ReadRequest;
 use Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Tools\Http\Requests\ContentReadRequest;
 
-/** Tail of the latest log, crash reports, and a masked public share. */
 class LogsController extends Controller
 {
     public function show(ContentReadRequest $request, Server $server): JsonResponse

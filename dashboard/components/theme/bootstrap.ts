@@ -23,7 +23,6 @@ const emptyBootstrap = (): Bootstrap => ({
 
 let pending: Promise<Bootstrap> | null = null;
 
-// Eine Abfrage fuer Karten, fremde Erweiterungsseiten und ausgeblendete Eintraege.
 export const loadBootstrap = (): Promise<Bootstrap> => {
     if (!pending) {
         pending = http
@@ -45,7 +44,6 @@ export const loadBootstrap = (): Promise<Bootstrap> => {
     return pending;
 };
 
-// Shared by the navigation, the account column and the command palette.
 export const useShellBootstrap = (): Bootstrap => {
     const [data, setData] = useState<Bootstrap>(emptyBootstrap);
 
@@ -63,7 +61,6 @@ export const useShellBootstrap = (): Bootstrap => {
     return data;
 };
 
-// Nur Pfade auf dem eigenen Panel oder https-Adressen, ohne Zeichen, die aus url("...") ausbrechen.
 export const bannerValue = (url: string | undefined | null): string | undefined => {
     if (!url || url.length > 500) return undefined;
     const local = url.charAt(0) === '/' && url.charAt(1) !== '/';

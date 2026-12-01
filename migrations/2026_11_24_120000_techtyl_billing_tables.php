@@ -1,16 +1,11 @@
 <?php
-
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Database\Migrations\Migration;
 
-/**
- * Tabellen des Moduls "Abrechnung". Geldbeträge sind immer ganze Cent (Integer).
- */
 return new class () extends Migration {
     public function up(): void
     {
-        // Pakete, die Nutzer bestellen können.
         if (!Schema::hasTable('techtyl_billing_packages')) {
             Schema::create('techtyl_billing_packages', function (Blueprint $table) {
                 $table->increments('id');
@@ -34,8 +29,6 @@ return new class () extends Migration {
             });
         }
 
-        // Ein Konto je Nutzer: Stripe-Kunde und aktueller Guthabenstand (wird nur zusammen mit
-        // einer Buchungszeile und unter Zeilensperre verändert).
         if (!Schema::hasTable('techtyl_billing_accounts')) {
             Schema::create('techtyl_billing_accounts', function (Blueprint $table) {
                 $table->unsignedInteger('user_id')->primary();
@@ -46,7 +39,6 @@ return new class () extends Migration {
             });
         }
 
-        // Unveränderliche Buchungszeilen. "reference" ist eindeutig und verhindert Doppelbuchungen.
         if (!Schema::hasTable('techtyl_billing_ledger')) {
             Schema::create('techtyl_billing_ledger', function (Blueprint $table) {
                 $table->bigIncrements('id');
@@ -64,7 +56,6 @@ return new class () extends Migration {
             });
         }
 
-        // Abos: Stripe-Abo (kind "stripe") oder tägliche Abbuchung vom Guthaben (kind "balance").
         if (!Schema::hasTable('techtyl_billing_subscriptions')) {
             Schema::create('techtyl_billing_subscriptions', function (Blueprint $table) {
                 $table->increments('id');
@@ -101,14 +92,12 @@ return new class () extends Migration {
             });
         }
 
-        // Falls die Tabelle aus einem früheren Entwicklungsstand ohne diese Spalte stammt.
         if (!Schema::hasColumn('techtyl_billing_subscriptions', 'stripe_event_time')) {
             Schema::table('techtyl_billing_subscriptions', function (Blueprint $table) {
                 $table->unsignedBigInteger('stripe_event_time')->default(0);
             });
         }
 
-        // Zahlungen über Stripe (Aufladungen, Abo-Rechnungen, Erstattungen).
         if (!Schema::hasTable('techtyl_billing_payments')) {
             Schema::create('techtyl_billing_payments', function (Blueprint $table) {
                 $table->increments('id');
@@ -128,7 +117,6 @@ return new class () extends Migration {
             });
         }
 
-        // Bereits verarbeitete Stripe-Ereignisse (jedes genau einmal).
         if (!Schema::hasTable('techtyl_billing_events')) {
             Schema::create('techtyl_billing_events', function (Blueprint $table) {
                 $table->string('id', 100)->primary();
@@ -137,7 +125,6 @@ return new class () extends Migration {
             });
         }
 
-        // Protokoll: Bereitstellung, Sperren, Entsperren, Löschen, manuelle Buchungen.
         if (!Schema::hasTable('techtyl_billing_log')) {
             Schema::create('techtyl_billing_log', function (Blueprint $table) {
                 $table->bigIncrements('id');

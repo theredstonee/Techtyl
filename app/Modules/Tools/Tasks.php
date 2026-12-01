@@ -1,5 +1,4 @@
 <?php
-
 namespace Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Tools;
 
 use Ramsey\Uuid\Uuid;
@@ -10,20 +9,6 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Cache;
 use Pterodactyl\BlueprintFramework\Extensions\{identifier}\I18n;
 
-/**
- * Lange Vorgaenge der Server-Werkzeuge (Tabelle techtyl_tools_tasks).
- *
- * Ein Vorgang ist ein kleiner Zustandsautomat: tick() ruft den Handler seiner Art auf, der
- * genau einen Schritt weitergeht und NIE wartet (kein sleep, kein Warten auf Wings). Getaktet
- * wird vom Queue-Job RunTask; faellt der Worker aus, taktet die Abfrage des Vorgangs weiter
- * (nudge()). Eine Sperre je Vorgang verhindert doppelte Schritte.
- *
- * Neue Art ergaenzen: Klasse mit
- *   public static function advance(TaskContext $task): void   // ein Schritt
- *   public static function abort(TaskContext $task): void     // aufraeumen nach Abbruch
- *   public const STEPS = ['schritt' => 'Anzeigetext', ...]
- * schreiben und unten in HANDLERS eintragen.
- */
 final class Tasks
 {
     public const TABLE = 'techtyl_tools_tasks';
@@ -34,7 +19,6 @@ final class Tasks
     public const FAILED = 'failed';
     public const ACTIVE = [self::PENDING, self::RUNNING];
 
-    /** Art => Handler-Klasse */
     public const HANDLERS = [
         'content.install' => ContentInstaller::class,
         'version.switch' => VersionSwitcher::class,
@@ -47,14 +31,6 @@ final class Tasks
     private const LOCK_SECONDS = 45;
     private const STALE_SECONDS = 10;
 
-    /**
-     * Legt einen Vorgang an und startet ihn. $guard bekommt die aktiven Vorgaenge des Servers
-     * und wirft eine ToolsException, wenn der neue nicht dazu passt (z. B. kein zweiter
-     * Versionswechsel) - geprueft unter einer Sperre, damit zwei gleichzeitige Anfragen nicht
-     * beide durchkommen.
-     *
-     * @param (\Closure(\Illuminate\Support\Collection): void)|null $guard
-     */
     public static function create(Server $server, ?User $user, string $kind, string $title, array $payload, ?\Closure $guard = null): object
     {
         if (!isset(self::HANDLERS[$kind])) {
@@ -118,7 +94,6 @@ final class Tasks
         return DB::table(self::TABLE)->where('server_id', $server->id)->where('kind', $kind)->whereIn('status', self::ACTIVE)->exists();
     }
 
-    /** Aktive Vorgaenge und die zuletzt beendeten eines Servers. */
     public static function overview(Server $server, int $finished = 8): array
     {
         $active = DB::table(self::TABLE)->where('server_id', $server->id)->whereIn('status', self::ACTIVE)->orderBy('id')->get();
@@ -135,7 +110,7 @@ final class Tasks
         ];
     }
 
-    /** Fuer die API: nur, was der Browser sehen darf. */
+    // Fuer die API: nur, was der Browser sehen darf
     public static function present(object $row): array
     {
         $handler = self::HANDLERS[$row->kind] ?? null;
@@ -158,7 +133,6 @@ final class Tasks
         ];
     }
 
-    /** Errors are stored as {"k": key, "p": params} and translated for whoever reads them. */
     public static function errorText(?string $stored): ?string
     {
         if ($stored === null || $stored === '') {
@@ -172,11 +146,10 @@ final class Tasks
         return $stored;
     }
 
-    /** Uebergibt den Vorgang an den Queue-Worker (neue Laeufer-Kennung, alte Ketten enden damit). */
     public static function start(object $row): void
     {
         if (config('queue.default') === 'sync') {
-            return; // ohne Worker taktet die Abfrage (nudge)
+            return;
         }
         $runner = bin2hex(random_bytes(8));
         DB::table(self::TABLE)->where('id', $row->id)->update(['runner' => $runner]);
@@ -187,10 +160,6 @@ final class Tasks
         }
     }
 
-    /**
-     * Wird bei jeder Abfrage aufgerufen: hat sich ein aktiver Vorgang laenger nicht gemeldet
-     * (Worker neu gestartet oder nicht vorhanden), geht er hier einen Schritt weiter.
-     */
     public static function nudge(object $row): void
     {
         if (!in_array($row->status, self::ACTIVE, true)) {
@@ -207,7 +176,6 @@ final class Tasks
         self::tick((int) $row->id);
     }
 
-    /** Ein Schritt. Liefert true, solange der Vorgang danach noch aktiv ist. */
     public static function tick(int $id): bool
     {
         $now = now();
@@ -234,7 +202,6 @@ final class Tasks
                 $handler::advance($task);
                 $attempts = 0;
             } catch (\Throwable $e) {
-                // Voruebergehende Fehler (Node kurz nicht erreichbar) werden einige Male wiederholt.
                 $attempts++;
                 Log::warning('techtyl tools: Schritt fehlgeschlagen', [
                     'task' => $row->uuid, 'kind' => $row->kind, 'step' => $task->step, 'attempt' => $attempts,
@@ -263,7 +230,6 @@ final class Tasks
         return !$finished;
     }
 
-    /** Alte, beendete Vorgaenge entfernen (wird beim Anlegen neuer Vorgaenge gelegentlich aufgerufen). */
     public static function prune(): void
     {
         try {
@@ -271,7 +237,7 @@ final class Tasks
                 ->whereNot(fn ($query) => $query->whereIn('kind', ['version.switch', 'software.switch'])->where('status', self::DONE))
                 ->delete();
         } catch (\Throwable $e) {
-            // Aufraeumen darf nie stoeren.
+            // Aufraeumen darf nie stoeren
         }
     }
 

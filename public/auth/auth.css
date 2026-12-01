@@ -1,7 +1,3 @@
-/* Techtyl, eigene Seiten fuer Registrierung und Anmeldung (Blade).
-   Akzent, Ecken, Hintergrundbild, Abdunkeln, Deckkraft und Unschaerfe kommen aus theme.css
-   (Designer des Admins); Variante und Animationen stehen als Attribute am html-Element. */
-
 @font-face {
   font-family: 'Bricolage Grotesque';
   src: url('/extensions/techtyl/fonts/bricolage-grotesque-var.woff2') format('woff2');
@@ -140,7 +136,7 @@ a:hover {
   display: none !important;
 }
 
-/* ---------- Buehne ---------- */
+/* Buehne */
 
 .ta-backdrop {
   position: fixed;
@@ -232,7 +228,7 @@ a:hover {
   text-align: center;
 }
 
-/* ---------- Schritte ---------- */
+/* Schritte */
 
 .ta-steps {
   list-style: none;
@@ -302,7 +298,7 @@ html[data-techtyl-variant='papier'] .ta-step.is-done .ta-step-no {
   color: var(--techtyl-text);
 }
 
-/* ---------- Text ---------- */
+/* Text */
 
 h1 {
   margin: 0 0 10px;
@@ -368,7 +364,7 @@ h1 {
   background: color-mix(in srgb, var(--ta-ok) 10%, transparent);
 }
 
-/* ---------- Zeichen ueber der Ueberschrift ---------- */
+/* Zeichen ueber der Ueberschrift */
 
 .ta-glyph {
   position: relative;
@@ -475,7 +471,7 @@ h1 {
   color: var(--ta-warn);
 }
 
-/* ---------- Formular ---------- */
+/* Formular */
 
 .ta-form {
   display: grid;
@@ -662,7 +658,7 @@ h1 {
   margin-left: 4px;
 }
 
-/* ---------- Knoepfe ---------- */
+/* Knoepfe */
 
 .ta-button {
   position: relative;
@@ -752,7 +748,7 @@ h1 {
   text-decoration-color: var(--techtyl-accent);
 }
 
-/* ---------- Bewegung ---------- */
+/* Bewegung */
 
 @keyframes ta-spin {
   to {
@@ -865,7 +861,6 @@ html[data-techtyl-motion='aus'] *::after {
   transition: none !important;
 }
 
-/* Der Lade-Kreis bleibt als einziges Zeichen fuer "arbeitet" auch ohne Animationen sichtbar. */
 html[data-techtyl-motion='aus'] .ta-button.is-busy .ta-button-busy {
   border-right-color: currentColor;
   border-style: dotted;

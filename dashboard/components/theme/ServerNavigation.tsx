@@ -27,7 +27,6 @@ interface Entry {
 
 const extensionIds = Array.from(new Set((blueprintRoutes.server as NamedRoute[]).map((route) => route.identifier || '')));
 
-// Welche Eggs die Seiten einer Erweiterung sehen duerfen ('-1' = alle), wie im Router von Blueprint.
 const useExtensionEggs = () => {
     const [eggs, setEggs] = useState<Record<string, string[]>>(() =>
         extensionIds.reduce((all, id) => ({ ...all, [id]: ['-1'] }), {})
@@ -54,8 +53,6 @@ const useExtensionEggs = () => {
     return eggs;
 };
 
-// Ersetzt die Reiterleiste eines Servers: Seiten in Gruppen, dazu Name und Zustand des Servers.
-// Das Stylesheet setzt den Block in die Seitenleiste bzw. als eigene Spalte neben den Inhalt.
 export default ({ className }: { id?: string; className?: string; children?: React.ReactNode }) => {
     const match = useRouteMatch<{ id: string }>();
     const location = useLocation();
@@ -73,7 +70,6 @@ export default ({ className }: { id?: string; className?: string; children?: Rea
 
     useEffect(() => setOpen(false), [location.pathname]);
 
-    // Banner of this server for the page header (the stylesheet reads --techtyl-banner-current)
     useEffect(() => {
         let active = true;
         const root = document.documentElement;

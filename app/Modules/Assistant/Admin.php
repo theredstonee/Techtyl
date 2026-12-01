@@ -1,5 +1,4 @@
 <?php
-
 namespace Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Assistant;
 
 use Illuminate\Http\Request;
@@ -14,13 +13,9 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Assistant\Providers\Factory;
 use Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Assistant\Providers\ProviderException;
 
-/**
- * Admin-Reiter "KI-Assistent": Anbieter und Schluessel, Limits, Server-Kontext, Aufbewahrung
- * und der Verbrauch je Nutzer. Schluessel werden nie ausgegeben, nur "gesetzt / nicht gesetzt".
- */
+// Schluessel werden nie ausgegeben, nur "gesetzt / nicht gesetzt"
 class Admin
 {
-    /** @return array<string, mixed> */
     public static function data(): array
     {
         $settings = Config::all();
@@ -155,7 +150,6 @@ class Admin
             $settings['providers'][$id] = $row;
         }
 
-        // Frei eintragbare Adressen pruefen (https, kein internes Netz ohne ausdrueckliche Freigabe).
         try {
             $endpoint = trim((string) ($input['azure_endpoint'] ?? ''));
             $settings['providers']['azure']['endpoint'] = $endpoint !== '' ? Endpoint::azure($endpoint) : '';
@@ -183,7 +177,6 @@ class Admin
         return I18n::t('assistant.saved', ['provider' => Config::label($settings['provider'])]);
     }
 
-    /** Schickt eine winzige Anfrage an den gewaehlten Anbieter, um Schluessel und Modell zu pruefen. */
     private static function test(): string
     {
         if (!Config::configured()) {

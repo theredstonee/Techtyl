@@ -1,6 +1,3 @@
-// The panel renders the cards. We only show or hide them, and watch the list
-// they live in. A class would be wiped the next time React sets className,
-// so the hidden flag is a data attribute React does not own.
 import { Chip, FolderPick } from './types';
 
 export interface ListFilter {
@@ -62,7 +59,6 @@ const matchesChip = (card: HTMLElement, chip: Chip, ownerReady: boolean): boolea
     if (chip === 'offline') return card.getAttribute('data-state') === 'offline';
     if (!ownerReady) return true;
     const owner = card.getAttribute('data-techtyl-owner');
-    // A card we could not classify stays visible. Hiding it would look like an empty list.
     if (owner !== 'mine' && owner !== 'shared') return true;
     return owner === chip;
 };
@@ -132,8 +128,6 @@ export const applyListFilter = (list: HTMLElement, filter: ListFilter): ListSnap
     };
 };
 
-// One observer on the list container. Attribute changes we make ourselves
-// (data-techtyl-hidden) are not in the filter, so this does not loop.
 export const watchServerList = (list: HTMLElement, onChange: () => void): (() => void) => {
     let frame = 0;
     const schedule = (): void => {
@@ -163,8 +157,6 @@ export const searchBlob = (parts: Array<string | null | undefined>): string => {
     return out.replace(/\s+/g, ' ').trim().toLowerCase();
 };
 
-// Egg name when the directory has it, otherwise the image tag (and features
-// only when the egg name never arrived).
 export const gameText = (egg: string, features: string[], image: string): string => {
     const bits: string[] = [];
     if (egg) {

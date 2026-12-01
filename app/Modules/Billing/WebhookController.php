@@ -1,5 +1,4 @@
 <?php
-
 namespace Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Billing;
 
 use Illuminate\Http\Request;
@@ -7,10 +6,6 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Log;
 use Pterodactyl\Http\Controllers\Controller;
 
-/**
- * POST /extensions/techtyl/billing/webhook – Ziel für Stripe. Ohne Sitzung, ohne CSRF; die
- * einzige Berechtigung ist die Signatur über den rohen Request-Body.
- */
 class WebhookController extends Controller
 {
     private const MAX_BYTES = 1048576;
@@ -33,7 +28,6 @@ class WebhookController extends Controller
         try {
             $outcome = Events::process($event);
         } catch (\Throwable $e) {
-            // Nichts wurde verbucht (Transaktion zurückgerollt); Stripe stellt erneut zu.
             Log::error('techtyl billing: Ereignis konnte nicht verarbeitet werden', [
                 'event' => is_string($event['id'] ?? null) ? substr($event['id'], 0, 100) : null,
                 'error' => $e->getMessage(),

@@ -1,5 +1,3 @@
-/* Hintergründe (2560×1440). Vier Ebenen: Vordergrundrahmen, Mittelgrund,
-   Ferne, Himmel. Eine Lichtquelle (Techtyl-Punkt). Mittleres 40 % kontrastarm. */
 (function () {
   const A = window.A, GW = 2560, GH = 1440;
 
@@ -102,7 +100,6 @@
     ctx.restore();
   }
 
-  // Weicher Temperaturverlauf. Harte Bänder würden als Streifen stehen bleiben.
   function bands(ctx, W, rows) {
     const last = rows[rows.length - 1];
     const maxY = last[2] || last[0];
@@ -347,7 +344,6 @@
     if (col) { ctx.fillStyle = col; ctx.fill(); }
   }
 
-  // —— Papier: Schnittlagen, eine Tinte, die Sonne ist der Punkt ——
   A.scene('bg-papier', GW, GH, function (ctx, W, H) {
     const n = A.makeNoise(201);
     ctx.fillStyle = '#f6f1e6';
@@ -381,7 +377,6 @@
     sheet(ctx, sea1, '#e7eeea', 'rgba(50,60,70,.10)');
     sheet(ctx, sea2, '#d5e0dc', 'rgba(36,60,98,.12)');
     sheet(ctx, sea3, '#243c62', 'rgba(20,28,48,.20)');
-    // Tintenlinie nur auf dem nächsten Grat, als einziger Akzent oben
     ctx.strokeStyle = 'rgba(36,60,98,.55)';
     ctx.lineWidth = 2.2;
     ctx.beginPath();
@@ -431,7 +426,6 @@
     g.addColorStop(1, '#100814');
     ctx.fillStyle = g;
     ctx.fillRect(0, hz, W, H - hz);
-    // Ferne Hallen, kontrastarm, mittig niedrig
     crane(ctx, 1880, hz, 0.72, '#3a2844', 'derrick');
     shed(ctx, 2140, hz + 4, 280, 78, '#241624');
     crane(ctx, 80, hz, 1.08, '#120810', 'portal');
@@ -492,7 +486,6 @@
     A.dither(ctx, W, H, { amp: 12, grain: 2.4, seed: 212 });
   });
 
-  // Geschlossene Silhouette. Breit in der unteren Mitte, am Boden schmaler, damit kein Schnitt entsteht.
   function pineTree(ctx, x, base, h, col, r, opt) {
     opt = opt || {};
     const spread = opt.spread != null ? opt.spread : 0.64 + r() * 0.34;
@@ -539,7 +532,6 @@
     return ys;
   }
 
-  // Bäume auf einer Kammlinie. Horste und Lücken, kürzere zuerst.
   function stand(ctx, ys, col, r, o) {
     const W = ys.length - 1;
     const items = [];
@@ -573,7 +565,6 @@
     for (let i = 0; i < items.length; i++) pineTree(ctx, items[i][0], items[i][1], items[i][2], items[i][3], r);
   }
 
-  // Weicher Dunst ohne harte Kontur. Liegt zwischen den Kämmen, dicker zur Talmitte.
   function mistWash(ctx, W, y, h, color, alpha) {
     const c = A.layer(W, GH);
     A.vgrad(c, 0, y, W, h, [
@@ -628,7 +619,6 @@
     ctx.restore();
   }
 
-  // —— Kiefer: Nebelwald. Seitliche Kämme, offenes Tal, dunkler Vordergrund. ——
   A.scene('bg-kiefer', GW, GH, function (ctx, W, H) {
     const n = A.makeNoise(223), r = A.rng(223);
     const mx = 1500, my = 188;
@@ -698,7 +688,6 @@
     }
   }
 
-  // Weiche Vorhänge: überlappende, sich verjüngende Bänder. Helligkeit unten, Ränder auf null.
   function veil(target, spec, rnd) {
     function ribbon(width, alpha, core) {
       const t = 0.04 + rnd() * 0.92;
@@ -779,7 +768,6 @@
     ctx.restore();
   }
 
-  // —— Polarlicht: weiche Vorhänge über einem zugefrorenen See ——
   A.scene('bg-polarlicht', GW, GH, function (ctx, W, H) {
     const n = A.makeNoise(245), r = A.rng(245);
     const mx = 1500, my = 214;
@@ -901,7 +889,6 @@
       ctx.fillRect(x, y, s, s);
     }
     const ridge = valley(W, H * 0.9, 90, 70, 380, n, 2.4);
-    // Felsturm rechts, der die Laterne trägt
     for (let x = 0; x <= W; x++) {
       const u = (x - W * 0.74) / (W * 0.04);
       const u2 = (x - W * 0.16) / (W * 0.08);
@@ -946,7 +933,6 @@
     soften(ctx, W, 700, 80, '#6a5648', 26000, r);
     cloudBank(ctx, W, 20, 160, '#121820', 0.72, 51);
     cloudBank(ctx, W, 70, 130, '#2a313c', 0.55, 63);
-    // warme Unterseite der Wolken, nur rechts beim Licht
     A.stipple(ctx, W * 0.45, 40, W * 0.55, 220, 30000, 'rgba(224,186,140,.18)', function (x, y) {
       return A.clamp((x - W * 0.5) / (W * 0.4), 0, 1) * A.clamp(1 - y / 260, 0, 1);
     }, r, 1.8);
@@ -967,11 +953,9 @@
         top: A.mix('#f0e2cc', '#6a5c50', t)
       };
     }
-    // Ferne, klein, in den Dunst gesetzt, außerhalb der ruhigen Mitte
     [[540, 1040, 34, 90, 0.02], [2140, 1020, 40, 110, -0.03], [1880, 1060, 26, 70, 0.04]].forEach(function (s) {
       stone(ctx, { x: s[0], y: s[1], w: s[2], h: s[3], lean: s[4], gap: 14, dots: 400 }, pal(0.62), r);
     });
-    // Mittelgrund, verschiedene Höhen entlang des Wegs
     stone(ctx, { x: 250, y: 1240, w: 78, h: 340, lean: -0.03, notch: 10, gap: 20, dots: 2200 }, pal(0.28), r);
     stone(ctx, { x: 430, y: 1200, w: 54, h: 230, lean: 0.05, gap: 16, dots: 1400 }, pal(0.34), r);
     stone(ctx, { x: 1680, y: 1180, w: 64, h: 250, lean: -0.02, notch: 18, gap: 18, dots: 1600 }, pal(0.3), r);
@@ -983,7 +967,6 @@
     stone(ctx, { x: 150, y: 1480, w: 130, h: 560, lean: 0.06, gap: 22, dots: 2800 }, pal(0.05), r);
     stone(ctx, { x: 2280, y: 1520, w: 280, h: 980, lean: 0.05, notch: -10, gap: 28, dots: 6000, split: 0.34 }, pal(0), r);
     stone(ctx, { x: 2100, y: 1460, w: 150, h: 520, lean: -0.04, gap: 20, dots: 2400 }, pal(0.08), r);
-    // Wegplatten, niedrig, zum Dunst hin auslaufend
     A.volumetric(ctx, lx, ly, '#e4c49a', { r: 860, a: 0.2, shafts: 0, sy: 0.75, sx: 1.2 });
     A.punkt(ctx, lx, ly, 40, '#f4ead8', '#e4c49a', 220);
     A.stipple(ctx, 0, 1000, W, 440, 80000, 'rgba(12,10,8,.4)', function (x, y) {
@@ -1068,7 +1051,6 @@
     const cliff = valley(W, 560, 40, 50, 700, A.makeNoise(19), 2);
     A.fillRidge(ctx, cliff, H, '#1e3838');
     A.crest(ctx, cliff, 'rgba(200,210,200,.2)', 1.3);
-    // Felsplatte: Mitte tief und ruhig, die Ränder steigen in den Rahmen.
     const rock = new Float32Array(W + 1);
     const rn = A.makeNoise(17);
     for (let x = 0; x <= W; x++) {
@@ -1093,7 +1075,6 @@
     }
     ctx.stroke();
     ctx.restore();
-    // Tümpel nur außerhalb der Kartenmitte
     const leftPool = [[-80, 1240], [40, 1080], [220, 1160], [300, 1320], [120, 1420], [-40, 1360]];
     const rightPool = [[1900, 1120], [2060, 1000], [2260, 1080], [2380, 1220], [2200, 1360], [1980, 1320], [1880, 1200]];
     blob(ctx, leftPool, '#0c1e22');

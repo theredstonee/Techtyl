@@ -11,7 +11,6 @@ import { explain, updateLanguage, updateProfile } from '../api';
 import { patchAccount, setAccount, useAccount } from '../store';
 import { Button, Field, Notice, Saved, Section, Skeleton, useSaved } from '../ui';
 
-/** Scroll to #avatar, #email ... when the page is opened with a hash. */
 export const useHashScroll = (ready: boolean) => {
     const { hash } = useLocation();
     useEffect(() => {
@@ -191,7 +190,6 @@ const LanguageForm = () => {
         setError(null);
         updateLanguage(language)
             .then(() => {
-                // The app reads the language from the user store: switching it re-renders every page.
                 updateUserData({ language });
                 document.documentElement.setAttribute('lang', language);
             })

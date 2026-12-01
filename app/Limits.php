@@ -1,11 +1,6 @@
 <?php
-
 namespace Pterodactyl\BlueprintFramework\Extensions\{identifier};
 
-/**
- * Grenzen, die der Admin den Nutzern setzt: was sie selbst aendern duerfen und wie gross
- * ein hochgeladenes Bild sein darf.
- */
 class Limits
 {
     public const RECORD = 'limits';
@@ -15,7 +10,6 @@ class Limits
 
     private const FLAGS = ['user_background', 'user_banners', 'user_appearance', 'user_layout'];
 
-    /** @return array<string, mixed> */
     public static function defaults(): array
     {
         return [
@@ -27,10 +21,6 @@ class Limits
         ];
     }
 
-    /**
-     * @param array<string, mixed> $input
-     * @return array<string, mixed>
-     */
     public static function sanitize(array $input): array
     {
         $out = self::defaults();
@@ -46,7 +36,6 @@ class Limits
         return $out;
     }
 
-    /** @return array<string, mixed> */
     public static function fromStored(mixed $stored): array
     {
         $decoded = is_string($stored) ? json_decode($stored, true) : null;
@@ -54,12 +43,6 @@ class Limits
         return self::sanitize(is_array($decoded) ? $decoded : []);
     }
 
-    /**
-     * Freigaben in der Form, die Design::effective() und die API verwenden.
-     *
-     * @param array<string, mixed> $limits
-     * @return array<string, bool>
-     */
     public static function permissions(array $limits): array
     {
         return [

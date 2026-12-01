@@ -1,13 +1,8 @@
 <?php
-
 namespace Pterodactyl\BlueprintFramework\Extensions\{identifier}\Designer;
 
 use Pterodactyl\BlueprintFramework\Extensions\{identifier}\I18n;
 
-/**
- * Website-Links (Support, Status, Abrechnung ...) und Social-Links, die im Dashboard ueber dem
- * Inhalt oder als schwebende Leiste erscheinen. Nur http- und https-Adressen.
- */
 class Links
 {
     public const RECORD = 'links';
@@ -17,7 +12,6 @@ class Links
     public const LABEL_MAX = 32;
     public const URL_MAX = 300;
 
-    /** Art => Standard-Beschriftung */
     public const WEBSITE_KINDS = [
         'support' => 'Support',
         'status' => 'Status',
@@ -26,7 +20,6 @@ class Links
         'website' => 'Website',
     ];
 
-    /** Netzwerk => Anzeigename */
     public const SOCIAL_NETWORKS = [
         'discord' => 'Discord',
         'github' => 'GitHub',
@@ -42,7 +35,6 @@ class Links
     public const POSITIONS = ['oben', 'schwebend'];
     public const ALIGN = ['links', 'mitte', 'rechts'];
 
-    /** @return array<string, mixed> */
     public static function defaults(): array
     {
         return [
@@ -53,7 +45,6 @@ class Links
         ];
     }
 
-    /** @return array<string, array<int, mixed>> */
     public static function rules(string $prefix): array
     {
         $url = static function (string $attribute, mixed $value, \Closure $fail): void {
@@ -77,10 +68,6 @@ class Links
         ];
     }
 
-    /**
-     * @param array<string, mixed> $input
-     * @return array<string, mixed>
-     */
     public static function sanitize(array $input): array
     {
         $d = self::defaults();
@@ -95,7 +82,6 @@ class Links
                 continue;
             }
             $label = Clean::line($entry['label'] ?? '', self::LABEL_MAX);
-            // Empty label: the dashboard shows the translated name of the kind.
             $website[] = ['kind' => $kind, 'label' => $label, 'url' => $url];
         }
 
@@ -120,7 +106,6 @@ class Links
         ];
     }
 
-    /** @return array<string, mixed> */
     public static function fromStored(mixed $stored): array
     {
         $decoded = is_string($stored) ? json_decode($stored, true) : null;
@@ -128,12 +113,6 @@ class Links
         return self::sanitize(is_array($decoded) ? $decoded : []);
     }
 
-    /**
-     * Fuer das Dashboard: null, wenn es keine Links gibt.
-     *
-     * @param array<string, mixed> $links
-     * @return array<string, mixed>|null
-     */
     public static function forClient(array $links): ?array
     {
         $links = self::sanitize($links);

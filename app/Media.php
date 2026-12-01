@@ -1,5 +1,4 @@
 <?php
-
 namespace Pterodactyl\BlueprintFramework\Extensions\{identifier};
 
 use Illuminate\Http\Request;
@@ -10,19 +9,8 @@ use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
-/**
- * Ablage der hochgeladenen Bilder. Sie liegen ausserhalb des Webroots unter
- * storage/.extensions/techtyl/uploads mit zufaelligem Namen und werden nur ueber die Route
- * /extensions/techtyl/media ausgeliefert.
- *
- * Die von Blueprint vorgesehenen Disks ("blueprint:techtyl", "blueprint_private:techtyl") werden
- * bewusst nicht verwendet: Blueprint mischt ihre Konfiguration bei jedem Start erneut in die
- * Laravel-Konfiguration; ist diese zwischengespeichert (config:cache), werden die Eintraege zu
- * Arrays und der Zugriff auf die Disk schlaegt fehl.
- */
 class Media
 {
-    /** Ordner unterhalb von storage/, an der Stelle, die Blueprint fuer private Extension-Daten vorsieht. */
     public const STORAGE_PATH = '.extensions/{identifier}/uploads';
     public const URL_PREFIX = '/extensions/{identifier}/media/';
 
@@ -45,18 +33,11 @@ class Media
         return is_string($name) && preg_match(self::NAME_PATTERN, $name) === 1;
     }
 
-    /** Oeffentliche Adresse eines gespeicherten Bildes; leer, wenn es keins gibt. */
     public static function url(mixed $name): string
     {
         return self::isName($name) ? self::URL_PREFIX . substr($name, 0, 40) : '';
     }
 
-    /**
-     * Nimmt das Feld "image" einer Anfrage entgegen, prueft es und speichert die neu kodierte
-     * Fassung. Gibt den Dateinamen zurueck.
-     *
-     * @throws ValidationException
-     */
     public static function receive(Request $request, string $kind, int $maxKilobytes): string
     {
         $request->validate([
@@ -97,11 +78,6 @@ class Media
         }
     }
 
-    /**
-     * Sucht die Datei zu einem Kennzeichen aus der Adresse (40 Hex-Zeichen).
-     *
-     * @return array{path: string, mime: string}|null
-     */
     public static function find(string $token): ?array
     {
         if (preg_match('/^[a-f0-9]{40}$/', $token) !== 1) {
@@ -117,10 +93,6 @@ class Media
         return null;
     }
 
-    /**
-     * Loescht Dateien, auf die nichts mehr verweist (z. B. nach dem Loeschen eines Servers oder
-     * Nutzers). Frische Dateien bleiben liegen, damit ein gerade laufender Upload nicht getroffen wird.
-     */
     public static function prune(): int
     {
         $used = array_flip(array_filter(array_merge(

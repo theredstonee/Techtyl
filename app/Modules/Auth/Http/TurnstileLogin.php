@@ -1,5 +1,4 @@
 <?php
-
 namespace Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Auth\Http;
 
 use Closure;
@@ -10,11 +9,6 @@ use Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Auth\Pages;
 use Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Auth\Config;
 use Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Auth\Turnstile;
 
-/**
- * Ersetzt den Middleware-Alias "recaptcha" des Panels (POST /auth/login und POST /auth/password).
- * Ist Turnstile fuer den Login aktiv, wird das Turnstile-Token verbindlich geprueft; sonst laeuft
- * unveraendert die reCAPTCHA-Pruefung des Panels.
- */
 class TurnstileLogin
 {
     public function handle(Request $request, Closure $next): mixed

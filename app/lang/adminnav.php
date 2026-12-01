@@ -1,6 +1,4 @@
 <?php
-
-// Techtyl group in the admin sidebar (views/adminnav.blade.php, app/AdminNav.php).
 return [
     'en' => [
         'group' => 'Techtyl',

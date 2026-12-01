@@ -1,8 +1,4 @@
 <?php
-
-// Wird von Blueprint innerhalb eines Artisan-Befehls eingebunden (techtyl:tickets-autoclose);
-// $this ist der Befehl. Die eigentliche Arbeit steckt in Modules/Tickets/AutoClose.php.
-
 use Pterodactyl\BlueprintFramework\Extensions\{identifier}\I18n;
 
 $result = \Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Tickets\AutoClose::run();

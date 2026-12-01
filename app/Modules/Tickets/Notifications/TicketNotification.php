@@ -1,5 +1,4 @@
 <?php
-
 namespace Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Tickets\Notifications;
 
 use Illuminate\Bus\Queueable;
@@ -9,10 +8,6 @@ use Illuminate\Notifications\Messages\MailMessage;
 use Pterodactyl\BlueprintFramework\Extensions\{identifier}\I18n;
 use Pterodactyl\Models\User;
 
-/**
- * Hinweis-Mail zu einem Ticket. Enthaelt bewusst weder Betreff noch Nachrichtentext (dort koennen
- * Zugangsdaten stehen), nur die Ticketnummer und einen Link ins Panel.
- */
 class TicketNotification extends Notification implements ShouldQueue
 {
     use Queueable;
@@ -33,7 +28,6 @@ class TicketNotification extends Notification implements ShouldQueue
 
     public function toMail(User $user): MailMessage
     {
-        // Render in the recipient's language. "de" is German, anything else uses the admin default.
         $locale = $user->language === 'de' ? 'de' : I18n::fallbackLocale();
 
         return I18n::using($locale, fn () => $this->compose());

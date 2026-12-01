@@ -1,5 +1,4 @@
 <?php
-
 namespace Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Tickets;
 
 use Illuminate\Http\Request;
@@ -15,16 +14,10 @@ use Pterodactyl\BlueprintFramework\Extensions\{identifier}\I18n;
 use Pterodactyl\BlueprintFramework\Extensions\{identifier}\Settings;
 use Pterodactyl\BlueprintFramework\Extensions\{identifier}\ImageProcessor;
 
-/**
- * Client-API der Tickets unter /api/client/extensions/techtyl/tickets.
- * Jede Abfrage ist an den angemeldeten Nutzer gebunden: fremde Tickets ergeben 404, auch fuer
- * Root-Admins (das Team arbeitet ausschliesslich im Admin-Bereich).
- */
 class TicketController extends Controller
 {
     private const PER_PAGE = 50;
 
-    /** Kategorien, eigene Server und Grenzen fuer das Formular. */
     public function meta(Request $request): JsonResponse
     {
         $user = $request->user();
@@ -53,7 +46,6 @@ class TicketController extends Controller
         ]);
     }
 
-    /** Eigene Tickets; zuerst die, bei denen der Nutzer am Zug ist, dann nach letzter Aktivitaet. */
     public function index(Request $request): JsonResponse
     {
         $input = $request->validate([
@@ -134,7 +126,6 @@ class TicketController extends Controller
                 throw ValidationException::withMessages(['server' => [I18n::t('tickets.v_server_missing')]]);
             }
         }
-        // Vor der Bildverarbeitung pruefen, damit ein abgelehntes Ticket keine Rechenzeit kostet.
         if (Tickets::openCount($user->id) >= TicketSettings::get()['max_open']) {
             throw ValidationException::withMessages(['subject' => [
                 I18n::t('tickets.v_open_reached', ['max' => TicketSettings::get()['max_open']]),
@@ -157,7 +148,6 @@ class TicketController extends Controller
         return new JsonResponse($this->detail($user, $id), JsonResponse::HTTP_CREATED);
     }
 
-    /** Ticket mit Verlauf; markiert die Antworten des Teams als gelesen. */
     public function show(Request $request, string $ticket): JsonResponse
     {
         $user = $request->user();
@@ -209,11 +199,6 @@ class TicketController extends Controller
         return new JsonResponse($this->detail($user, $id));
     }
 
-    /**
-     * Liefert einen Anhang aus. Erreichbar ueber die Client-API (Sitzung oder API-Schluessel) und
-     * ueber die Web-Route (Sitzung, fuer Bild-Elemente im Dashboard und im Admin-Bereich).
-     * Zugriff haben nur der Besitzer des Tickets und Root-Admins; alles andere ergibt 404.
-     */
     public function attachment(Request $request, string $attachment): BinaryFileResponse
     {
         $user = $request->user();
@@ -241,18 +226,16 @@ class TicketController extends Controller
             'Content-Security-Policy' => "default-src 'none'; sandbox",
             'Cross-Origin-Resource-Policy' => 'same-origin',
         ]);
-        // Nur im Browser des Berechtigten zwischenspeichern, nie in geteilten Caches.
+        // Nur im Browser des Berechtigten zwischenspeichern, nie in geteilten Caches
         $response->setCache(['private' => true, 'max_age' => 3600]);
         $response->headers->set('Vary', 'Cookie, Authorization');
 
         return $response;
     }
 
-    /** @return array<string, array<int, string>> */
     private function messageRules(): array
     {
         $rules = [
-            // Die Länge wird nach dem Bereinigen noch einmal genau geprueft.
             'body' => ['required', 'string', 'max:' . (Tickets::BODY_MAX * 2)],
             'images' => ['sometimes', 'array', 'max:' . Attachments::MAX_PER_MESSAGE],
         ];
@@ -265,7 +248,6 @@ class TicketController extends Controller
         return $rules;
     }
 
-    /** @return array<string, string> */
     private function fieldTexts(): array
     {
         return [
@@ -280,7 +262,6 @@ class TicketController extends Controller
         ];
     }
 
-    /** @return array<string, string> */
     private function messageTexts(): array
     {
         return [
@@ -310,7 +291,6 @@ class TicketController extends Controller
         return $body;
     }
 
-    /** @return array<int, UploadedFile> */
     private function files(Request $request): array
     {
         if (!TicketSettings::get()['attachments']) {
@@ -331,7 +311,6 @@ class TicketController extends Controller
         return $id;
     }
 
-    /** Server, die der Nutzer als Besitzer oder Subuser sieht. */
     private function serverQuery(User $user)
     {
         return DB::table('servers')->where(fn ($query) => $query
@@ -387,7 +366,7 @@ class TicketController extends Controller
                 'id' => (int) $message->id,
                 'type' => $message->type,
                 'author' => $message->user_id === null ? 'system' : ($team ? 'team' : 'you'),
-                // Vom Team wird nur der Vorname gezeigt, nie Benutzername oder E-Mail.
+                // Vom Team wird nur der Vorname gezeigt, nie Benutzername oder E-Mail
                 'author_name' => $team ? trim((string) $message->name_first) : '',
                 'body' => (string) $message->body,
                 'created_at' => $this->iso($message->created_at),

@@ -1,10 +1,5 @@
 import React from 'react';
 
-// Minimal, strictly escaping Markdown for announcements: **bold**, *italic* / _italic_ and
-// [text](https://...). Everything else stays plain text; React escapes all text. Links are only
-// rendered for http/https and always open with rel="noopener noreferrer". No HTML is produced
-// from strings, there is no dangerouslySetInnerHTML.
-
 const PATTERN = /\*\*([^*\n]+?)\*\*|\*([^*\n]+?)\*|_([^_\n]+?)_|\[([^\]\n]{1,120})\]\(([^)\s]{1,300})\)/g;
 
 export const isHttpUrl = (value: unknown): value is string => {

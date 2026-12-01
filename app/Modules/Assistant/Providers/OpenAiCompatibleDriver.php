@@ -1,21 +1,8 @@
 <?php
-
 namespace Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Assistant\Providers;
 
-/**
- * Chat Completions nach OpenAI-Art (POST <basis>/chat/completions, gestreamt). Gilt fuer OpenAI,
- * Mistral, Groq, OpenRouter und eigene Server wie Ollama. Die Systemnachricht ist die erste
- * Nachricht mit der Rolle "system"; die Obergrenze heisst je nach Anbieter max_completion_tokens
- * (OpenAI, Groq, Azure - dort ist max_tokens veraltet) oder max_tokens.
- */
 class OpenAiCompatibleDriver implements Driver
 {
-    /**
-     * @param string $url vollstaendige Adresse des Endpunkts
-     * @param array<string, string> $headers Kopfzeilen fuer die Anmeldung
-     * @param string $tokenParam "max_tokens" oder "max_completion_tokens"
-     * @param bool $usage ob stream_options.include_usage mitgeschickt wird
-     */
     public function __construct(
         protected Transport $transport,
         protected string $url,
@@ -62,7 +49,6 @@ class OpenAiCompatibleDriver implements Driver
                 } elseif ($finish === 'content_filter') {
                     $result->stop = Result::REFUSAL;
                 }
-                // Gestreamt steht der Text in "delta", ohne Streaming in "message".
                 $text = self::text($choice['delta']['content'] ?? ($choice['message']['content'] ?? null));
                 if ($text !== '') {
                     $result->text .= $text;
@@ -73,7 +59,6 @@ class OpenAiCompatibleDriver implements Driver
                 return true;
             }, $onIdle);
         } catch (ProviderException $e) {
-            // Azure und andere melden einen Inhaltsfilter als 400 mit dem Code "content_filter".
             if ($e->kind === ProviderException::BAD_REQUEST && str_contains($e->getMessage(), 'content_filter')) {
                 throw new ProviderException(ProviderException::BLOCKED, $e->getMessage(), $e->status);
             }
@@ -87,7 +72,6 @@ class OpenAiCompatibleDriver implements Driver
         return $result;
     }
 
-    /** Inhalt ist meist eine Zeichenkette, bei manchen Anbietern eine Liste von Textteilen. */
     private static function text(mixed $content): string
     {
         if (is_string($content)) {

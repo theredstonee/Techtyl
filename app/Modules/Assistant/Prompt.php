@@ -1,14 +1,9 @@
 <?php
-
 namespace Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Assistant;
 
 use Pterodactyl\Models\Server;
 use Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules;
 
-/**
- * Builds the system message. It is created on the server only; users cannot change it.
- * The administrator can append own notes (e.g. the name of the support team).
- */
 class Prompt
 {
     private const LANGUAGES = ['en' => 'English', 'de' => 'German (Deutsch)'];

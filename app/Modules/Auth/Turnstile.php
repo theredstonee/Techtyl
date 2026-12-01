@@ -1,21 +1,16 @@
 <?php
-
 namespace Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Auth;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Http;
 
-/**
- * Serverseitige Pruefung von Cloudflare Turnstile. Fail closed: fehlt etwas, antwortet Cloudflare
- * nicht oder passt der Hostname nicht, gilt die Pruefung als nicht bestanden.
- */
+// Serverseitige Pruefung von Cloudflare Turnstile
 class Turnstile
 {
     public const FIELD = 'cf-turnstile-response';
     public const ENDPOINT = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
 
-    /** Offizielle Testschluessel von Cloudflare; sie liefern den Hostnamen "example.com". */
     private const TEST_SITE_KEY = '/^[123]x0{20}(AA|AB|BB|FF)$/';
 
     public static function usesTestKey(): bool
@@ -23,7 +18,6 @@ class Turnstile
         return preg_match(self::TEST_SITE_KEY, (string) Config::get('turnstile_site_key')) === 1;
     }
 
-    /** Hostname, fuer den ein Token ausgestellt sein muss (aus app.url, nicht aus der Anfrage). */
     public static function expectedHost(): string
     {
         return strtolower((string) parse_url((string) config('app.url'), PHP_URL_HOST));

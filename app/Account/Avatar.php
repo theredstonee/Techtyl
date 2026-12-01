@@ -1,5 +1,4 @@
 <?php
-
 namespace Pterodactyl\BlueprintFramework\Extensions\{identifier}\Account;
 
 use Illuminate\Support\Facades\DB;
@@ -9,36 +8,20 @@ use Illuminate\Contracts\Filesystem\Filesystem;
 use Pterodactyl\BlueprintFramework\Extensions\{identifier}\ImageRejected;
 use Pterodactyl\BlueprintFramework\Extensions\{identifier}\ImageProcessor;
 
-/**
- * Profilbilder. Fuer andere Teile von Techtyl (Tickets, Admin-Listen, Navigation):
- *
- *   Avatar::url(int $userId): ?string          Adresse des Bildes oder null (dann Initialen zeigen)
- *   Avatar::forUsers(array $ids): array        [userId => ?string] mit EINER Abfrage
- *   Avatar::describe(int $userId): array       ['url' => ?string, 'initials' => 'AB', 'color' => '#rrggbb']
- *   Avatar::describeMany(array $ids): array    dasselbe fuer viele Nutzer, eine Abfrage
- *   Avatar::html($user, int $px, string $class) fertiges HTML fuer Blade-Seiten (Bild oder Initialen)
- *
- * Die Bilder liegen in einem eigenen Ordner ausserhalb des Webroots (nicht in der allgemeinen
- * Bildablage: Media::prune() kennt diese Tabelle nicht und wuerde sie loeschen). Ausgeliefert
- * werden sie nur an angemeldete Nutzer ueber die Client-API (Sitzungs-Cookie reicht fuer <img>).
- */
 class Avatar
 {
     public const TABLE = 'techtyl_account_avatars';
     public const STORAGE_PATH = '.extensions/{identifier}/avatars';
     public const URL_PREFIX = '/api/client/extensions/{identifier}/account/avatars/';
 
-    /** Kantenlaenge der gespeicherten Fassung in Pixeln. */
     public const SIZE = 256;
 
-    /** Farben fuer Initialen; dunkle Schrift (INK) ist auf allen lesbar, in allen vier Varianten. */
     public const PALETTE = ['#f0a33b', '#5fc4b0', '#f0857a', '#9fd67e', '#b49cf0', '#6fb3ee', '#e7c66a', '#ee8fb4'];
     public const INK = '#10161b';
 
     private const TYPES = ['webp' => 'image/webp', 'jpg' => 'image/jpeg', 'png' => 'image/png'];
     private const NAME_PATTERN = '/^[a-f0-9]{40}\.(webp|jpg|png)$/';
 
-    /** @var array<int, ?string> Bereits nachgeschlagene Adressen dieses Seitenaufrufs. */
     private static array $cache = [];
 
     public static function disk(): Filesystem
@@ -51,7 +34,6 @@ class Avatar
         ]);
     }
 
-    /** Adresse des Profilbildes eines Nutzers, null wenn er keins hat (dann Initialen anzeigen). */
     public static function url(int $userId): ?string
     {
         if (!array_key_exists($userId, self::$cache)) {
@@ -61,12 +43,6 @@ class Avatar
         return self::$cache[$userId] ?? null;
     }
 
-    /**
-     * Adressen fuer mehrere Nutzer mit einer Abfrage.
-     *
-     * @param array<int, int|string> $ids
-     * @return array<int, ?string> Nutzer-ID => Adresse oder null
-     */
     public static function forUsers(array $ids): array
     {
         $ids = self::ids($ids);
@@ -83,16 +59,11 @@ class Avatar
         return $out;
     }
 
-    /** @return array{url: ?string, initials: string, color: string} */
     public static function describe(int $userId): array
     {
         return self::describeMany([$userId])[$userId] ?? ['url' => null, 'initials' => '?', 'color' => self::PALETTE[0]];
     }
 
-    /**
-     * @param array<int, int|string> $ids
-     * @return array<int, array{url: ?string, initials: string, color: string}>
-     */
     public static function describeMany(array $ids): array
     {
         $ids = self::ids($ids);
@@ -113,7 +84,6 @@ class Avatar
         return $out;
     }
 
-    /** Laedt die Profilbilder einer Liste von Nutzern vorab (z. B. fuer eine Tabelle im Admin-Bereich). */
     public static function preload(iterable $users): void
     {
         $ids = [];
@@ -129,10 +99,6 @@ class Avatar
         }
     }
 
-    /**
-     * Fertiges, escaptes HTML fuer Blade-Seiten: Kreis mit Initialen, darueber das Bild (falls vorhanden).
-     * Faellt bei jedem Fehler still auf die Initialen zurueck, damit keine Admin-Seite daran scheitert.
-     */
     public static function html(mixed $user, int $px = 20, string $class = ''): string
     {
         $px = max(12, min(160, $px));
@@ -182,7 +148,7 @@ class Avatar
         return $out !== '' ? $out : '?';
     }
 
-    /** Grundlage der Farbe: der Name, sonst der Benutzername (gleiche Regel wie im Browser). */
+    // Grundlage der Farbe: der Name, sonst der Benutzername (gleiche Regel wie im Browser)
     public static function seed(string $first, string $last, string $username = ''): string
     {
         $name = mb_strtolower(trim(trim($first) . ' ' . trim($last)));
@@ -190,7 +156,6 @@ class Avatar
         return $name !== '' ? $name : mb_strtolower(trim($username));
     }
 
-    /** Farbe aus der Palette per FNV-1a (32 Bit) ueber die UTF-8-Bytes; identisch zu Avatar.tsx. */
     public static function color(string $seed): string
     {
         $hash = 0x811C9DC5;
@@ -203,21 +168,12 @@ class Avatar
         return self::PALETTE[$hash % count(self::PALETTE)];
     }
 
-    /* ------------------------------------------------------------------ Dateien */
+    // Dateien
 
-    /**
-     * Prueft das hochgeladene Bild mit der gemeinsamen Bild-Pipeline (Typ aus dem Inhalt, Pixel-
-     * Grenzen, Neukodierung ohne Metadaten), schneidet es mittig quadratisch zu und speichert
-     * eine 256 x 256 grosse Fassung. Gibt den Dateinamen zurueck.
-     *
-     * @throws ImageRejected
-     */
     public static function store(string $path): string
     {
-        // Schritt 1: vorhandene, gepruefte Pipeline (lehnt alles ab, was kein echtes JPEG/PNG/WebP ist).
         $clean = ImageProcessor::process($path, 'banner');
 
-        // Schritt 2: das bereits neu kodierte Ergebnis quadratisch zuschneiden und verkleinern.
         $source = @imagecreatefromstring($clean['data']);
         if (!$source instanceof \GdImage) {
             throw new ImageRejected('Das Bild konnte nicht verarbeitet werden.');
@@ -269,7 +225,6 @@ class Avatar
         return $name;
     }
 
-    /** @return array{path: string, mime: string}|null */
     public static function find(string $token): ?array
     {
         if (preg_match('/^[a-f0-9]{40}$/', $token) !== 1) {
@@ -297,11 +252,6 @@ class Avatar
         }
     }
 
-    /**
-     * Loescht Dateien ohne Eintrag in der Tabelle (z. B. nach dem Loeschen eines Nutzers, dessen
-     * Zeile per Fremdschluessel wegfaellt). Frische Dateien bleiben, damit kein laufender Upload
-     * getroffen wird.
-     */
     public static function prune(): int
     {
         $used = array_flip(DB::table(self::TABLE)->pluck('file')->all());
@@ -318,12 +268,8 @@ class Avatar
         return $removed;
     }
 
-    /* ------------------------------------------------------------------ intern */
+    // intern
 
-    /**
-     * @param array<int, int|string> $ids
-     * @return array<int, int>
-     */
     private static function ids(array $ids): array
     {
         $out = [];
@@ -336,12 +282,6 @@ class Avatar
         return array_values($out);
     }
 
-    /**
-     * Eine Abfrage: Nutzer samt Profilbild (und E-Mail, falls Gravatar als Rueckfall erlaubt ist).
-     *
-     * @param array<int, int> $ids
-     * @return array<int, object>
-     */
     private static function rows(array $ids): array
     {
         $rows = [];
@@ -365,7 +305,6 @@ class Avatar
             return self::URL_PREFIX . substr($file, 0, 40);
         }
         if (AccountSettings::get()['gravatar'] && is_string($row->email ?? null) && $row->email !== '') {
-            // d=blank: ohne Gravatar-Bild kommt ein durchsichtiges Bild, darunter bleiben die Initialen sichtbar.
             return 'https://www.gravatar.com/avatar/' . md5(mb_strtolower(trim($row->email))) . '?s=' . self::SIZE . '&d=blank';
         }
 

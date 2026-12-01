@@ -1,5 +1,4 @@
 <?php
-
 namespace Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Auth\Http;
 
 use Closure;
@@ -7,11 +6,6 @@ use Illuminate\Http\Request;
 use Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Auth\Pages;
 use Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Auth\Config;
 
-/**
- * Strenge Antwort-Header fuer die eigenen Seiten des Moduls. Die Seiten kommen ohne Inline-Skripte
- * und ohne Inline-Stile aus; Cloudflare wird nur auf Seiten freigegeben, die das Turnstile-Widget
- * wirklich zeigen.
- */
 class SecurityHeaders
 {
     public function handle(Request $request, Closure $next): mixed

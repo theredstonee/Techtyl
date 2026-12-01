@@ -1,24 +1,14 @@
 <?php
-
 namespace Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Assistant;
 
 use Illuminate\Support\Facades\Log;
 use Pterodactyl\BlueprintFramework\Libraries\ExtensionLibrary\Client\BlueprintClientLibrary;
 
-/**
- * Admin-Einstellungen des KI-Assistenten (ein JSON-Eintrag "assistant_settings").
- * API-Schluessel liegen darin nur verschluesselt (encrypt()) und verlassen diese Klasse
- * ausschliesslich ueber secret(), also nie in Richtung Browser oder Log.
- */
 class Config
 {
     public const TABLE = 'techtyl';
     public const RECORD = 'assistant_settings';
 
-    /**
-     * Anbieter. family waehlt den Treiber, base ist die feste Adresse (https), token_param der
-     * Name der Obergrenze fuer die Antwortlaenge laut Doku des Anbieters (Stand 2026-11).
-     */
     public const PROVIDERS = [
         'anthropic' => [
             'label' => 'Anthropic (Claude)',
@@ -91,7 +81,6 @@ class Config
     public const MODEL_PATTERN = '/^[A-Za-z0-9][A-Za-z0-9._:\/@-]{0,119}$/';
     public const EFFORT = ['', 'low', 'medium', 'high'];
 
-    /** Zahlen-Einstellungen: Schluessel => [Standard, Minimum, Maximum]. */
     public const NUMBERS = [
         'daily_limit' => [40, 1, 5000],
         'per_minute' => [6, 1, 60],
@@ -103,15 +92,12 @@ class Config
         'retention_days' => [90, 0, 3650],
     ];
 
-    /** Wie viele fruehere Nachrichten eines Gespraechs mitgeschickt werden (Kostenbremse). */
     public const HISTORY_MESSAGES = 12;
     public const HISTORY_CHARS = 24000;
     public const MAX_CONVERSATIONS = 200;
 
-    /** @var array<string, mixed>|null */
     private static ?array $loaded = null;
 
-    /** @return array<string, mixed> Vollstaendige, bereinigte Einstellungen (Schluessel bleiben verschluesselt). */
     public static function all(): array
     {
         if (self::$loaded === null) {
@@ -128,7 +114,6 @@ class Config
         return self::$loaded;
     }
 
-    /** @param array<string, mixed> $settings */
     public static function save(array $settings): void
     {
         $clean = self::normalize($settings);
@@ -136,10 +121,6 @@ class Config
         self::$loaded = $clean;
     }
 
-    /**
-     * @param array<string, mixed> $input
-     * @return array<string, mixed>
-     */
     public static function normalize(array $input): array
     {
         $out = [
@@ -191,13 +172,11 @@ class Config
         return (int) self::all()[$key];
     }
 
-    /** Gewaehlter Anbieter oder '' wenn keiner gewaehlt ist. */
     public static function provider(): string
     {
         return (string) self::all()['provider'];
     }
 
-    /** @return array<string, mixed> Gespeicherte Werte eines Anbieters (Schluessel verschluesselt). */
     public static function providerSettings(string $id): array
     {
         return self::all()['providers'][$id] ?? [];
@@ -208,7 +187,6 @@ class Config
         return (self::providerSettings($id)['key'] ?? '') !== '';
     }
 
-    /** Entschluesselter API-Schluessel; nur fuer den Aufruf beim Anbieter. */
     public static function secret(string $id): string
     {
         $encrypted = self::providerSettings($id)['key'] ?? '';
@@ -218,14 +196,13 @@ class Config
         try {
             return (string) decrypt($encrypted);
         } catch (\Throwable $e) {
-            // Z. B. nach einem Wechsel von APP_KEY: der Schluessel muss neu eingetragen werden.
+            // nach einem Wechsel von APP_KEY: der Schluessel muss neu eingetragen werden
             Log::warning('techtyl assistant: gespeicherter Schluessel nicht entschluesselbar', ['provider' => $id]);
 
             return '';
         }
     }
 
-    /** Ist fuer diesen Anbieter alles Noetige eingetragen? */
     public static function ready(string $id): bool
     {
         if (!isset(self::PROVIDERS[$id])) {
@@ -246,7 +223,6 @@ class Config
         };
     }
 
-    /** Der Assistent ist nutzbar, wenn ein Anbieter gewaehlt und vollstaendig eingerichtet ist. */
     public static function configured(): bool
     {
         return self::provider() !== '' && self::ready(self::provider());

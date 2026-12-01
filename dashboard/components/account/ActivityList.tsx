@@ -23,7 +23,6 @@ const ICONS: Record<EventCategory, React.ReactNode> = {
     other: <DotsHorizontalIcon />,
 };
 
-/** Properties worth showing in the details (everything as plain text). */
 const detailRows = (entry: ActivityEntry): [string, string][] =>
     Object.keys(entry.properties)
         .filter((key) => key !== 'useragent' && key !== 'ip')
@@ -105,7 +104,6 @@ export const EventRow = ({ entry, t, locale, compact }: RowProps) => {
     );
 };
 
-/** Entries grouped by day ("Today", "Yesterday", ...). */
 export const GroupedEvents = ({ items, t, locale }: { items: ActivityEntry[]; t: Translate; locale: Locale }) => {
     const groups: { key: string; label: string; items: ActivityEntry[] }[] = [];
     items.forEach((entry) => {

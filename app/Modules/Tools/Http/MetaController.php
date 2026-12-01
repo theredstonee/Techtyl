@@ -1,5 +1,4 @@
 <?php
-
 namespace Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Tools\Http;
 
 use Pterodactyl\Models\Server;
@@ -10,10 +9,7 @@ use Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Tools\ServerM
 use Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Tools\ToolsException;
 use Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Tools\Http\Requests\AccessRequest;
 
-/**
- * Allgemeines zu einem Server: Typ, Version, verfuegbare Werkzeuge, Rechte (GET /meta) und die
- * langen Vorgaenge (GET /tasks). Beides darf jeder sehen, der Zugriff auf den Server hat.
- */
+// Beides darf jeder sehen, der Zugriff auf den Server hat
 class MetaController extends Controller
 {
     public function show(AccessRequest $request, Server $server): JsonResponse

@@ -84,10 +84,6 @@ import {
     faWrench,
 } from '@fortawesome/free-solid-svg-icons';
 
-// Allow-list for techtyl.json "icon" values. Each icon is imported by its
-// Font Awesome export so the bundler can tree-shake. Names are kebab-case.
-// Keep the keys in sync with the list in app/Integration/Registry.php.
-// Unknown names resolve to fallbackIcon.
 export const fallbackIcon = faThLarge;
 
 export const icons: Record<string, IconDefinition> = {

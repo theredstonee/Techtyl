@@ -1,17 +1,10 @@
 <?php
-
 namespace Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Tools;
 
 use Pterodactyl\BlueprintFramework\Extensions\{identifier}\I18n;
 
-/**
- * Modrinth-API v2, auf das beschraenkt, was der Plugin-/Mod-Browser braucht. Alle Rueckgaben
- * sind bereits auf bekannte Felder reduziert; Bildadressen bleiben nur, wenn sie auf
- * cdn.modrinth.com liegen, Links nur mit http/https.
- */
 final class Modrinth
 {
-    /** Translated category name; categories without a translation keep Modrinth's own name. */
     private static function categoryLabel(string $id): string
     {
         $key = 'tools.cat_' . str_replace('-', '_', $id);
@@ -25,7 +18,6 @@ final class Modrinth
     public const PAGE_SIZE = 20;
     public const MAX_PAGE = 49;
 
-    /** Dateinamen, die Techtyl auf den Server schreibt. */
     public const FILE_PATTERN = '/^[A-Za-z0-9][A-Za-z0-9 ._+()\[\]-]{0,150}\.jar$/';
 
     public static function validId(mixed $id): bool
@@ -33,10 +25,6 @@ final class Modrinth
         return is_string($id) && preg_match(self::ID_PATTERN, $id) === 1;
     }
 
-    /**
-     * @param string[] $loaders
-     * @param string[] $categories bereits gegen categories() geprueft
-     */
     public static function search(string $kind, array $loaders, ?string $gameVersion, string $query, array $categories, string $sort, int $page): array
     {
         $facets = [['project_type:' . ($kind === 'plugin' ? 'plugin' : 'mod')]];
@@ -87,12 +75,10 @@ final class Modrinth
         ];
     }
 
-    /** @return array<int, array{id: string, label: string}> Kategorien fuer die Art (plugin oder mod). */
     public static function categories(string $kind): array
     {
         $list = [];
         foreach (ExternalHttp::get('modrinth', '/v2/tag/category', [], 86400) as $entry) {
-            // Plugins fuehrt Modrinth unter denselben Kategorien wie Mods.
             if (is_array($entry) && ($entry['project_type'] ?? '') === 'mod' && ($entry['header'] ?? '') === 'categories'
                 && is_string($entry['name'] ?? null) && preg_match('/^[a-z0-9-]{2,30}$/', $entry['name'])) {
                 $list[$entry['name']] = ['id' => $entry['name'], 'label' => self::categoryLabel($entry['name'])];
@@ -108,10 +94,6 @@ final class Modrinth
         return self::mapProject(ExternalHttp::get('modrinth', '/v2/project/' . rawurlencode($id), [], 600), true);
     }
 
-    /**
-     * @param string[] $ids
-     * @return array<string, array> Projekt-ID => Kurzdaten
-     */
     public static function projects(array $ids): array
     {
         $ids = array_values(array_unique(array_filter($ids, [self::class, 'validId'])));
@@ -129,11 +111,6 @@ final class Modrinth
         return $list;
     }
 
-    /**
-     * Versionen eines Projekts, neueste zuerst, gefiltert nach Loader und (optional) Spielversion.
-     *
-     * @param string[] $loaders
-     */
     public static function versions(string $projectId, array $loaders, ?string $gameVersion): array
     {
         $query = ['loaders' => json_encode(array_values($loaders))];
@@ -161,13 +138,6 @@ final class Modrinth
         return $mapped;
     }
 
-    /**
-     * Neueste passende Version je installierter Datei (ein Aufruf fuer alle).
-     *
-     * @param string[] $hashes sha1 der installierten Dateien
-     * @param string[] $loaders
-     * @return array<string, array> sha1 => Version
-     */
     public static function updates(array $hashes, array $loaders, string $gameVersion): array
     {
         $hashes = array_values(array_unique(array_filter($hashes, fn ($h) => is_string($h) && preg_match('/^[a-f0-9]{40}$/', $h))));
@@ -193,7 +163,6 @@ final class Modrinth
         return $list;
     }
 
-    /** Reduziert eine Modrinth-Version auf die Hauptdatei und die Felder, die wir brauchen. */
     private static function mapVersion(array $entry): ?array
     {
         if (!self::validId($entry['id'] ?? null) || !self::validId($entry['project_id'] ?? null)) {
@@ -285,7 +254,6 @@ final class Modrinth
         }
 
         return $project + [
-            // Rohtext (Markdown/HTML von Modrinth). Das Frontend rendert ihn ausschliesslich als Text.
             'body' => mb_substr(is_string($entry['body'] ?? null) ? $entry['body'] : '', 0, 60000),
             'links' => $links,
             'gallery' => array_slice($gallery, 0, 6),
@@ -300,7 +268,6 @@ final class Modrinth
         return is_string($value) ? mb_substr(preg_replace('/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/', '', $value) ?? '', 0, $max) : '';
     }
 
-    /** @return string[] */
     private static function strings(mixed $value, int $max): array
     {
         $list = [];

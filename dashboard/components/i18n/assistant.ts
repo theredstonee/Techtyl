@@ -1,4 +1,3 @@
-// Texts of the AI assistant page. English is the default, German is available.
 export default {
     en: {
         title: 'AI assistant',

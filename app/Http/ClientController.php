@@ -1,5 +1,4 @@
 <?php
-
 namespace Pterodactyl\BlueprintFramework\Extensions\{identifier}\Http;
 
 use Illuminate\Http\Request;
@@ -25,17 +24,12 @@ use Pterodactyl\BlueprintFramework\Extensions\{identifier}\Designer\DefaultBanne
 use Pterodactyl\BlueprintFramework\Extensions\{identifier}\Designer\Announcement;
 use Pterodactyl\BlueprintFramework\Extensions\{identifier}\Integration\Registry;
 
-/**
- * Client-API von Techtyl unter /api/client/extensions/techtyl.
- * Jede Abfrage ist an den angemeldeten Nutzer gebunden; fremde Ordner und Server ergeben 404.
- */
 class ClientController extends Controller
 {
     private const MAX_FOLDERS = 50;
     private const MAX_SERVERS_PER_REQUEST = 500;
     private const FOLDER_NAME_RULES = ['required', 'string', 'min:1', 'max:40', 'regex:/^[^\p{Cc}\p{Cf}<>]+$/u'];
 
-    /** Alles, was das Dashboard beim Start braucht. */
     public function bootstrap(Request $request): JsonResponse
     {
         $user = $request->user();
@@ -54,15 +48,10 @@ class ClientController extends Controller
                 ],
                 'banners' => $this->banners($user, $servers, $state['permissions']['banners']),
                 'folders' => $this->folders($user, $servers),
-                // Aus dem Designer: Ankuendigung und Links (null, wenn nichts anzuzeigen ist) und die
-                // mitgelieferten Hintergrund-Motive fuer die persoenliche Gestaltung.
                 'announcement' => Announcement::forClient(Settings::announcement()),
                 'links' => Links::forClient(Settings::links()),
                 'motifs' => Motifs::publicList(),
-                // Empfohlene Bildposition fuer Banner (aus dem Manifest, z. B. "50% 30%").
                 'banner_position' => DefaultBanners::position(),
-                // Other extensions: icon, label, group and order from their techtyl.json,
-                // plus the pages an administrator hid from the navigation.
                 'integrations' => Registry::forClient(),
                 'nav_hidden' => Registry::hidden(),
             ],
@@ -74,10 +63,6 @@ class ClientController extends Controller
         return $this->settingsResponse($request->user());
     }
 
-    /**
-     * Speichert eigene Design-Werte. Uebergebene Schluessel werden uebernommen, null setzt einen
-     * Schluessel auf den Admin-Standard zurueck, nicht genannte bleiben unveraendert.
-     */
     public function updateSettings(Request $request): JsonResponse
     {
         $rules = ['design' => ['required', 'array', 'max:' . count(Design::userKeys())]];
@@ -88,8 +73,6 @@ class ClientController extends Controller
         }
         $request->validate($rules, $this->designMessages());
 
-        // Nur bekannte Schluessel; die Werte sind durch die Regeln oben geprueft und laufen vor dem
-        // Speichern noch einmal durch Design::partial().
         $input = (array) $request->input('design');
         if (array_diff(array_keys($input), Design::userKeys()) !== []) {
             throw ValidationException::withMessages(['design' => [I18n::t('core.design_unknown')]]);
@@ -102,7 +85,7 @@ class ClientController extends Controller
                 throw new AccessDeniedHttpException(I18n::t('core.design_locked'));
             }
         }
-        // Motiv: nur "none" oder ein mitgeliefertes Motiv (sonst wuerde es still verworfen).
+        // Motiv: nur "none" oder ein mitgeliefertes Motiv (sonst wuerde es still verworfen)
         if (isset($input['motif']) && $input['motif'] !== Design::MOTIF_NONE && !Motifs::exists($input['motif'])) {
             throw ValidationException::withMessages(['design.motif' => [\Pterodactyl\BlueprintFramework\Extensions\{identifier}\I18n::t('designer.v_motif')]]);
         }
@@ -240,13 +223,11 @@ class ClientController extends Controller
         $user = $request->user();
         $id = $this->ownFolderId($user, $folder);
 
-        // Die Zuordnungen fallen ueber den Fremdschluessel mit weg; die Server selbst bleiben unberuehrt.
         DB::table('techtyl_folders')->where('id', $id)->where('user_id', $user->id)->delete();
 
         return new JsonResponse([], JsonResponse::HTTP_NO_CONTENT);
     }
 
-    /** Neue Reihenfolge: alle eigenen Ordner-IDs in der gewuenschten Folge. */
     public function folderOrder(Request $request): JsonResponse
     {
         $ids = $request->validate([
@@ -277,10 +258,6 @@ class ClientController extends Controller
         return $this->folderIndex($request);
     }
 
-    /**
-     * Setzt den Inhalt eines Ordners: Server-UUIDs in der gewuenschten Folge. Server, die bisher in
-     * einem anderen Ordner lagen, werden verschoben; nicht mehr genannte verlassen den Ordner.
-     */
     public function folderServers(Request $request, string $folder): JsonResponse
     {
         $uuids = $request->validate([
@@ -325,11 +302,6 @@ class ClientController extends Controller
         return new JsonResponse($this->folderObject($user, $id));
     }
 
-    /**
-     * Banner aendern duerfen Besitzer, Root-Admins und Subuser mit dem Recht "settings.rename".
-     * Dass der Nutzer den Server ueberhaupt sehen darf, prueft vorher die Panel-Middleware
-     * AuthenticateServerAccess (sonst 404).
-     */
     private function authorizeBanner(User $user, Server $server, array $limits): void
     {
         if (!$user->can(Permission::ACTION_SETTINGS_RENAME, $server)) {
@@ -350,7 +322,6 @@ class ClientController extends Controller
         return $id;
     }
 
-    /** @return array<string, string> */
     private function designMessages(): array
     {
         $invalid = I18n::t('core.v_design');
@@ -369,7 +340,6 @@ class ClientController extends Controller
         ];
     }
 
-    /** @return array<string, string> */
     private function folderNameMessages(): array
     {
         return [
@@ -381,7 +351,6 @@ class ClientController extends Controller
         ];
     }
 
-    /** @param array<string, mixed> $values */
     private function saveUserRow(int $userId, array $values): void
     {
         $updated = DB::table(Settings::USER_TABLE)->where('user_id', $userId)->update($values + ['updated_at' => now()]);
@@ -398,12 +367,10 @@ class ClientController extends Controller
         ]);
     }
 
-    /** @param array<string, mixed> $state Ergebnis von Settings::effectiveFor() */
     private function settingsAttributes(array $state): array
     {
         return [
             'design' => $state['design'],
-            // Admin-Standard (fuer "auf Standard zuruecksetzen" und gesperrte Bereiche im Nutzer-Designer)
             'admin_design' => Settings::design(),
             'user_design' => (object) $state['own'],
             'background' => [
@@ -415,7 +382,6 @@ class ClientController extends Controller
         ];
     }
 
-    /** Server, die der Nutzer als Besitzer oder Subuser sieht. */
     private function accessibleServers(User $user): Collection
     {
         return DB::table('servers')
@@ -425,11 +391,7 @@ class ClientController extends Controller
             ->get(['id', 'uuid', 'uuidShort', 'owner_id', 'egg_id']);
     }
 
-    /**
-     * Banner je Server-UUID: eigenes Banner, sonst das Standard-Banner des Eggs, sonst leer.
-     *
-     * @return object
-     */
+    // Banner je Server-UUID: eigenes Banner, sonst das Standard-Banner des Eggs, sonst leer
     private function banners(User $user, Collection $servers, bool $bannersAllowed): object
     {
         if ($servers->isEmpty()) {
@@ -437,7 +399,6 @@ class ClientController extends Controller
         }
         $own = DB::table('techtyl_server_banners')->whereIn('server_id', $servers->pluck('id'))->pluck('file', 'server_id');
         $eggs = DB::table('techtyl_egg_banners')->whereIn('egg_id', $servers->pluck('egg_id')->unique())->pluck('file', 'egg_id');
-        // Fuer den Rueckfall auf die mitgelieferten Banner: Egg- und Nest-Namen.
         $eggNames = DB::table('eggs')->join('nests', 'nests.id', '=', 'eggs.nest_id')
             ->whereIn('eggs.id', $servers->pluck('egg_id')->unique())
             ->get(['eggs.id', 'eggs.name', 'nests.name as nest'])->keyBy('id');
@@ -472,7 +433,6 @@ class ClientController extends Controller
         return (object) $out;
     }
 
-    /** @return array<int, array<string, mixed>> */
     private function folders(User $user, Collection $servers, ?int $onlyId = null): array
     {
         $folders = DB::table('techtyl_folders')->where('user_id', $user->id)
@@ -492,7 +452,6 @@ class ClientController extends Controller
 
         $byFolder = [];
         foreach ($members as $member) {
-            // Zuordnungen zu Servern, auf die der Nutzer keinen Zugriff mehr hat, werden nicht verraten.
             if ($user->root_admin || isset($visible[$member->id])) {
                 $byFolder[$member->folder_id][] = $member->uuid;
             }

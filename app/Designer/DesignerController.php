@@ -1,5 +1,4 @@
 <?php
-
 namespace Pterodactyl\BlueprintFramework\Extensions\{identifier}\Designer;
 
 use Illuminate\Http\Request;
@@ -19,11 +18,6 @@ use Pterodactyl\BlueprintFramework\Extensions\{identifier}\Settings;
 use Pterodactyl\BlueprintFramework\Extensions\{identifier}\ImageProcessor;
 use Pterodactyl\BlueprintFramework\Libraries\ExtensionLibrary\Client\BlueprintClientLibrary;
 
-/**
- * Vollbild-Designer fuer Root-Admins unter /extensions/techtyl/designer.
- * Die Routen laufen im Web-Router (Sitzung + CSRF); RootAdminOnly laesst nur Root-Admins durch.
- * Gespeichert wird alles in einem Schritt: Design, Nutzer-Grenzen, Ankuendigung und Links.
- */
 class DesignerController extends Controller
 {
     public const ADMIN_URL = '/admin/extensions/{identifier}';
@@ -34,7 +28,6 @@ class DesignerController extends Controller
     {
     }
 
-    /** Die Designer-Seite. Strenge CSP: nur eigene Skripte/Stile, Vorschau nur von hier. */
     public function page(Request $request): Response
     {
         $html = view('blueprint.extensions.{identifier}.designer.page', [
@@ -68,7 +61,6 @@ class DesignerController extends Controller
         ]);
     }
 
-    /** Speichert den kompletten Stand des Designers. */
     public function save(Request $request): JsonResponse
     {
         $request->validate(array_merge(
@@ -129,10 +121,6 @@ class DesignerController extends Controller
         return new JsonResponse(['object' => 'techtyl_designer', 'attributes' => $this->saved()]);
     }
 
-    /**
-     * Nimmt ein eigenes Hintergrundbild an (gleiche Pruefung und Neukodierung wie der Admin-Upload).
-     * Es wird erst mit dem Speichern verwendet; ungespeicherte Bilder raeumt Media::prune spaeter weg.
-     */
     public function upload(Request $request): JsonResponse
     {
         $name = Media::receive($request, 'background', Limits::MAX_UPLOAD_KB);
@@ -140,10 +128,6 @@ class DesignerController extends Controller
         return new JsonResponse(['object' => 'techtyl_upload', 'attributes' => ['url' => Media::url($name)]], JsonResponse::HTTP_CREATED);
     }
 
-    /**
-     * Seiten fuer die Live-Vorschau im iframe. Das Panel verbietet Rahmen sonst ganz
-     * (X-Frame-Options: DENY); hier ist es nur fuer dieselbe Herkunft erlaubt.
-     */
     public function preview(Request $request, string $page): Response
     {
         if (!in_array($page, self::PREVIEW_PAGES, true)) {
@@ -176,7 +160,6 @@ class DesignerController extends Controller
         ]);
     }
 
-    /** @return array<string, mixed> Alles, was der Designer zum Start braucht. */
     private function state(): array
     {
         $defaults = Design::defaults();
@@ -235,7 +218,6 @@ class DesignerController extends Controller
         ];
     }
 
-    /** @return array<string, mixed> Gespeicherter Stand (nach dem Speichern neu gelesen). */
     private function saved(): array
     {
         $design = Settings::design();
@@ -250,10 +232,6 @@ class DesignerController extends Controller
         ];
     }
 
-    /**
-     * Name der Bilddatei, wenn $url auf ein hochgeladenes Bild zeigt: null = keine Upload-Adresse,
-     * '' = Upload-Adresse, aber die Datei gibt es nicht.
-     */
     private function mediaName(string $url): ?string
     {
         if (!str_starts_with($url, Media::URL_PREFIX)) {
@@ -264,11 +242,6 @@ class DesignerController extends Controller
         return $found !== null ? basename($found['path']) : '';
     }
 
-    /**
-     * Prueft einen Hintergrund, der auf ein hochgeladenes Bild zeigt: erlaubt sind das bisherige
-     * Standardbild und frische Uploads, die noch nirgends verwendet werden (nicht etwa das Bild
-     * eines Nutzers). Gibt den Dateinamen fuer den Media-Eintrag zurueck ('' = kein Upload).
-     */
     private function checkedMedia(string $url, string $previous, string $field): string
     {
         $name = $this->mediaName($url);
@@ -309,7 +282,6 @@ class DesignerController extends Controller
         return is_string($id) && preg_match('/^[a-f0-9]{8}$/', $id) === 1 ? '/server/' . $id : '/';
     }
 
-    /** @return array<string, string> Texts of the designer page in the active language (English as fallback). */
     private function texts(): array
     {
         $file = base_path('app/BlueprintFramework/Extensions/{identifier}/lang/designer.php');
@@ -323,7 +295,6 @@ class DesignerController extends Controller
         return array_merge($english, $local);
     }
 
-    /** Version fuer Skript-/Stil-Adressen: aendert sich mit jeder Aenderung an den Dateien. */
     private function assetVersion(): string
     {
         $stamp = 0;

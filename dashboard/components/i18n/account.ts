@@ -1,5 +1,3 @@
-// Account area (dashboard/components/account). English is the default, German the second language.
-
 const en: Record<string, string> = {
     // frame and tabs
     my_account: 'My account',

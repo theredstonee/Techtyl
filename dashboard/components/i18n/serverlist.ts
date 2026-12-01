@@ -1,5 +1,3 @@
-// Server list toolbar: search, filters, folders, selection, arrangement.
-// English is the default. German is used when the account language is German.
 export default {
     en: {
         'search.label': 'Search servers',

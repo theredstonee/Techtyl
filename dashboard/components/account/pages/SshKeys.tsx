@@ -141,7 +141,6 @@ const AddDialog = ({ open, onClose, onAdded }: { open: boolean; onClose: () => v
 
     const onKeyValue = (value: string) => {
         setPublicKey(value);
-        // Suggest the comment of the key (usually user@host) as the name.
         const comment = value.trim().split(/\s+/)[2];
         if (!keyName && comment && comment.length <= 60) setKeyName(comment);
     };

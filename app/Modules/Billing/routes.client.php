@@ -1,13 +1,7 @@
 <?php
-
 use Illuminate\Support\Facades\Route;
 use Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Billing\ClientController;
 
-/*
-| Client-API der Abrechnung. Präfix: /api/client/extensions/techtyl/billing
-| Anmeldung und das allgemeine Limit der Client-API setzt Blueprint; alles, was Stripe aufruft
-| oder Kosten auslöst, hat zusätzlich ein engeres Limit.
-*/
 Route::get('/overview', [ClientController::class, 'overview']);
 
 Route::middleware('throttle:10,1,techtyl-billing-pay')->group(function () {

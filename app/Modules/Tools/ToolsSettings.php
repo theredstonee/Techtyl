@@ -1,21 +1,15 @@
 <?php
-
 namespace Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Tools;
 
 use Illuminate\Support\Facades\Log;
 use Pterodactyl\BlueprintFramework\Libraries\ExtensionLibrary\Client\BlueprintClientLibrary;
 
-/**
- * Small admin switches for the server tools. Stored as one JSON record.
- * Sharing logs is on until an administrator turns it off.
- */
 final class ToolsSettings
 {
     public const TABLE = 'techtyl';
 
     public const RECORD = 'tools_settings';
 
-    /** @var array<string, mixed>|null */
     private static ?array $loaded = null;
 
     public static function shareLogs(): bool
@@ -23,7 +17,6 @@ final class ToolsSettings
         return self::all()['share_logs'] === true;
     }
 
-    /** @return array{share_logs: bool} */
     public static function all(): array
     {
         if (self::$loaded === null) {
@@ -40,7 +33,6 @@ final class ToolsSettings
         return self::$loaded;
     }
 
-    /** @param array<string, mixed> $input */
     public static function save(array $input): void
     {
         $clean = self::normalize($input);
@@ -53,10 +45,6 @@ final class ToolsSettings
         self::$loaded = null;
     }
 
-    /**
-     * @param array<string, mixed> $input
-     * @return array{share_logs: bool}
-     */
     public static function normalize(array $input): array
     {
         $value = $input['share_logs'] ?? true;

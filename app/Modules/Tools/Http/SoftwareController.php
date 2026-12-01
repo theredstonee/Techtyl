@@ -1,5 +1,4 @@
 <?php
-
 namespace Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Tools\Http;
 
 use Pterodactyl\Models\User;
@@ -15,7 +14,6 @@ use Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Tools\Softwar
 use Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Tools\Http\Requests\SoftwareReadRequest;
 use Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Tools\Http\Requests\SoftwareSwitchRequest;
 
-/** Loader switch: list, preview, and start. The server resolves the egg. The browser sends a loader type. */
 class SoftwareController extends Controller
 {
     public function show(SoftwareReadRequest $request, Server $server): JsonResponse
@@ -99,7 +97,6 @@ class SoftwareController extends Controller
         }
     }
 
-    /** @return array<string, string> */
     private function messages(): array
     {
         return [

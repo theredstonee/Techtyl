@@ -1,6 +1,3 @@
-/* KI-Assistent. Farben kommen aus den --techtyl-* Variablen des Designers.
-   Bewegung richtet sich nach html[data-techtyl-motion] (voll, dezent, aus). */
-
 .techtyl-assistant {
   --ta-r: var(--techtyl-radius, 10px);
   --ta-r-small: calc(var(--ta-r) * 0.7);
@@ -40,7 +37,7 @@
   white-space: nowrap;
 }
 
-/* ---------- Kopf ---------- */
+/* Kopf */
 
 .techtyl-assistant-top {
   display: flex;
@@ -120,7 +117,7 @@
   background: var(--ta-bad);
 }
 
-/* ---------- Knoepfe ---------- */
+/* Knoepfe */
 
 .techtyl-assistant-btn {
   display: inline-flex;
@@ -187,7 +184,7 @@
   display: none;
 }
 
-/* ---------- Aufbau ---------- */
+/* Aufbau */
 
 .techtyl-assistant-layout {
   display: grid;
@@ -216,7 +213,7 @@
   color: var(--techtyl-muted);
 }
 
-/* ---------- Gespraechsliste ---------- */
+/* Gespraechsliste */
 
 .techtyl-assistant-rail {
   display: flex;
@@ -364,7 +361,7 @@
   font-size: 12px;
 }
 
-/* ---------- Gespraech ---------- */
+/* Gespraech */
 
 .techtyl-assistant-chat {
   display: flex;
@@ -462,7 +459,6 @@
   }
 }
 
-/* Ruhige Tipp-Anzeige: drei Punkte, die nacheinander aufhellen. */
 .techtyl-assistant-typing {
   display: inline-flex;
   align-items: center;
@@ -521,7 +517,7 @@
   }
 }
 
-/* ---------- Markdown ---------- */
+/* Markdown */
 
 .techtyl-assistant-md > *:first-child {
   margin-top: 0;
@@ -669,7 +665,7 @@
   font: inherit;
 }
 
-/* ---------- Einstieg ---------- */
+/* Einstieg */
 
 .techtyl-assistant-welcome {
   max-width: 660px;
@@ -732,7 +728,7 @@
   animation: techtyl-assistant-fade 0.35s ease 0.15s both;
 }
 
-/* ---------- Hinweis und Eingabe ---------- */
+/* Hinweis und Eingabe */
 
 .techtyl-assistant-note {
   display: flex;
@@ -916,7 +912,7 @@
   color: var(--ta-bad);
 }
 
-/* ---------- Laden ---------- */
+/* Laden */
 
 .techtyl-assistant-skeleton {
   display: grid;
@@ -937,7 +933,7 @@
   animation-delay: 0.15s;
 }
 
-/* ---------- Schmale Bildschirme ---------- */
+/* Schmale Bildschirme */
 
 @media (max-width: 900px) {
   .techtyl-assistant-layout {
@@ -988,7 +984,7 @@
   }
 }
 
-/* ---------- Bewegung ---------- */
+/* Bewegung */
 
 html[data-techtyl-motion='dezent'] .techtyl-assistant-msg,
 html[data-techtyl-motion='dezent'] .techtyl-assistant-example,

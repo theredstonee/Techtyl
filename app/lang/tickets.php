@@ -1,9 +1,6 @@
 <?php
-
-// Texts of the Tickets module: client API, admin tab, validation and mail.
 return [
     'en' => [
-        // Status names. status_* is what the user sees, team_status_* is what the team sees.
         'status_open' => 'Open',
         'status_answered' => 'Reply from the team',
         'status_waiting' => 'Waiting for you',
@@ -15,7 +12,6 @@ return [
         'filter_active' => 'All open',
         'filter_all' => 'All',
 
-        // Field names used when a validation message names the field.
         'attr_ticket' => 'Ticket',
         'attr_body' => 'Message',
         'attr_then' => 'Next status',
@@ -34,7 +30,6 @@ return [
         'attr_images' => 'Attachments',
         'attr_image' => 'Attachment',
 
-        // Validation and other errors.
         'v_status_invalid' => 'That status does not exist.',
         'v_status_required' => 'Please choose a status.',
         'v_status_unknown' => 'Unknown status.',
@@ -84,7 +79,6 @@ return [
         'v_name_taken' => 'A category with this name already exists.',
         'v_direction' => 'Please choose up or down.',
 
-        // Confirmations shown after an admin action.
         'saved_reply' => 'Reply sent.',
         'saved_reply_closed' => 'Reply sent and ticket closed.',
         'saved_status' => 'Status set to :status.',
@@ -95,7 +89,6 @@ return [
         'saved_order' => 'Order updated.',
         'skipped_off' => 'Module is off or tables are missing',
 
-        // Phrases built into the admin thread.
         'author_system' => 'System',
         'author_deleted' => 'Deleted user',
         'author_team_suffix' => ' (Team)',
@@ -110,7 +103,6 @@ return [
         'closed_by_team' => 'by the team',
         'closed_by_auto' => 'automatically',
 
-        // Mail. :number already includes the #.
         'mail_greeting' => 'Hello!',
         'mail_new_subject' => 'New ticket :number',
         'mail_new_line' => 'A user opened ticket :number.',
@@ -125,7 +117,6 @@ return [
         'mail_team_private' => 'For safety, the content is only available in the panel.',
         'mail_read' => 'Read the reply',
 
-        // Admin tab.
         'tables_missing_before' => 'The ticket tables are not there yet. Please run',
         'tables_missing_after' => 'once in the panel directory.',
         'back_all' => 'All tickets',

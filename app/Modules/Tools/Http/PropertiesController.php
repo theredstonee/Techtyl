@@ -1,5 +1,4 @@
 <?php
-
 namespace Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Tools\Http;
 
 use Pterodactyl\Models\Server;
@@ -12,7 +11,6 @@ use Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Tools\ToolsEx
 use Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Tools\Http\Requests\FileUpdateRequest;
 use Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Tools\Http\Requests\ContentReadRequest;
 
-/** Read and patch server.properties. Only keys the user changed are written. */
 class PropertiesController extends Controller
 {
     public function show(ContentReadRequest $request, Server $server): JsonResponse

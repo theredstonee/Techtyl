@@ -1,7 +1,4 @@
-// Techtyl Designer: Vollbild-Seite fuer Root-Admins.
-// Baut die Oberflaeche aus den Daten in #dz-data, haelt den Entwurf, zeigt ihn live in der Vorschau
-// (postMessage an receiver.js im iframe, nur an dieselbe Herkunft) und speichert per PUT.
-// DOM entsteht nur ueber createElement/textContent, nie ueber HTML-Zeichenketten.
+// DOM entsteht nur ueber createElement/textContent, nie ueber HTML-Zeichenketten
 (function () {
   'use strict';
 
@@ -24,7 +21,6 @@
   var TEXTS = DATA.texts || {};
   var NUMBER_LOCALE = DATA.locale === 'de' ? 'de-DE' : 'en-GB';
 
-  // Text of the active language (the server already merged English in as fallback).
   function T(key, replace) {
     var text = typeof TEXTS[key] === 'string' ? TEXTS[key] : key;
     Object.keys(replace || {}).forEach(function (name) {
@@ -33,7 +29,7 @@
     return text;
   }
 
-  /* ================= Helfer ================= */
+  // Helfer
 
   function h(tag, props, children) {
     var el = document.createElement(tag);
@@ -108,7 +104,7 @@
     target[last] = value;
   }
 
-  /* ================= Icons (eigene Zeichnungen, 24er Raster) ================= */
+  // Icons (eigene Zeichnungen, 24er Raster)
 
   var ICONS = {
     palette: 'M12 3a9 9 0 0 0 0 18c1.1 0 1.6-.8 1.6-1.6 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.7-1.6 1.6-1.6H16a5 5 0 0 0 5-5c0-4.1-4-7.4-9-7.4z M7.5 11.5h.01 M10 7.5h.01 M14.5 7.5h.01 M17 11h.01',
@@ -182,13 +178,12 @@
     return h('span', { class: 'dz-ico' + (extraClass ? ' ' + extraClass : ''), 'aria-hidden': 'true' }, svgIcon(name));
   }
 
-  // Platzhalter im Blade-Markup fuellen
   Array.prototype.forEach.call(document.querySelectorAll('.dz-ico[data-icon]'), function (el) {
     el.appendChild(svgIcon(el.getAttribute('data-icon')));
     el.setAttribute('aria-hidden', 'true');
   });
 
-  /* ================= Pruefungen (wie auf dem Server) ================= */
+  // Pruefungen (wie auf dem Server)
 
   function httpUrl(value) {
     if (typeof value !== 'string') return false;
@@ -224,7 +219,6 @@
     return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2] > 0.36;
   }
 
-  /* Mini-Markdown: **fett**, *kursiv* oder _kursiv_, [Text](https://...). Alles andere bleibt Text. */
   var MD_PATTERN = /\*\*([^*\n]+?)\*\*|\*([^*\n]+?)\*|_([^_\n]+?)_|\[([^\]\n]{1,120})\]\(([^)\s]{1,300})\)/g;
 
   function renderInline(text, depth) {
@@ -260,7 +254,7 @@
     return out;
   }
 
-  /* ================= Zustand ================= */
+  // Zustand
 
   var defaults = DATA.defaults;
   var motifs = Array.isArray(DATA.motifs) ? DATA.motifs : [];
@@ -268,7 +262,6 @@
   var uploadedUrl = DATA.saved.uploaded || '';
   var SCENE_FOR = { werft: 'contours', papier: 'grid', hafen: 'harbor', kiefer: 'forest' };
   var SCENE_KEYS = ['auto', 'none', 'contours', 'aurora', 'stars', 'forest', 'harbor', 'grid'];
-  // Designs ohne Szene gelten als "auto", auch wenn der gespeicherte Stand den Schluessel noch nicht hat.
   function ensureScene(design) {
     if (!design || SCENE_KEYS.indexOf(design.scene) === -1) {
       if (design) design.scene = 'auto';
@@ -295,8 +288,6 @@
     return getPath(state, path);
   }
 
-  // Aenderung mit Rueckgaengig-Schritt. Regler-Bewegungen auf demselben Schluessel werden
-  // innerhalb kurzer Zeit zu einem Schritt zusammengefasst.
   function set(path, value, merge) {
     if (same(get(path), value)) return;
     var now = Date.now();
@@ -372,7 +363,7 @@
     return dirtyPaths().length > 0;
   }
 
-  /* ================= Bereiche ================= */
+  // Bereiche
 
   var CATEGORIES = [
     {
@@ -529,7 +520,6 @@
     try {
       sessionStorage.setItem('techtyl-designer-cat', category.key);
     } catch (error) {
-      /* ohne Speicher startet der Designer beim ersten Bereich */
     }
   }
 
@@ -582,7 +572,7 @@
     toast('info', T('reset_title'), T('reset_text'));
   }
 
-  /* ================= Bausteine ================= */
+  // Bausteine
 
   function group(label, children, extra) {
     return h('section', { class: 'dz-group' }, [
@@ -595,8 +585,6 @@
     return h('p', { class: 'dz-hint', text: text });
   }
 
-  // Auswahl-Kacheln. Standard ist eine Radiogruppe. Mit pressed: Umschaltflaechen (aria-pressed),
-  // ebenfalls nur eine gewaehlt, Pfeiltasten wechseln die Auswahl.
   function tiles(config) {
     var pressed = !!config.pressed;
     var stateAttr = pressed ? 'aria-pressed' : 'aria-checked';
@@ -771,7 +759,7 @@
     return field;
   }
 
-  /* ================= Skizzen ================= */
+  // Skizzen
 
 
   function sketch(variant, shapes, extraClass, attrs) {
@@ -997,7 +985,6 @@
     };
   }
 
-  /* Background: '' = included image of the active variant, 'none' = no image, otherwise the address. */
   function variantDefaultUrl(variant) {
     var found = motifs.filter(function (motif) {
       return motif.variant === variant;
@@ -1012,7 +999,6 @@
     return value;
   }
 
-  // Wie Design::resolveScene: auto folgt der Variante, ein Bild ausserhalb der Motive wird none.
   function previewScene() {
     var scene = state.design.scene;
     if (scene === 'none' || SCENE_KEYS.indexOf(scene) > 1) return scene;
@@ -1024,7 +1010,7 @@
     return SCENE_FOR[state.design.variant] || 'contours';
   }
 
-  /* ================= Bereich: Stil ================= */
+  // Bereich: Stil
 
   var SWATCHES = ['#f0a33b', '#ef6f5e', '#e86a9a', '#a885f2', '#5aa9f0', '#2ec4b6', '#7cc48a', '#b8d44a', '#e8c35a', '#c8794a', '#9fb2c4', '#e9f0ee'].map(function (hex, index) {
     return [hex, T('swatch_' + index)];
@@ -1145,7 +1131,7 @@
     ];
   }
 
-  /* ================= Bereich: Hintergrund ================= */
+  // Bereich: Hintergrund
 
   function uploadTile(onUploaded) {
     var file = h('input', { type: 'file', accept: 'image/png,image/jpeg,image/webp', class: 'dz-sr', tabindex: '-1', 'aria-hidden': 'true' });
@@ -1364,7 +1350,7 @@
     ];
   }
 
-  /* ================= Bereich: Layout ================= */
+  // Bereich: Layout
 
   function renderLayout() {
     return [
@@ -1432,7 +1418,7 @@
     ];
   }
 
-  /* ================= Bereich: Bewegung ================= */
+  // Bereich: Bewegung
 
   function renderMotion() {
     return [
@@ -1455,7 +1441,7 @@
     ];
   }
 
-  /* ================= Bereich: Login ================= */
+  // Bereich: Login
 
   function renderLogin() {
     var options = [{ value: '', title: T('login_pattern'), desc: T('login_pattern_desc'), art: patternArt }];
@@ -1522,7 +1508,7 @@
     ];
   }
 
-  /* ================= Bereich: Links ================= */
+  // Bereich: Links
 
   function linkRows(config) {
     var list = h('div', { class: 'dz-list' });
@@ -1647,7 +1633,6 @@
     }
 
     drawRows(false);
-    // Rueckgaengig/Wiederholen: Liste neu zeichnen, wenn sich die Anzahl/Reihenfolge geaendert hat
     var lastShape = JSON.stringify(get(config.path).map(function (entry) {
       return entry[config.kindKey];
     }));
@@ -1738,7 +1723,7 @@
     ];
   }
 
-  /* ================= Bereich: Ankuendigung ================= */
+  // Bereich: Ankuendigung
 
 
   function renderAnnouncement() {
@@ -1864,7 +1849,7 @@
     ];
   }
 
-  /* ================= Bereich: Rechte ================= */
+  // Bereich: Rechte
 
   var UPLOAD_PRESETS = [512, 1024, 2048, 5120, 10240];
 
@@ -1928,7 +1913,7 @@
     ];
   }
 
-  /* ================= Vorschau ================= */
+  // Vorschau
 
   var frame = document.getElementById('dz-frame');
   var frameState = document.getElementById('dz-frame-state');
@@ -2043,7 +2028,7 @@
   }
 
   frame.addEventListener('load', function () {
-    // Kein Empfaenger nach dem Laden: Fehlerseite, abgelaufene Sitzung oder umgeleitet.
+    // Kein Empfaenger nach dem Laden: Fehlerseite, abgelaufene Sitzung oder umgeleitet
     setTimeout(function () {
       var ok = false;
       try {
@@ -2067,18 +2052,15 @@
       frameReady = true;
       clearTimeout(frameTimer);
       sendToFrame();
-      // kurz warten, bis die App gezeichnet hat
       setTimeout(function () {
         frameState.setAttribute('data-state', 'bereit');
       }, previewPage === 'admin' ? 80 : 450);
-      // The panel app did not start (e.g. its script is missing during an update): say so.
       if (previewPage !== 'admin') {
         setTimeout(function () {
           try {
             var appRoot = frame.contentDocument && frame.contentDocument.getElementById('app');
             if (appRoot && appRoot.children.length === 0) frameState.setAttribute('data-state', 'fehler');
           } catch (error) {
-            /* other origin: nothing to check */
           }
         }, 6000);
       }
@@ -2129,11 +2111,9 @@
     updateDevices(deviceKind);
   });
 
-  // Schmale Bildschirme: Vorschau als eigene Ebene
   var stageOpen = document.getElementById('dz-preview-open');
   stageOpen.addEventListener('click', function () {
     app.setAttribute('data-stage', 'offen');
-    // On a phone the phone frame is the useful default.
     if (deviceKind === 'desktop' && window.innerWidth < 600) {
       deviceKind = 'handy';
       device.setAttribute('data-device', 'handy');
@@ -2150,7 +2130,7 @@
     stageOpen.focus();
   });
 
-  /* ================= Oberflaeche, Speichern ================= */
+  // Oberflaeche, Speichern
 
   function applyChrome() {
     var accent = state.design.accent;
@@ -2189,8 +2169,6 @@
   function request(method, url, body, retried) {
     var original = body;
     var headers = { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' };
-    // Current token from the XSRF cookie (stays valid if the session token changed since the page
-    // loaded); the token of the page is the fallback.
     var cookie = /(?:^|;\s*)XSRF-TOKEN=([^;]+)/.exec(document.cookie);
     if (cookie) headers['X-XSRF-TOKEN'] = decodeURIComponent(cookie[1]);
     else headers['X-CSRF-TOKEN'] = CSRF;
@@ -2210,13 +2188,9 @@
           })
           .then(function (json) {
             if (response.ok && json) return json;
-            // Session token changed meanwhile (e.g. signed in again in another tab): the response
-            // brought a fresh XSRF cookie, so one more attempt.
             if (response.status === 419 && !retried) return request(method, url, original, true);
             var error = new Error(describeError(response.status, json));
             error.status = response.status;
-            // Field of the first error: Laravel style {errors: {field: [...]}} or the panel's
-            // {errors: [{detail, source: {field}}]}
             error.field = null;
             if (json && json.errors && !Array.isArray(json.errors)) error.field = Object.keys(json.errors)[0] || null;
             else if (json && Array.isArray(json.errors) && json.errors[0]) {
@@ -2304,7 +2278,7 @@
   undoButton.addEventListener('click', undo);
   redoButton.addEventListener('click', redo);
 
-  /* ================= Meldungen und Dialog ================= */
+  // Meldungen und Dialog
 
   var toasts = document.getElementById('dz-toasts');
   function toast(tone, title, text) {
@@ -2396,7 +2370,6 @@
     openModal(T('shortcuts'), list, [{ label: T('close'), primary: true }]);
   });
 
-  // Verlassen mit ungespeicherten Aenderungen
   Array.prototype.forEach.call(document.querySelectorAll('[data-leave]'), function (link) {
     link.addEventListener('click', function (event) {
       if (!isDirty()) return;
@@ -2430,7 +2403,7 @@
     event.returnValue = '';
   });
 
-  /* ================= Tastatur ================= */
+  // Tastatur
 
   document.addEventListener('keydown', function (event) {
     if (!modal.hidden) return;
@@ -2468,7 +2441,7 @@
     }
   });
 
-  /* ================= Start ================= */
+  // Start
 
   var startKey = null;
   try {

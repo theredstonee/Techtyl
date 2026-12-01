@@ -1,5 +1,4 @@
 <?php
-
 namespace Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Tools;
 
 use Pterodactyl\Models\Egg;
@@ -8,18 +7,12 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Pterodactyl\BlueprintFramework\Extensions\{identifier}\I18n;
 
-/**
- * Welcher Servertyp steckt hinter einem Egg? Die Zuordnung des Admins (Tabelle
- * techtyl_tools_egg_types) geht vor; ohne Eintrag gilt die Heuristik suggest().
- * Aus dem Typ folgt, welche Werkzeuge ein Server anbietet (TOOLS).
- */
 final class ServerTypes
 {
     public const TABLE = 'techtyl_tools_egg_types';
 
     public const NONE = 'none';
 
-    /** Typ => Bezeichnung */
     public const TYPES = [
         'paper' => 'Paper',
         'purpur' => 'Purpur',
@@ -33,10 +26,6 @@ final class ServerTypes
         'none' => '-',
     ];
 
-    /**
-     * Inhalte aus Modrinth je Typ: Art, Zielordner und die Loader, die der Server laden kann
-     * (der erste ist der eigentliche Loader des Servers).
-     */
     public const CONTENT = [
         'paper' => ['kind' => 'plugin', 'directory' => 'plugins', 'loaders' => ['paper', 'spigot', 'bukkit']],
         'purpur' => ['kind' => 'plugin', 'directory' => 'plugins', 'loaders' => ['purpur', 'paper', 'spigot', 'bukkit']],
@@ -47,26 +36,16 @@ final class ServerTypes
         'neoforge' => ['kind' => 'mod', 'directory' => 'mods', 'loaders' => ['neoforge']],
     ];
 
-    /** Typen, deren Version Techtyl wechseln kann. Forge und NeoForge laufen ueber das Installationsskript des Eggs. */
     public const VERSION_SWITCH = ['paper', 'purpur', 'folia', 'vanilla', 'fabric', 'velocity', 'forge', 'neoforge'];
     public const VERSION_PLANNED = [];
 
-    /**
-     * Loader, die ein Nutzer als Software waehlen darf. Proxys (Velocity) und andere Spiele gehoeren nicht dazu.
-     * Stehen mehrere erlaubte Eggs eines Typs zur Wahl, gilt das mit der kleinsten ID (SoftwarePolicy).
-     */
+    // Loader, die ein Nutzer als Software waehlen darf
     public const SOFTWARE = ['paper', 'purpur', 'folia', 'vanilla', 'fabric', 'forge', 'neoforge'];
 
-    /** Diese Loader lesen plugins/. Ein Wechsel zwischen ihnen laesst den Ordner liegen. */
     public const PLUGIN_LOADERS = ['paper', 'purpur', 'folia'];
 
-    /** Diese Loader lesen mods/. Ein Wechsel der Familie legt mods/ beiseite, loescht ihn nicht. */
     public const MOD_LOADERS = ['fabric', 'forge', 'neoforge'];
 
-    /**
-     * Werkzeug => Typen, fuer die es gilt. Ein weiteres Werkzeug (z. B. fuer eine neue Seite)
-     * wird hier eingetragen; die Middleware ToolAvailable und GET /meta nutzen diese Liste.
-     */
     public const TOOLS = [
         'content' => ['paper', 'purpur', 'folia', 'velocity', 'fabric', 'forge', 'neoforge'],
         'versions' => ['paper', 'purpur', 'folia', 'vanilla', 'fabric', 'velocity', 'forge', 'neoforge'],
@@ -76,7 +55,6 @@ final class ServerTypes
         'logs' => ['paper', 'purpur', 'folia', 'vanilla', 'fabric', 'forge', 'neoforge', 'velocity', 'other'],
     ];
 
-    /** @var array<int, string>|null */
     private static ?array $assigned = null;
 
     public static function isType(mixed $type): bool
@@ -84,7 +62,6 @@ final class ServerTypes
         return is_string($type) && isset(self::TYPES[$type]);
     }
 
-    /** Display name; product names stay as they are, the generic ones are translated. */
     public static function label(string $type): string
     {
         if (!isset(self::TYPES[$type]) || in_array($type, ['velocity', 'other', 'none'], true)) {
@@ -94,7 +71,6 @@ final class ServerTypes
         return self::TYPES[$type];
     }
 
-    /** @return array<string, string> type => display name */
     public static function labels(): array
     {
         $labels = [];
@@ -105,7 +81,6 @@ final class ServerTypes
         return $labels;
     }
 
-    /** @return array<int, string> Egg-ID => vom Admin festgelegter Typ */
     public static function assigned(): array
     {
         if (self::$assigned === null) {
@@ -117,7 +92,6 @@ final class ServerTypes
                     }
                 }
             } catch (\Throwable $e) {
-                // Tabelle fehlt (Migration noch nicht gelaufen): es gilt die Heuristik.
             }
         }
 
@@ -129,7 +103,6 @@ final class ServerTypes
         self::$assigned = null;
     }
 
-    /** @return array{type: string, source: string} source ist "admin" oder "auto". */
     public static function forEgg(Egg $egg): array
     {
         $assigned = self::assigned()[$egg->id] ?? null;
@@ -139,7 +112,6 @@ final class ServerTypes
             : ['type' => self::suggest($egg), 'source' => 'auto'];
     }
 
-    /** @return array{type: string, source: string} */
     public static function forServer(Server $server): array
     {
         return self::forEgg($server->egg);
@@ -150,11 +122,6 @@ final class ServerTypes
         return in_array($type, self::TOOLS[$tool] ?? [], true);
     }
 
-    /**
-     * Vorschlag aus Name, Variablen und Features des Eggs. Der Name entscheidet zuerst, dann
-     * typische Variablen; ein Egg mit eula-Feature oder SERVER_JARFILE gilt mindestens als
-     * "anderer Minecraft-Typ", alles Uebrige als kein Minecraft-Server.
-     */
     public static function suggest(Egg $egg): string
     {
         $name = strtolower((string) $egg->name);
@@ -163,7 +130,6 @@ final class ServerTypes
         $features = is_array($egg->features) ? $egg->features : [];
         $minecraft = in_array('eula', $features, true) || $has('SERVER_JARFILE');
 
-        // Bedrock, Proxys ohne Unterstuetzung und Aehnliches: Minecraft, aber ohne passende Werkzeuge.
         foreach (['bedrock', 'nukkit', 'pocketmine', 'bungee', 'waterfall', 'sponge', 'quilt', 'geyser'] as $word) {
             if (str_contains($name, $word)) {
                 return 'other';

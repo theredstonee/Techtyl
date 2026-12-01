@@ -1,16 +1,8 @@
-// Techtyl, Helfer fuer die Client-Oberflaeche. Vier kleine Aufgaben:
-//  1. Design-Auswahl des Servers als data-Attribute auf <html> setzen.
-//  2. Die fest eingebaute Grau-/Blau-Palette des Panels in den Stylesheets auf
-//     --techtyl-* Variablen umbiegen (wirkt fuer alle Komponenten, unabhaengig von
-//     den gehashten Klassennamen eines Builds).
-//  3. Stabile Anker fuer das Stylesheet setzen: Bereich/Seite/Server auf <html>,
-//     Zustand und Auslastung in Prozent an Serverkarten und Statistik-Kacheln.
-//  4. Strg+K oeffnet die Suche, die Navigation bekommt einen gleitenden Marker.
-// Es wird nie HTML aus fremden Daten erzeugt, nur Attribute, Text und CSS-Variablen.
+// Es wird nie HTML aus fremden Daten erzeugt, nur Attribute, Text und CSS-Variablen
 (function () {
   var root = document.documentElement;
 
-  /* ---------- 1 Attribute ---------- */
+  // 1 Attribute
   var source = document.getElementById('techtyl-attributes');
   if (source) {
     try {
@@ -23,14 +15,11 @@
         });
       }
     } catch (error) {
-      /* ohne Attribute gelten die Standardwerte des Stylesheets */
     }
   }
 
-  // Alles Weitere gilt nur der Client-Oberflaeche (React-App), nicht dem Admin-Bereich
   if (!document.getElementById('app')) return;
 
-  /* ---------- Schriften (liegen unter public/fonts, nichts kommt von fremden Servern) ---------- */
   (function () {
     var base = '/extensions/techtyl/fonts/';
     var faces = [
@@ -54,15 +43,13 @@
     document.head.appendChild(style);
   })();
 
-  /* ---------- 2 Palette ---------- */
-  // "r,g,b" -> [Variable als Flaeche, Variable als Schrift/Linie]
+  // 2 Palette
   var palette = {};
   function tone(list, surface, ink) {
     list.split(' ').forEach(function (rgb) {
       palette[rgb] = [surface, ink || surface];
     });
   }
-  // twin.macro schreibt die Grautoene des Panels als hsla(), Tailwind als rgb(): beide Schreibweisen
   tone('31,41,51 210,24%,16%', 'n900', 'line');
   tone('51,64,77 209,20%,25%', 'n800', 'line');
   tone('63,77,90 209,18%,30%', 'n700', 'line');
@@ -93,7 +80,6 @@
       var before = text.slice(Math.max(0, offset - 90), offset);
       var property = /([a-z-]+)\s*:[^:;]*$/.exec(before);
       var isSurface = property && /^background/.test(property[1]);
-      // Ringe und Fokus-Rahmen sollen die Akzentfarbe selbst tragen, nicht die Textvariante
       var isRing = property && /ring|shadow|border|outline/.test(property[1]);
       var name = isSurface || (isRing && /^accent/.test(entry[0])) ? entry[0] : entry[1];
       var value = 'var(--techtyl-' + name + ')';
@@ -121,7 +107,6 @@
       try {
         nativeInsert.call(sheet, text, index);
       } catch (ignored) {
-        /* Regel bleibt weg, wenn der Browser sie nicht zuruecknimmt */
       }
     }
   }
@@ -146,13 +131,12 @@
     try {
       remapRule(this, at);
     } catch (error) {
-      /* Original-Regel bleibt bestehen */
+      // Original-Regel bleibt bestehen
     }
     return at;
   };
 
   remapAll();
-  // Nachgeladene Seitenteile bringen eigene <style>-Elemente mit
   new MutationObserver(function (records) {
     for (var i = 0; i < records.length; i++) {
       for (var j = 0; j < records[i].addedNodes.length; j++) {
@@ -162,7 +146,6 @@
     }
   }).observe(document.head, { childList: true });
 
-  /* Schriftfarbe auf der Akzentfarbe: dunkel oder hell, je nach Helligkeit des Akzents */
   function accentInk() {
     var probe = document.createElement('i');
     probe.style.cssText = 'position:absolute;visibility:hidden;color:var(--techtyl-accent)';
@@ -176,7 +159,6 @@
     var luminance = 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
     root.style.setProperty('--techtyl-accent-ink', luminance > 0.36 ? '#17130b' : '#ffffff');
     root.setAttribute('data-techtyl-accent', luminance > 0.36 ? 'hell' : 'dunkel');
-    // Diagramme der Konsole (fest tuerkis, Farbton 188 Grad) auf den Farbton des Akzents drehen
     var r = Number(parts[0]) / 255;
     var g = Number(parts[1]) / 255;
     var b = Number(parts[2]) / 255;
@@ -192,7 +174,7 @@
     root.style.setProperty('--techtyl-chart-turn', Math.round(hue - 188) + 'deg');
   }
 
-  /* ---------- 3 Anker ---------- */
+  // 3 Anker
   var lastPath = null;
   function describeRoute() {
     var path = location.pathname.replace(/\/+$/, '') || '/';
@@ -216,7 +198,6 @@
     if (path !== lastPath) {
       lastPath = path;
       schedule();
-      // aktiven Eintrag einer langen Seitenleiste in den sichtbaren Bereich holen
       setTimeout(function () {
         var active = document.querySelector('.techtyl-subnav__body a.active');
         if (active && active.scrollIntoView) active.scrollIntoView({ block: 'nearest' });
@@ -291,7 +272,7 @@
     }
   }
 
-  /* ---------- 4 Marker und Suche ---------- */
+  // 4 Marker und Suche
   function placeMarker() {
     var tracks = document.querySelectorAll('[data-techtyl-track]');
     for (var i = 0; i < tracks.length; i++) {
@@ -326,7 +307,6 @@
     if (queued) return;
     queued = true;
     requestAnimationFrame(enhance);
-    // zweiter Durchlauf, wenn Farbuebergaenge des Panels (150 ms) abgeschlossen sind
     clearTimeout(settle);
     settle = setTimeout(enhance, 320);
   }
@@ -339,7 +319,6 @@
     if (app) new MutationObserver(schedule).observe(app, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class'] });
     var title = document.querySelector('title');
     if (title) new MutationObserver(describeTitle).observe(title, { childList: true, characterData: true, subtree: true });
-    // Der Designer aendert Variante und Akzent ohne Neuladen
     new MutationObserver(function () {
       accentInk();
       schedule();

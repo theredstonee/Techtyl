@@ -206,7 +206,6 @@ const Page = ({ meta, server }: { meta: ToolsMeta; server: string }) => {
                 return;
             }
         } catch (ignored) {
-            // The field below stays selectable when the browser blocks the clipboard.
         }
         push('info', shared);
     };

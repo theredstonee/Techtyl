@@ -1,20 +1,9 @@
 <?php
-
 namespace Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Billing;
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
-/**
- * Verarbeitet ein bereits signaturgeprüftes Stripe-Ereignis genau einmal.
- *
- * Ablauf: Ereignis-ID eintragen und alle Buchungen/Statuswechsel in EINER Transaktion; schlägt
- * etwas fehl, wird alles zurückgerollt und Stripe stellt erneut zu. Server anlegen, sperren und
- * entsperren passiert erst nach dem Commit.
- *
- * Beträge und Zuordnung kommen nie vom Browser: jede Zahlung wird gegen die Zeile geprüft, die
- * der Server beim Anlegen des Checkouts selbst geschrieben hat.
- */
 class Events
 {
     public const HANDLED = [
@@ -29,7 +18,6 @@ class Events
         'charge.refunded',
     ];
 
-    /** @return string "processed", "duplicate" oder "ignored" */
     public static function process(array $event): string
     {
         $id = $event['id'] ?? null;
@@ -39,7 +27,7 @@ class Events
             return 'ignored';
         }
 
-        // Test-Ereignisse nie im Live-Betrieb verbuchen (und umgekehrt).
+        // Test-Ereignisse nie im Live-Betrieb verbuchen (und umgekehrt)
         if ((bool) ($event['livemode'] ?? false) !== (Config::mode() === 'live')) {
             Log::warning('techtyl billing: Ereignis aus dem anderen Stripe-Modus ignoriert', ['event' => $id, 'type' => $type]);
 
@@ -48,7 +36,6 @@ class Events
 
         $after = [];
         $outcome = DB::transaction(function () use ($id, $type, $object, $event, &$after) {
-            // Eindeutige ID: eine zweite (auch gleichzeitige) Zustellung trägt nichts mehr ein.
             if (DB::table(Billing::EVENTS)->insertOrIgnore(['id' => $id, 'type' => $type, 'created_at' => now()]) === 0) {
                 return 'duplicate';
             }
@@ -82,8 +69,6 @@ class Events
             return 'processed';
         }, 3);
 
-        // Nach dem Commit. Fehler hier machen die Zahlung nicht ungeschehen; der Sperr-/Löschlauf
-        // und der Admin-Hinweis fangen sie auf.
         foreach ($after as $task) {
             try {
                 $task();
@@ -98,7 +83,6 @@ class Events
     private static function str(array $object, string $path): ?string
     {
         $value = data_get($object, $path);
-        // Felder können je nach Abruf als ID oder als eingebettetes Objekt kommen.
         if (is_array($value)) {
             $value = $value['id'] ?? null;
         }
@@ -111,7 +95,6 @@ class Events
         return DB::table(Ledger::ACCOUNTS)->where('user_id', $userId)->value('stripe_customer_id');
     }
 
-    /** @param array<int, \Closure> $after */
     private static function checkoutCompleted(array $session, array &$after): void
     {
         $sessionId = self::str($session, 'id');
@@ -131,7 +114,7 @@ class Events
                 return;
             }
             if ($status !== 'paid' || $payment->status === 'paid') {
-                return; // noch nicht bezahlt (verzögerte Zahlungsart) oder schon gutgeschrieben
+                return;
             }
             if ($currency !== $payment->currency || !is_int($amount) || $amount !== (int) $payment->amount
                 || self::str($session, 'customer') !== self::customerOf((int) $payment->user_id)) {
@@ -192,7 +175,6 @@ class Events
         }
     }
 
-    /** Checkout abgelaufen oder verzögerte Zahlung gescheitert: offene Zeile schließen. */
     private static function checkoutClosed(array $session): void
     {
         $sessionId = self::str($session, 'id');
@@ -205,7 +187,6 @@ class Events
             ->update(['status' => 'expired', 'ended_at' => now(), 'updated_at' => now()]);
     }
 
-    /** Stripe-Abo einer Rechnung; je nach API-Version an unterschiedlicher Stelle. */
     private static function invoiceSubscription(array $invoice): ?string
     {
         return self::str($invoice, 'parent.subscription_details.subscription') ?? self::str($invoice, 'subscription');
@@ -222,9 +203,6 @@ class Events
             return $subscription;
         }
 
-        // Die Rechnung kann vor "checkout.session.completed" eintreffen. Dann über die Kennung
-        // zuordnen, die der Server beim Checkout am Stripe-Abo hinterlegt hat – aber nur, wenn
-        // auch der Stripe-Kunde zum Nutzer der Bestellung gehört.
         $localId = data_get($invoice, 'parent.subscription_details.metadata.techtyl_subscription')
             ?? data_get($invoice, 'subscription_details.metadata.techtyl_subscription');
         if (!is_string($localId) || !ctype_digit($localId) || strlen($localId) > 10) {
@@ -266,7 +244,6 @@ class Events
         }
     }
 
-    /** @param array<int, \Closure> $after */
     private static function invoicePaid(array $invoice, array &$after): void
     {
         $subscription = self::findByInvoice($invoice);
@@ -295,7 +272,6 @@ class Events
         }
     }
 
-    /** @param array<int, \Closure> $after */
     private static function invoiceFailed(array $invoice, array &$after): void
     {
         $subscription = self::findByInvoice($invoice);
@@ -316,7 +292,6 @@ class Events
         }
     }
 
-    /** @param array<int, \Closure> $after */
     private static function subscriptionChanged(array $object, bool $deleted, int $eventTime, array &$after): void
     {
         $stripeSubscription = self::str($object, 'id');
@@ -327,7 +302,6 @@ class Events
         if ($subscription === null) {
             return;
         }
-        // Ältere Ereignisse, die verspätet eintreffen, überschreiben keinen neueren Stand.
         if ($eventTime < (int) $subscription->stripe_event_time) {
             return;
         }
@@ -361,7 +335,6 @@ class Events
         $after[] = fn () => Enforcer::sync($subscriptionId);
     }
 
-    /** Erstattung einer Aufladung: gutgeschriebenes Guthaben wieder abziehen (höchstens bis null). */
     private static function chargeRefunded(array $charge): void
     {
         $intent = self::str($charge, 'payment_intent');

@@ -1,7 +1,3 @@
-/* Techtyl, Modul Registrierung und Anmeldung: Zusaetze auf der Anmeldeseite und der Konto-Seite.
-   Farben und Masse kommen aus den --techtyl-* Variablen; die Rueckfallwerte greifen nur,
-   wenn das Stylesheet des Themes fehlt. */
-
 .techtyl-auth-extras,
 .techtyl-auth-links {
   --ta-accent: var(--techtyl-accent, #f0a33b);
@@ -18,14 +14,13 @@
   color: var(--ta-text);
 }
 
-/* ---------- Anmeldeseite ---------- */
+/* Anmeldeseite */
 
 .techtyl-auth-extras {
   display: grid;
   gap: 16px;
   margin: 18px 4px 0;
   font-size: 14px;
-  /* The theme lays the sign-in card out as a two-column grid; stay in the form column. */
   grid-column: 2;
 }
 
@@ -141,7 +136,7 @@ i.techtyl-auth-provider-google {
   color: var(--ta-accent);
 }
 
-/* ---------- Konto-Seite ---------- */
+/* Konto-Seite */
 
 .techtyl-auth-links {
   margin: 0 0 40px;

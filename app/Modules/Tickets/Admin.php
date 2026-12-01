@@ -1,5 +1,4 @@
 <?php
-
 namespace Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Tickets;
 
 use Illuminate\Http\Request;
@@ -11,17 +10,12 @@ use Illuminate\Http\Exceptions\HttpResponseException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Pterodactyl\BlueprintFramework\Extensions\{identifier}\I18n;
 
-/**
- * Admin-Reiter "Tickets": alle Tickets, Detailansicht (?tab=tickets&ticket=<id>), Kategorien und
- * Einstellungen. Der Admin-Controller laesst nur Root-Admins hierher.
- */
 class Admin
 {
     private const PER_PAGE = 25;
     private const MAX_CATEGORIES = 30;
     private const CATEGORY_NAME = ['required', 'string', 'min:2', 'max:60', 'regex:/^[^\p{Cc}\p{Cf}<>]+$/u'];
 
-    /** Filter keys. "active" means every ticket that is not closed. Labels come from translations. */
     private const FILTERS = ['active' => 'active', 'all' => 'all'] + Tickets::TEAM_STATUSES;
 
     public static function data(): array
@@ -91,7 +85,6 @@ class Admin
             'ticketCounts' => $counts,
             'ticketPage' => $page,
             'ticketPages' => $pages,
-            // Fuer Links, die die Filter behalten ("&status=...&category=...").
             'ticketFilterQuery' => $filterQuery === [] ? '' : '&' . http_build_query($filterQuery),
             'ticketDetail' => self::detail(self::positiveInt($request->query('ticket'))),
             'ticketDetailRequested' => $request->query('ticket') !== null,
@@ -276,7 +269,6 @@ class Admin
         return $name;
     }
 
-    /** Zurueck in die Detailansicht statt in die Liste (der Admin-Controller kennt nur den Reiter). */
     private static function backToTicket(int $ticketId, string $message): never
     {
         \Prologue\Alerts\Facades\Alert::success(e($message))->flash();
@@ -286,7 +278,6 @@ class Admin
         );
     }
 
-    /** @return array<string, mixed>|null */
     private static function detail(int $id): ?array
     {
         if ($id < 1) {
@@ -330,7 +321,6 @@ class Admin
                 'author' => $author,
                 'team' => (bool) $message->is_team,
                 'event' => $event,
-                // Zeilenweise, damit die Ansicht Umbrueche ohne ungefiltertes HTML setzen kann.
                 'lines' => $event === null ? explode("\n", (string) $message->body) : [],
                 'at' => self::time($message->created_at),
                 'attachments' => array_map(fn ($attachment) => [
@@ -356,7 +346,6 @@ class Admin
         ];
     }
 
-    /** @return array<string, string> */
     private static function filterLabels(): array
     {
         return [

@@ -1,10 +1,8 @@
 <?php
-
 namespace Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Assistant;
 
 use Illuminate\Support\Facades\DB;
 
-/** Tageszaehler je Nutzer in techtyl_assistant_usage. */
 class Quota
 {
     public const TABLE = 'techtyl_assistant_usage';
@@ -19,10 +17,6 @@ class Quota
         return (int) DB::table(self::TABLE)->where('user_id', $userId)->where('day', self::day())->value('requests');
     }
 
-    /**
-     * Zaehlt eine Anfrage, wenn das Tageslimit noch nicht erreicht ist. Die Zeile wird gesperrt,
-     * damit gleichzeitige Anfragen das Limit nicht ueberschreiten.
-     */
     public static function reserve(int $userId, int $limit): bool
     {
         $day = self::day();
@@ -36,7 +30,6 @@ class Quota
             ->increment('requests', 1, ['updated_at' => now()]) === 1;
     }
 
-    /** Gibt eine gezaehlte Anfrage zurueck, wenn der Anbieter gar nichts geliefert hat. */
     public static function refund(int $userId): void
     {
         DB::table(self::TABLE)

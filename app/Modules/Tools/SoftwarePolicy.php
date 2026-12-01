@@ -1,26 +1,17 @@
 <?php
-
 namespace Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Tools;
 
 use Pterodactyl\Models\Egg;
 use Illuminate\Support\Facades\Log;
 use Pterodactyl\BlueprintFramework\Libraries\ExtensionLibrary\Client\BlueprintClientLibrary;
 
-/**
- * Admin switch for changing a server's Minecraft loader. Off until an administrator
- * turns it on. The allow-list is egg ids, never a free id from the browser.
- * Stored as JSON via dbSet('techtyl', 'tools_switch').
- *
- * If several allowed eggs share one loader, the egg with the lowest id is used.
- * A target egg in another nest is allowed: the panel service sets nest and egg.
- */
+// The allow-list is egg ids, never a free id from the browser
 final class SoftwarePolicy
 {
     public const TABLE = 'techtyl';
 
     public const RECORD = 'tools_switch';
 
-    /** @var array{enabled: bool, eggs: array<int, int>}|null */
     private static ?array $loaded = null;
 
     public static function enabled(): bool
@@ -28,13 +19,11 @@ final class SoftwarePolicy
         return self::all()['enabled'];
     }
 
-    /** @return array<int, int> */
     public static function allowedIds(): array
     {
         return self::all()['eggs'];
     }
 
-    /** @return array{enabled: bool, eggs: array<int, int>} */
     public static function all(): array
     {
         if (self::$loaded === null) {
@@ -51,7 +40,6 @@ final class SoftwarePolicy
         return self::$loaded;
     }
 
-    /** @param array<string, mixed> $input */
     public static function save(array $input): void
     {
         $clean = self::normalize($input);
@@ -69,10 +57,6 @@ final class SoftwarePolicy
         self::$loaded = null;
     }
 
-    /**
-     * The single egg users may switch to for this loader, or null when none is allowed.
-     * Lowest id wins when the allow-list contains more than one egg of the same loader.
-     */
     public static function eggFor(string $loader): ?Egg
     {
         if (!in_array($loader, ServerTypes::SOFTWARE, true)) {
@@ -82,11 +66,6 @@ final class SoftwarePolicy
         return self::eggsByLoader()[$loader] ?? null;
     }
 
-    /**
-     * One egg per loader. The query is ordered by id, so the first match is the lowest id.
-     *
-     * @return array<string, Egg>
-     */
     public static function eggsByLoader(): array
     {
         if (!self::enabled()) {
@@ -108,12 +87,7 @@ final class SoftwarePolicy
         return $map;
     }
 
-    /**
-     * Eggs an administrator may tick. Only Minecraft loaders (not proxies, not other games).
-     * The type is the effective mapping: an admin row wins, otherwise the suggestion.
-     *
-     * @return array<int, array{id: int, name: string, nest: string, type: string, label: string}>
-     */
+    // The type is the effective mapping: an admin row wins, otherwise the suggestion
     public static function choices(): array
     {
         $list = [];
@@ -135,10 +109,6 @@ final class SoftwarePolicy
         return $list;
     }
 
-    /**
-     * @param array<string, mixed> $input
-     * @return array{enabled: bool, eggs: array<int, int>}
-     */
     public static function normalize(array $input): array
     {
         $flag = $input['enabled'] ?? false;

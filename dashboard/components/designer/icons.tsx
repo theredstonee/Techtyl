@@ -1,7 +1,6 @@
 import React from 'react';
 
-// Own line icons on a 24 grid (same drawings as the admin designer). Only constant path data,
-// never user input.
+// Only constant path data, never user input
 const PATHS: Record<string, string> = {
     megafon: 'M3 10v4a1 1 0 0 0 1 1h2l5 4V5L6 9H4a1 1 0 0 0-1 1z M15 9a4 4 0 0 1 0 6 M18 6a8 8 0 0 1 0 12',
     info: 'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18z M12 11v5 M12 7.5h.01',

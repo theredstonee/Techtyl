@@ -1,6 +1,4 @@
 <?php
-
-// Account area (app/Account). English is the default, German the second language.
 return [
     'en' => [
         'names_locked' => 'Names can only be changed by the team.',

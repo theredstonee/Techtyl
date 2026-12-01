@@ -1,11 +1,9 @@
 <?php
-
 namespace Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Auth\OAuth;
 
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Http;
 
-/** Echte HTTP-Aufrufe: nur https, nur fest erlaubte Hosts, keine Weiterleitungen, kurze Zeitlimits. */
 class HttpTransport implements Transport
 {
     private const HOSTS = ['discord.com', 'oauth2.googleapis.com'];
@@ -30,7 +28,6 @@ class HttpTransport implements Transport
         try {
             $response = $send(Http::acceptJson()->timeout(8)->connectTimeout(4)->withoutRedirecting());
             if (!$response->successful()) {
-                // Nur Host und Status; Antworttexte koennen Codes oder Token enthalten.
                 Log::warning('techtyl auth: Anbieter antwortet mit Fehler', ['host' => $parts['host'], 'status' => $response->status()]);
 
                 return null;

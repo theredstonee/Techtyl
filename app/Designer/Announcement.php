@@ -1,12 +1,7 @@
 <?php
-
 namespace Pterodactyl\BlueprintFramework\Extensions\{identifier}\Designer;
 
-/**
- * Ankuendigung im Dashboard. Der Text ist schlichtes Markdown (fett, kursiv, Links); er wird hier
- * nur als Text gespeichert und im Browser von einer eigenen, strikt escapenden Umsetzung
- * dargestellt. HTML wird nie erzeugt oder durchgelassen.
- */
+// HTML wird nie erzeugt oder durchgelassen
 class Announcement
 {
     public const RECORD = 'announcement';
@@ -18,7 +13,6 @@ class Announcement
     public const ICONS = ['megafon', 'info', 'stern', 'rakete', 'werkzeug', 'warnung', 'herz', 'kalender', 'glocke', 'geschenk'];
     public const POSITIONS = ['karte', 'leiste', 'schwebend'];
 
-    /** @return array<string, mixed> */
     public static function defaults(): array
     {
         return [
@@ -31,7 +25,6 @@ class Announcement
         ];
     }
 
-    /** @return array<string, array<int, mixed>> Regeln mit Praefix (z. B. "announcement.") */
     public static function rules(string $prefix): array
     {
         return [
@@ -44,10 +37,6 @@ class Announcement
         ];
     }
 
-    /**
-     * @param array<string, mixed> $input
-     * @return array<string, mixed>
-     */
     public static function sanitize(array $input): array
     {
         $d = self::defaults();
@@ -63,7 +52,6 @@ class Announcement
         ];
     }
 
-    /** @return array<string, mixed> */
     public static function fromStored(mixed $stored): array
     {
         $decoded = is_string($stored) ? json_decode($stored, true) : null;
@@ -71,13 +59,6 @@ class Announcement
         return self::sanitize(is_array($decoded) ? $decoded : []);
     }
 
-    /**
-     * Fuer das Dashboard: null, wenn nichts angezeigt werden soll. "revision" aendert sich mit jedem
-     * Inhalt, damit eine weggeklickte Ankuendigung nach einer Aenderung wieder erscheint.
-     *
-     * @param array<string, mixed> $announcement
-     * @return array<string, mixed>|null
-     */
     public static function forClient(array $announcement): ?array
     {
         $announcement = self::sanitize($announcement);

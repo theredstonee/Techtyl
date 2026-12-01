@@ -1,5 +1,4 @@
 <?php
-
 namespace Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Billing;
 
 use Illuminate\Http\Request;
@@ -11,11 +10,7 @@ use Pterodactyl\Http\Controllers\Controller;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
-/**
- * Client-API der Abrechnung unter /api/client/extensions/techtyl/billing.
- * Alles ist an den angemeldeten Nutzer gebunden; fremde Abos ergeben 404. Preise, Währung und
- * Paketdaten kommen immer aus der Datenbank, nie aus der Anfrage.
- */
+// Preise, Währung und Paketdaten kommen immer aus der Datenbank, nie aus der Anfrage
 class ClientController extends Controller
 {
     private const MAX_PENDING = 5;
@@ -81,7 +76,6 @@ class ClientController extends Controller
         ]);
     }
 
-    /** Aufladen: legt einen Stripe-Checkout über einen der erlaubten Beträge an. */
     public function topup(Request $request): JsonResponse
     {
         $user = $request->user();
@@ -134,7 +128,6 @@ class ClientController extends Controller
         return new JsonResponse(['object' => 'techtyl_billing_redirect', 'attributes' => ['url' => $url]]);
     }
 
-    /** Paket bestellen: als Stripe-Abo (Weiterleitung zum Checkout) oder aus dem Guthaben (sofort). */
     public function order(Request $request): JsonResponse
     {
         $user = $request->user();
@@ -158,7 +151,6 @@ class ClientController extends Controller
             throw ValidationException::withMessages(['server_name' => [Billing::t('name_required')]]);
         }
 
-        // Paket und Preis ausschließlich aus der Datenbank; inaktive Pakete sind nicht bestellbar.
         $package = DB::table(Billing::PACKAGES)->where('id', (int) $data['package_id'])->where('active', true)->first();
         if ($package === null) {
             throw ValidationException::withMessages(['package_id' => [Billing::t('package_gone')]]);
@@ -231,16 +223,10 @@ class ClientController extends Controller
         return new JsonResponse(['object' => 'techtyl_billing_redirect', 'attributes' => ['url' => $url]]);
     }
 
-    /**
-     * @param array<string, mixed> $row
-     * @param array<string, mixed> $settings
-     */
     private function orderFromBalance(User $user, array $row, int $priceDay, int $minBalance, array $settings): JsonResponse
     {
         Ledger::ensureAccount($user->id);
 
-        // Unter der Zeilensperre des Kontos prüfen: das Guthaben muss den ersten Tag decken –
-        // zusätzlich zu Bestellungen, deren erster Tag noch nicht abgebucht ist.
         $subscriptionId = DB::transaction(function () use ($user, $row, $priceDay, $minBalance) {
             $account = DB::table(Ledger::ACCOUNTS)->where('user_id', $user->id)->lockForUpdate()->first();
             $reserved = (int) DB::table(Billing::SUBSCRIPTIONS)->where('user_id', $user->id)->where('kind', 'balance')
@@ -258,7 +244,6 @@ class ClientController extends Controller
             ]]);
         }
 
-        // Erst anlegen, dann den ersten Tag abbuchen: scheitert die Bereitstellung, kostet es nichts.
         $state = Provisioner::provision((int) $subscriptionId);
         if ($state === 'done') {
             Jobs::chargeDay((int) $subscriptionId);
@@ -273,7 +258,6 @@ class ClientController extends Controller
         ]);
     }
 
-    /** Kündigen: Stripe-Abo zum Periodenende, Guthaben-Abo sofort. */
     public function cancel(Request $request, string $subscription): JsonResponse
     {
         $row = $this->own($request->user(), $subscription);
@@ -304,7 +288,6 @@ class ClientController extends Controller
         return $this->subscriptionResponse((int) $row->id);
     }
 
-    /** Kündigung eines Stripe-Abos zurücknehmen, solange die Periode noch läuft. */
     public function resume(Request $request, string $subscription): JsonResponse
     {
         $row = $this->own($request->user(), $subscription);
@@ -322,7 +305,6 @@ class ClientController extends Controller
         return $this->subscriptionResponse((int) $row->id);
     }
 
-    /** Stripe-Kundenportal (Zahlungsmittel, Rechnungen). */
     public function portal(Request $request): JsonResponse
     {
         $user = $request->user();
@@ -341,11 +323,8 @@ class ClientController extends Controller
         return new JsonResponse(['object' => 'techtyl_billing_redirect', 'attributes' => ['url' => $url]]);
     }
 
-    // ------------------------------------------------------------------------------------------
-
     private function own(User $user, string $subscription): object
     {
-        // Fremde und unbekannte Abos sind nicht unterscheidbar (404).
         $row = ctype_digit($subscription) && strlen($subscription) <= 10
             ? DB::table(Billing::SUBSCRIPTIONS)->where('id', (int) $subscription)->where('user_id', $user->id)->first()
             : null;
@@ -367,10 +346,6 @@ class ClientController extends Controller
         ]);
     }
 
-    /**
-     * @param array<string, mixed> $settings
-     * @return array<string, mixed> Ohne Stripe-Kennungen.
-     */
     private function subscriptionAttributes(object $row, array $settings): array
     {
         $iso = fn ($value) => $value !== null ? \Carbon\Carbon::parse($value)->toIso8601String() : null;
@@ -403,7 +378,6 @@ class ClientController extends Controller
         ];
     }
 
-    /** @return array<int, array<string, mixed>> Aktive Pakete mit ihren wählbaren Server-Arten. */
     private function packages(): array
     {
         $packages = DB::table(Billing::PACKAGES)->where('active', true)->orderBy('position')->orderBy('id')->limit(50)->get();
@@ -423,7 +397,7 @@ class ClientController extends Controller
                 }
             }
             if ($choices === []) {
-                continue; // ohne wählbare Server-Art nicht bestellbar
+                continue;
             }
             $result[] = [
                 'id' => (int) $package->id,
@@ -451,7 +425,7 @@ class ClientController extends Controller
         }
     }
 
-    /** Begrenzt offene, nie bezahlte Checkouts je Nutzer (Schutz vor Massenanlage bei Stripe). */
+    // Begrenzt offene, nie bezahlte Checkouts je Nutzer (Schutz vor Massenanlage bei Stripe)
     private function limitPending(int $userId): void
     {
         $since = now()->subDay();
@@ -462,7 +436,6 @@ class ClientController extends Controller
         }
     }
 
-    /** Stripe-Kunde des Nutzers; wird beim ersten Bedarf angelegt. */
     private function customer(User $user): string
     {
         Ledger::ensureAccount($user->id);
@@ -490,7 +463,6 @@ class ClientController extends Controller
         return (string) DB::table(Ledger::ACCOUNTS)->where('user_id', $user->id)->value('stripe_customer_id');
     }
 
-    /** @param array<string, mixed> $session */
     private function checkoutUrl(array $session): string
     {
         if (!is_string($session['id'] ?? null) || preg_match('/^cs_[A-Za-z0-9_]{1,110}$/', $session['id']) !== 1) {
@@ -500,11 +472,6 @@ class ClientController extends Controller
         return $this->stripeUrl($session, 'checkout.stripe.com');
     }
 
-    /**
-     * Weiterleitungen gehen nur zu Stripe (https, Host stripe.com oder eine Subdomain davon).
-     *
-     * @param array<string, mixed> $object
-     */
     private function stripeUrl(array $object, string $expectedHost): string
     {
         $url = $object['url'] ?? null;

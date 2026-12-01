@@ -1,5 +1,4 @@
 <?php
-
 namespace Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Billing;
 
 use Illuminate\Http\Request;
@@ -9,7 +8,6 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
 
-/** Admin-Reiter "Abrechnung": Daten für die Ansicht und alle Aktionen. */
 class Admin
 {
     public static function data(): array
@@ -213,7 +211,6 @@ class Admin
             }
             $changes['currency'] = $data['currency'];
         }
-        // Leere Felder lassen das gespeicherte Geheimnis unverändert.
         if (!empty($data['secret_key'])) {
             $changes['secret_key'] = encrypt($data['secret_key']);
         }
@@ -446,7 +443,6 @@ class Admin
         throw ValidationException::withMessages(['subscription_id' => [Billing::t('a_provision_not_waiting')]]);
     }
 
-    /** Beendet ein Abo sofort (Stripe-Abo wird bei Stripe beendet). Der Server wird gesperrt, nicht gelöscht. */
     private static function endSubscription(Request $request): string
     {
         $data = $request->validate([

@@ -1,5 +1,4 @@
 <?php
-
 namespace Pterodactyl\BlueprintFramework\Extensions\{identifier}\Overview;
 
 use Carbon\Carbon;
@@ -13,11 +12,6 @@ use Pterodactyl\Models\ApiKey;
 use Pterodactyl\Models\Server;
 use Pterodactyl\Services\Helpers\SoftwareVersionService;
 
-/**
- * Daten der Admin-Uebersicht auf /admin. Wird nur vom Admin-Wrapper auf der Route admin.index
- * fuer Root-Admins aufgerufen. Fuenf aggregierte Abfragen, Ergebnis 60 s im Panel-Cache,
- * keine Aufrufe an Wings (die Seite laedt auch, wenn Nodes offline sind).
- */
 class Overview
 {
     public const CACHE_KEY = 'techtyl:overview:stats:v2';
@@ -30,10 +24,7 @@ class Overview
 
     public const VIEW = 'blueprint.extensions.{identifier}.admin.overview';
 
-    /**
-     * Fertiges HTML der Uebersicht (alle Werte escaped), oder null, wenn sie nicht gezeigt werden
-     * soll oder ein Fehler auftrat. Ein Fehler hier darf die Panel-Seite nie beschaedigen.
-     */
+    // Ein Fehler hier darf die Panel-Seite nie beschaedigen
     public static function render(): ?string
     {
         $data = self::build();
@@ -50,12 +41,6 @@ class Overview
         }
     }
 
-    /**
-     * Alles fuer die Ansicht, oder null, wenn die Uebersicht nicht gezeigt werden soll
-     * (dann bleibt die Panel-Seite unveraendert).
-     *
-     * @return array<string, mixed>|null
-     */
     public static function build(): ?array
     {
         $user = auth()->user();
@@ -74,7 +59,6 @@ class Overview
         }
     }
 
-    /** Rohdaten aus der Datenbank (nur Skalare, damit sie sich cachen lassen). */
     private static function collect(): array
     {
         $count = static fn (string $table) => DB::table($table)->selectRaw('COUNT(*)');
@@ -179,7 +163,7 @@ class Overview
             ])
             ->all();
 
-        // Nur Beschreibung und oeffentliche Kennung, nie das Token.
+        // Nur Beschreibung und oeffentliche Kennung, nie das Token
         $keys = DB::table('api_keys')
             ->where('key_type', ApiKey::TYPE_APPLICATION)
             ->orderByRaw('last_used_at IS NULL')
@@ -210,7 +194,6 @@ class Overview
         ];
     }
 
-    /** Bereitet die Rohdaten fuer die Ansicht auf (Einheiten, Prozent, relative Zeiten). */
     private static function present(array $stats): array
     {
         $totals = $stats['totals'];
@@ -306,10 +289,6 @@ class Overview
         return $data;
     }
 
-    /**
-     * Every card that could be shown, in default order, as id => tile. A tile is a flat array the
-     * view renders the same way for built-in, module and custom cards (see tile()).
-     */
     private static function availableCards(array $data, array $stats, array $config): array
     {
         $t = static fn (string $key, array $replace = []): string => I18n::t('overview.' . $key, $replace);
@@ -363,7 +342,6 @@ class Overview
                 . ($users['new'] > 0 ? $t('users_new', ['count' => self::number($users['new'])]) : $t('users_new_none')),
         ]);
 
-        // Module cards right after the main figures (only enabled modules that ship a widget).
         foreach (Widgets::collect() as $widget) {
             $cards['module:' . $widget['module']] = self::tile([
                 'kind' => 'module', 'title' => $widget['title'], 'icon' => $widget['icon'], 'link' => $widget['link'],
@@ -447,7 +425,7 @@ class Overview
         return $cards;
     }
 
-    /** Fills a tile with defaults so the view never has to guess which keys exist. */
+    // Fills a tile with defaults so the view never has to guess which keys exist
     private static function tile(array $tile): array
     {
         return $tile + [
@@ -459,11 +437,6 @@ class Overview
         ];
     }
 
-    /**
-     * Zugewiesen gegenueber Kapazitaet (beides in MiB).
-     *
-     * @return array{used: array, capacity: array, capacity_text: string, percent: ?int, percent_text: ?string, tone: string}
-     */
     private static function meter(int $used, int $capacity): array
     {
         $percent = self::percent($used, $capacity);
@@ -484,11 +457,6 @@ class Overview
         return $whole > 0 ? (int) round($part * 100 / $whole) : null;
     }
 
-    /**
-     * MiB als lesbare Groesse. "number" und "decimals" braucht das Hochzaehlen im Skript.
-     *
-     * @return array{text: string, unit: string, number: float, decimals: int}
-     */
     public static function size(int $mib): array
     {
         $units = ['MiB', 'GiB', 'TiB'];
@@ -509,7 +477,6 @@ class Overview
         ];
     }
 
-    /** Number in the overview language: 1,240.5 (en) or 1.240,5 (de). */
     public static function number(float|int $value, int $decimals = 0): string
     {
         return I18n::locale() === 'de'
@@ -517,7 +484,6 @@ class Overview
             : number_format($value, $decimals, '.', ',');
     }
 
-    /** Percent in the overview language: 39% (en) or 39 % (de, non-breaking space). */
     public static function percentText(int $percent): string
     {
         return self::number($percent) . (I18n::locale() === 'de' ? "\u{00A0}%" : '%');
@@ -535,7 +501,6 @@ class Overview
         }
     }
 
-    /** @return array{label: string, tone: string}|null Nur fuer Zustaende, die Aufmerksamkeit brauchen. */
     private static function serverState(?string $status): ?array
     {
         return match ($status) {
@@ -547,12 +512,6 @@ class Overview
         };
     }
 
-    /**
-     * Update-Stand aus dem Versionsdienst des Panels (der Panel-Controller hat ihn fuer diese Seite
-     * bereits geladen, der Wert liegt im Panel-Cache).
-     *
-     * @return array{state: string, current: string, latest: ?string, release: ?string, guide: string, discord: string, donate: string}
-     */
     private static function update(): array
     {
         $current = (string) config('app.version');

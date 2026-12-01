@@ -1,5 +1,4 @@
 <?php
-
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Database\Migrations\Migration;
@@ -7,7 +6,6 @@ use Illuminate\Database\Migrations\Migration;
 return new class () extends Migration {
     public function up(): void
     {
-        // Persoenliche Einstellungen: Teil-Design als JSON und eigenes Hintergrundbild.
         if (!Schema::hasTable('techtyl_user_settings')) {
             Schema::create('techtyl_user_settings', function (Blueprint $table) {
                 $table->increments('id');
@@ -19,7 +17,6 @@ return new class () extends Migration {
             });
         }
 
-        // Eigenes Banner je Server (gilt fuer alle, die den Server sehen).
         if (!Schema::hasTable('techtyl_server_banners')) {
             Schema::create('techtyl_server_banners', function (Blueprint $table) {
                 $table->increments('id');
@@ -32,7 +29,6 @@ return new class () extends Migration {
             });
         }
 
-        // Standard-Banner je Egg, vom Admin gesetzt.
         if (!Schema::hasTable('techtyl_egg_banners')) {
             Schema::create('techtyl_egg_banners', function (Blueprint $table) {
                 $table->increments('id');
@@ -43,7 +39,6 @@ return new class () extends Migration {
             });
         }
 
-        // Server-Ordner je Nutzer.
         if (!Schema::hasTable('techtyl_folders')) {
             Schema::create('techtyl_folders', function (Blueprint $table) {
                 $table->increments('id');
@@ -56,7 +51,6 @@ return new class () extends Migration {
             });
         }
 
-        // Zuordnung Server -> Ordner. Ein Server liegt je Nutzer in hoechstens einem Ordner.
         if (!Schema::hasTable('techtyl_folder_servers')) {
             Schema::create('techtyl_folder_servers', function (Blueprint $table) {
                 $table->increments('id');

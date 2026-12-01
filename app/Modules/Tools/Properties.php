@@ -1,24 +1,14 @@
 <?php
-
 namespace Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Tools;
 
 use Pterodactyl\BlueprintFramework\Extensions\{identifier}\I18n;
 
-/**
- * server.properties: a fixed schema of known keys, plus any other key already in the file.
- * Saving rewrites only the keys that changed and keeps comments, order and unknown lines.
- */
 final class Properties
 {
     public const MAX_BYTES = 262144;
 
     public const KEY = '/^[a-z0-9][a-z0-9.\-]{0,63}$/';
 
-    /**
-     * Known keys. type is bool, int, enum or text. hint is a lang key under tools.*.
-     *
-     * @var array<int, array<string, mixed>>
-     */
     public const FIELDS = [
         ['key' => 'motd', 'type' => 'text', 'group' => 'game', 'default' => 'A Minecraft Server', 'max' => 256, 'hint' => 'prop_motd'],
         ['key' => 'max-players', 'type' => 'int', 'group' => 'game', 'default' => '20', 'min' => 0, 'max' => 2147483647, 'hint' => 'prop_max_players'],
@@ -84,7 +74,6 @@ final class Properties
         ['key' => 'text-filtering-config', 'type' => 'text', 'group' => 'packs', 'default' => '', 'max' => 512, 'hint' => 'prop_text_filter'],
     ];
 
-    /** @return array<string, array<string, mixed>> */
     public static function index(): array
     {
         $index = [];
@@ -95,7 +84,6 @@ final class Properties
         return $index;
     }
 
-    /** One key from server.properties, or null when the file or the key is missing. */
     public static function readKey(Wings $wings, string $key): ?string
     {
         $loaded = self::load($wings);
@@ -106,7 +94,6 @@ final class Properties
         return $loaded['values'][$key] ?? null;
     }
 
-    /** @return array<string, mixed> */
     public static function describe(Wings $wings): array
     {
         $loaded = self::load($wings);
@@ -149,10 +136,6 @@ final class Properties
         ];
     }
 
-    /**
-     * @param array<string, string> $changes
-     * @return array{saved: bool, restart: bool, changed: int, created: bool}
-     */
     public static function save(Wings $wings, array $changes, bool $create): array
     {
         if (count($changes) > 80) {
@@ -185,9 +168,6 @@ final class Properties
         return ['saved' => true, 'restart' => true, 'changed' => $changed, 'created' => !$exists];
     }
 
-    /**
-     * @return array{eol: string, lines: array<int, array<string, string>>, values: array<string, string>, odd: int}|null
-     */
     private static function load(Wings $wings): ?array
     {
         $stat = self::statFile($wings);
@@ -204,7 +184,6 @@ final class Properties
         return $parsed;
     }
 
-    /** @return array{name: string, size: int, file: bool, modified: string}|null */
     private static function statFile(Wings $wings): ?array
     {
         $stat = $wings->stat('/', 'server.properties');
@@ -221,9 +200,6 @@ final class Properties
         return $stat;
     }
 
-    /**
-     * @return array{eol: string, lines: array<int, array<string, string>>, values: array<string, string>, odd: int}
-     */
     public static function parse(string $raw): array
     {
         $raw = preg_replace('/^\xEF\xBB\xBF/', '', $raw) ?? $raw;
@@ -262,10 +238,6 @@ final class Properties
         return ['eol' => $eol, 'lines' => $lines, 'values' => $values, 'odd' => $odd];
     }
 
-    /**
-     * @param array{eol: string, lines: array<int, array<string, string>>, values: array<string, string>, odd: int} $parsed
-     * @param array<string, string> $changes
-     */
     public static function patch(array $parsed, array $changes): string
     {
         $schema = self::index();
@@ -309,7 +281,6 @@ final class Properties
         return $out;
     }
 
-    /** @param array<string, string> $changes */
     public static function buildNew(array $changes): string
     {
         $schema = self::index();
@@ -331,7 +302,6 @@ final class Properties
         return implode("\n", $lines) . "\n";
     }
 
-    /** @param array<string, mixed> $field */
     private static function present(array $field, string $value, bool $present, bool $custom): array
     {
         return [
@@ -350,7 +320,6 @@ final class Properties
         ];
     }
 
-    /** @param array<string, mixed>|null $field */
     private static function check(?array $field, string $key, string $value): string
     {
         if (preg_match('/[\x00-\x1f\x7f]/', $value) || str_contains($value, "\u{2028}") || str_contains($value, "\u{2029}")) {
@@ -405,7 +374,6 @@ final class Properties
         return $value;
     }
 
-    /** @param array<int, string> $values */
     private static function checkEnum(string $key, string $value, array $values): string
     {
         if (!in_array($value, $values, true)) {

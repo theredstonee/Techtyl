@@ -1,5 +1,3 @@
-/* Techtyl Bildserie – gemeinsame Werkzeuge (Zufall, Rauschen, Farbe, Körnung, Formen).
-   Alles prozedural, keine fremden Assets. */
 (function () {
   const A = (window.A = {});
   A.SCENES = {};
@@ -16,7 +14,6 @@
     };
   };
 
-  // Gradientenrauschen (Perlin), Wertebereich ca. -1..1
   A.makeNoise = function (seed) {
     const r = A.rng(seed), p = new Uint8Array(512);
     const base = new Uint8Array(256);
@@ -88,7 +85,6 @@
     ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
     ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
   };
-  // Der „Techtyl-Punkt“: abgerundetes Quadrat als einzige Lichtquelle jedes Bildes
   A.punkt = function (ctx, cx, cy, s, color, halo, haloR) {
     if (halo) {
       const R = haloR || s * 5;
@@ -119,7 +115,6 @@
     if (fill) { ctx.fillStyle = fill; ctx.fill(); }
   };
 
-  // Punktraster-Schattierung (Druck-Anmutung): n Versuche, Dichte über fn(x,y) 0..1
   A.stipple = function (ctx, x0, y0, w, h, n, color, fn, r, size) {
     ctx.fillStyle = color; size = size || 1.3;
     for (let k = 0; k < n; k++) {
@@ -128,7 +123,6 @@
     }
   };
 
-  // Feine Körnung über das ganze Bild (Helligkeitsrauschen)
   A.grain = function (ctx, W, H, amt, seed) {
     const im = ctx.getImageData(0, 0, W, H), d = im.data, r = A.rng(seed || 7);
     for (let i = 0; i < d.length; i += 4) {
@@ -138,7 +132,6 @@
     ctx.putImageData(im, 0, 0);
   };
 
-  // 8×8-Bayer. Zusammen mit feinem Korn bricht es stufige Verläufe, ohne Foto-Rauschen.
   A.BAYER8 = new Uint8Array([
     0, 32, 8, 40, 2, 34, 10, 42,
     48, 16, 56, 24, 50, 18, 58, 26,
@@ -173,7 +166,6 @@
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
   };
 
-  // Höhenlinien per Marching Squares; G = Raster (nx*ny), cell = Rasterweite
   A.grid = function (W, H, cell, fn) {
     const nx = Math.ceil(W / cell) + 2, ny = Math.ceil(H / cell) + 2, G = new Float32Array(nx * ny);
     for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++) G[y * nx + x] = fn(x * cell, y * cell);
@@ -209,12 +201,10 @@
     return c.getContext('2d');
   };
 
-  // Weiches Dunstband (atmosphärische Ebene zwischen den Motiven)
   A.band = function (ctx, W, y, h, color, alpha) {
     A.vgrad(ctx, 0, y - h * 0.5, W, h, [[0, A.rgba(color, 0)], [0.45, A.rgba(color, alpha)], [1, A.rgba(color, 0)]]);
   };
 
-  // Volumenlicht aus dem Techtyl-Punkt: weicher Hof und wenige Strahlen, keine Strahlenkranz-Grafik
   A.volumetric = function (ctx, x, y, color, o) {
     o = o || {};
     const R = o.r || 420;

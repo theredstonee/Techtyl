@@ -1,15 +1,7 @@
 <?php
-
 use Illuminate\Support\Facades\Route;
 use Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Assistant\Controller;
 
-/*
-| KI-Assistent. Praefix: /api/client/extensions/techtyl/assistant
-| Anmeldung und das allgemeine Limit der Client-API setzt Blueprint, den Modul-Schalter die
-| Gruppe darueber. Fragen haben zusaetzlich eigene Limits je Nutzer (pro Minute, pro Tag,
-| eine Antwort gleichzeitig) im Controller, damit die Meldungen verstaendlich sind; das
-| Throttle hier ist nur die aeussere Bremse.
-*/
 Route::get('/state', [Controller::class, 'state']);
 
 Route::get('/conversations', [Controller::class, 'conversations']);

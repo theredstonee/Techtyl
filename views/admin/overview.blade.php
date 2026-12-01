@@ -1,7 +1,3 @@
-{{-- Techtyl admin overview for /admin. The admin wrapper renders it hidden at the end of the page and
-     public/admin/overview.js moves it to the top of the content. Without the script the panel page stays
-     as it is. All values come from Overview\Overview::build(), texts from app/lang/overview.php, and
-     everything is printed escaped. --}}
 @php
   $t = static fn (string $key, array $replace = []): string => \Pterodactyl\BlueprintFramework\Extensions\{identifier}\I18n::t('overview.' . $key, $replace);
   $n = static fn (float|int $value, int $decimals = 0): string => \Pterodactyl\BlueprintFramework\Extensions\{identifier}\Overview\Overview::number($value, $decimals);
@@ -25,7 +21,6 @@
     </div>
   @endif
 
-  {{-- Toolbar: freshness of the figures and the card editor --}}
   <div class="techtyl-ov-toolbar">
     <p class="techtyl-ov-stamp">{{ $t('stamp', ['age' => $ov['age']]) }}</p>
     @if ($ov['customize']['enabled'])
@@ -114,7 +109,6 @@
     @endif
   </div>
 
-  {{-- Cards (order and visibility from Cards::config()) --}}
   @if (count($ov['cards']) === 0)
     <p class="techtyl-ov-nocards">{{ $t('no_cards') }}</p>
   @else
@@ -382,7 +376,6 @@
         </dl>
       </section>
 
-      {{-- Help and project (replaces the four buttons of the panel page) --}}
       <nav class="techtyl-ov-card techtyl-ov-help" aria-label="{{ $t('help_label') }}">
         <a href="{{ $ov['update']['discord'] }}" target="_blank" rel="noopener noreferrer"><i class="fa fa-life-ring" aria-hidden="true"></i>{{ $t('help_discord') }}</a>
         <a href="https://pterodactyl.io" target="_blank" rel="noopener noreferrer"><i class="fa fa-book" aria-hidden="true"></i>{{ $t('help_docs') }}</a>

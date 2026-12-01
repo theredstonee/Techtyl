@@ -1,10 +1,4 @@
-/* Techtyl Designer (Vollbild-Seite fuer Root-Admins).
-   Eigene, feste Studio-Farben; nur der Akzent folgt der gewaehlten Akzentfarbe (--dz-accent,
-   gesetzt von designer.js). Bewegung folgt html[data-motion] und prefers-reduced-motion.
-   1 Schriften  2 Grundlage  3 Leiste  4 Optionen  5 Bausteine  6 Kacheln und Skizzen
-   7 Vorschau  8 Speichern, Meldungen, Dialog  9 Bewegung  10 Schmal */
-
-/* ---------- 1 Schriften ---------- */
+/* 1 Schriften */
 @font-face {
   font-family: 'Bricolage Grotesque';
   src: url('/extensions/techtyl/fonts/bricolage-grotesque-var.woff2') format('woff2');
@@ -43,7 +37,7 @@
   font-display: swap;
 }
 
-/* ---------- 2 Grundlage ---------- */
+/* 2 Grundlage */
 :root {
   --dz-bg: #091116;
   --dz-panel: #0e181d;
@@ -159,7 +153,6 @@ p {
   height: 100dvh;
 }
 
-/* Icons (SVG aus designer.js) */
 .dz-ico {
   display: inline-grid;
   place-items: center;
@@ -179,7 +172,7 @@ svg.dz-svg {
   stroke-linejoin: round;
 }
 
-/* ---------- 3 Leiste ---------- */
+/* 3 Leiste */
 .dz-rail {
   position: relative;
   z-index: 3;
@@ -322,7 +315,7 @@ svg.dz-svg {
   background: var(--dz-raise);
 }
 
-/* ---------- 4 Optionen ---------- */
+/* 4 Optionen */
 .dz-panel {
   position: relative;
   z-index: 2;
@@ -484,7 +477,7 @@ svg.dz-svg {
   animation: dz-shimmer 1.4s linear infinite;
 }
 
-/* ---------- 5 Bausteine ---------- */
+/* 5 Bausteine */
 .dz-btn {
   display: inline-flex;
   align-items: center;
@@ -932,7 +925,6 @@ svg.dz-svg {
   border-radius: calc(var(--demo-r, 10px) * 0.7);
 }
 
-/* Listen (Links) */
 .dz-list {
   display: grid;
   gap: 8px;
@@ -1043,7 +1035,6 @@ svg.dz-svg {
   text-align: center;
 }
 
-/* Ankuendigung: Werkzeugleiste und Vorschau */
 .dz-md-tools {
   display: flex;
   gap: 4px;
@@ -1159,7 +1150,7 @@ svg.dz-svg {
   color: var(--dz-accent-ink);
 }
 
-/* ---------- 6 Kacheln und Skizzen ---------- */
+/* 6 Kacheln und Skizzen */
 .dz-tiles {
   display: grid;
   grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr));
@@ -1223,7 +1214,6 @@ svg.dz-svg {
   inset: 0;
 }
 
-/* Einmaliges Aufleuchten nur bei Hover oder Fokus, und nur wenn Bewegung erlaubt ist. */
 html:not([data-motion='aus']) .dz-tile:hover .dz-scene-art::after,
 html:not([data-motion='aus']) .dz-tile:focus-visible .dz-scene-art::after {
   content: '';
@@ -1335,7 +1325,6 @@ html:not([data-motion='aus']) .dz-tile:focus-visible .dz-scene-art::after {
   letter-spacing: 0.04em;
 }
 
-/* Kacheln nur mit Symbol (Symbol der Ankuendigung) */
 .dz-tile-icon {
   aspect-ratio: 1;
   align-items: center;
@@ -1432,7 +1421,6 @@ html:not([data-motion='aus']) .dz-tile:focus-visible .dz-scene-art::after {
   animation: dz-shimmer 1s linear infinite;
 }
 
-/* Skizzen: Farben je Variante der Mini-Vorschau */
 .dz-sk {
   --sk-bg: #0f1c23;
   --sk-surface: #172a33;
@@ -1522,7 +1510,6 @@ html:not([data-motion='aus']) .dz-tile:focus-visible .dz-scene-art::after {
   fill: #5aa9f0;
 }
 
-/* Bewegungs-Vorschau in den Kacheln */
 .dz-motion-demo .m-card {
   transform-box: fill-box;
   transform-origin: center;
@@ -1570,7 +1557,7 @@ html:not([data-motion='aus']) .dz-tile:focus-visible .dz-scene-art::after {
   opacity: 0.55;
 }
 
-/* ---------- 7 Vorschau ---------- */
+/* 7 Vorschau */
 .dz-stage {
   position: relative;
   display: flex;
@@ -1852,7 +1839,7 @@ html:not([data-motion='aus']) .dz-tile:focus-visible .dz-scene-art::after {
   display: none;
 }
 
-/* ---------- 8 Speichern, Meldungen, Dialog ---------- */
+/* 8 Speichern, Meldungen, Dialog */
 .dz-savebar {
   position: fixed;
   z-index: 20;
@@ -2063,7 +2050,7 @@ html:not([data-motion='aus']) .dz-tile:focus-visible .dz-scene-art::after {
   margin-top: 22px;
 }
 
-/* ---------- 9 Bewegung ---------- */
+/* 9 Bewegung */
 @keyframes dz-shimmer {
   to {
     background-position: -200% 0;
@@ -2169,7 +2156,6 @@ html:not([data-motion='aus']) .dz-tile:focus-visible .dz-scene-art::after {
   }
 }
 
-/* Inhalte eines Bereichs kommen gestaffelt herein */
 .dz-content[data-enter='ja'] > * {
   animation: dz-rise var(--dz-slow) var(--dz-ease) both;
   animation-delay: calc(var(--i, 0) * 45ms);
@@ -2213,7 +2199,7 @@ html[data-motion='aus'] .dz-skeleton > * {
   }
 }
 
-/* ---------- 10 Schmal ---------- */
+/* 10 Schmal */
 @media (max-width: 1320px) {
   :root {
     --dz-panel-w: 392px;

@@ -13,18 +13,13 @@ import { explain } from './api';
 import './styles.css';
 
 interface Props {
-    /** Document title. */
     title: string;
-    /** Large profile head (overview) instead of the compact one. */
     hero?: boolean;
-    /** Right side of the large head, e.g. the protection ring. */
     aside?: React.ReactNode;
-    /** Short line under the name in the compact head. */
     subtitle?: string;
     children: React.ReactNode;
 }
 
-/** Frame of every account page: profile head, tabs, content. */
 export default function AccountLayout({ title, hero, aside, subtitle, children }: Props) {
     const { account, error, reload } = useAccount();
     const t = useT(texts);

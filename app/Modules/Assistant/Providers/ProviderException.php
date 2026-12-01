@@ -1,13 +1,8 @@
 <?php
-
 namespace Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Assistant\Providers;
 
 use Pterodactyl\BlueprintFramework\Extensions\{identifier}\I18n;
 
-/**
- * Fehler beim Aufruf eines KI-Anbieters. $kind steuert die Meldung für den Nutzer,
- * die Nachricht der Exception geht nur ins Log (ohne Schlüssel).
- */
 class ProviderException extends \RuntimeException
 {
     public const AUTH = 'auth';
@@ -24,7 +19,6 @@ class ProviderException extends \RuntimeException
         parent::__construct($detail);
     }
 
-    /** Meldung für Nutzer: sagt, was los ist, ohne Interna des Anbieters. */
     public function userMessage(): string
     {
         $known = [self::AUTH, self::RATE, self::BAD_REQUEST, self::TIMEOUT, self::BLOCKED, self::ADDRESS];

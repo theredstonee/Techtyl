@@ -1,15 +1,9 @@
 <?php
-
 namespace Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Tools;
 
 use Pterodactyl\Models\Server;
 use Illuminate\Support\Facades\Cache;
 
-/**
- * Whitelist, operators, bans and the server-list ping.
- * Console commands are sent only while the server is running. File edits happen only
- * while it is offline, and only for names that cannot start a second command.
- */
 final class Players
 {
     public const NAME = '/^\.?[A-Za-z0-9_]{1,16}$/';
@@ -20,7 +14,6 @@ final class Players
 
     public const FILE_ACTIONS = ['whitelist_add', 'whitelist_remove', 'op', 'deop', 'ban', 'pardon'];
 
-    /** @return array<string, mixed> */
     public static function show(Server $server): array
     {
         $wings = Wings::for($server);
@@ -49,7 +42,6 @@ final class Players
         ];
     }
 
-    /** @return array{ok: bool, via: string} */
     public static function console(Server $server, string $action, string $player, string $reason): array
     {
         if (!in_array($action, self::CONSOLE_ACTIONS, true)) {
@@ -67,7 +59,6 @@ final class Players
         return ['ok' => true, 'via' => 'console'];
     }
 
-    /** @return array{ok: bool, via: string} */
     public static function edit(Server $server, string $action, string $player, string $reason): array
     {
         if (!in_array($action, self::FILE_ACTIONS, true)) {
@@ -160,7 +151,6 @@ final class Players
         return $line;
     }
 
-    /** Mojang UUID, or null when the name is free or unknown. Upstream errors are rethrown. */
     public static function lookup(string $player): ?string
     {
         if (preg_match('/^[A-Za-z0-9_]{1,16}$/', $player) !== 1) {
@@ -266,7 +256,6 @@ final class Players
         return trim($raw) === '' ? '[]' : $raw;
     }
 
-    /** @return array{missing: bool, broken: bool, too_large: bool, entries: array<int, array<string, mixed>>} */
     private static function readList(Wings $wings, string $file, string $kind): array
     {
         $empty = ['missing' => true, 'broken' => false, 'too_large' => false, 'entries' => []];
@@ -296,10 +285,6 @@ final class Players
         return ['missing' => false, 'broken' => false, 'too_large' => false, 'entries' => self::rows($data, $kind)];
     }
 
-    /**
-     * @param array<int, mixed> $data
-     * @return array<int, array<string, mixed>>
-     */
     private static function rows(array $data, string $kind): array
     {
         $rows = [];
@@ -320,7 +305,6 @@ final class Players
         return $rows;
     }
 
-    /** @return array<string, mixed>|null */
     private static function playerRow(mixed $entry): ?array
     {
         if (is_string($entry)) {
@@ -350,7 +334,6 @@ final class Players
         ];
     }
 
-    /** @return array<string, mixed>|null */
     private static function ipRow(mixed $entry): ?array
     {
         if (!is_array($entry) || !is_string($entry['ip'] ?? null) || filter_var($entry['ip'], FILTER_VALIDATE_IP) === false) {
@@ -362,10 +345,6 @@ final class Players
         return ['ip' => $entry['ip'], 'reason' => mb_substr($reason, 0, 200)];
     }
 
-    /**
-     * @param array<int, array<string, mixed>> $rows
-     * @return array<int, array<string, mixed>>
-     */
     private static function fillUuids(array $rows, int &$budget): array
     {
         foreach ($rows as $index => $row) {
@@ -421,7 +400,6 @@ final class Players
         return $encoded . "\n";
     }
 
-    /** @param array<int, mixed> $data */
     private static function find(array $data, string $player): ?int
     {
         foreach ($data as $index => $entry) {
@@ -434,7 +412,6 @@ final class Players
         return null;
     }
 
-    /** @return array<string, mixed> */
     private static function entry(string $action, string $player, string $reason, string $uuid, int $opLevel): array
     {
         if ($action === 'op') {

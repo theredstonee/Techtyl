@@ -1,5 +1,4 @@
 <?php
-
 namespace Pterodactyl\Http\Controllers\Admin\Extensions\{identifier};
 
 use Illuminate\View\View;
@@ -33,7 +32,6 @@ class {identifier}ExtensionController extends Controller
 
     public function index(Request $request): View
     {
-        // Reiter: "design" (Standard), "modules" oder der Schluessel eines Moduls.
         $tab = (string) $request->query('tab', 'design');
         if ($tab !== 'modules' && !Modules::exists($tab)) {
             $tab = 'design';
@@ -48,7 +46,6 @@ class {identifier}ExtensionController extends Controller
             }
         }
 
-        // Holt den Egg-Import nach, falls er bei der Installation nicht moeglich war (sonst eine Abfrage).
         \Pterodactyl\BlueprintFramework\Extensions\{identifier}\Eggs::importOnce();
 
         $design = Design::fromStored($this->blueprint->dbGet(Design::TABLE, Design::RECORD, '{}'));
@@ -98,13 +95,10 @@ class {identifier}ExtensionController extends Controller
 
     public function update({identifier}DesignFormRequest $request): RedirectResponse
     {
-        // Mit dem gespeicherten Stand zusammenfuehren: Werte, die nur der Designer setzt
-        // (Login-Texte, Login-Bild), gehen beim Speichern dieses Formulars nicht verloren.
         $design = Design::sanitize(array_merge(Settings::design(), $request->validated()));
         $this->blueprint->dbSet(Design::TABLE, Design::RECORD, json_encode($design));
         Settings::flush();
 
-        // Wurde die Bildadresse von Hand geaendert, wird das hochgeladene Standardbild nicht mehr gebraucht.
         $uploaded = Settings::media()['background_file'];
         if ($uploaded !== '' && $design['background'] !== Media::url($uploaded)) {
             $this->storeDefaultBackground('');
@@ -115,7 +109,6 @@ class {identifier}ExtensionController extends Controller
         return $this->back(I18n::t('admin.saved_design'));
     }
 
-    /** Grenzen speichern und Standardbilder hochladen; das Feld "action" waehlt den Vorgang. */
     public function post(Request $request): RedirectResponse
     {
         $action = $request->validate(['action' => ['required', 'string', 'max:60', 'regex:/^[a-z]+([.-][a-z]+)*$/']], [
@@ -125,21 +118,18 @@ class {identifier}ExtensionController extends Controller
             'action.regex' => I18n::t('admin.v_action'),
         ])['action'];
 
-        // Module schalten.
         if ($action === 'modules') {
             $this->blueprint->dbSet(Design::TABLE, Modules::RECORD, Modules::encode((array) $request->input('modules', [])));
 
             return $this->backTo('modules', I18n::t('admin.saved_modules'));
         }
 
-        // Account area: profile pictures, Gravatar fallback, editable names.
         if ($action === 'account') {
             \Pterodactyl\BlueprintFramework\Extensions\{identifier}\Account\AccountSettings::save($request->only(['uploads', 'gravatar', 'names']));
 
             return $this->backTo('modules', I18n::t('core.saved'));
         }
 
-        // Which pages from other Blueprint extensions appear in the Techtyl navigation.
         if ($action === 'extensions') {
             $present = $request->input('present', []);
             $visible = $request->input('visible', []);
@@ -157,7 +147,6 @@ class {identifier}ExtensionController extends Controller
             return $this->backTo('modules', I18n::t('admin.nav_ext_saved'));
         }
 
-        // Standardsprache fuer Gaeste und Konten ohne eigene Sprachwahl.
         if ($action === 'locale') {
             $locale = $request->validate(['locale' => 'required|string|in:' . implode(',', I18n::SUPPORTED)], [
                 'locale.required' => I18n::t('admin.v_locale'),
@@ -169,7 +158,6 @@ class {identifier}ExtensionController extends Controller
             return $this->backTo('modules', I18n::t('core.saved', [], $locale));
         }
 
-        // Aktionen eines Moduls heissen "<schluessel>.<aktion>" und werden an dessen Admin-Klasse gereicht.
         if (str_contains($action, '.')) {
             [$module, $moduleAction] = explode('.', $action, 2);
             abort_unless(Modules::exists($module), 404);
@@ -234,7 +222,6 @@ class {identifier}ExtensionController extends Controller
         return $this->back(I18n::t('admin.saved_banner'));
     }
 
-    /** DELETE /admin/extensions/techtyl/background/0 und /egg-banner/<Egg-ID>. */
     public function delete(Request $request, string $target, string $id): RedirectResponse
     {
         if ($target === 'background') {
@@ -271,7 +258,7 @@ class {identifier}ExtensionController extends Controller
         Settings::flush();
     }
 
-    /** Raeumt verwaiste Bilddateien weg; darf das Speichern nie scheitern lassen. */
+    // Raeumt verwaiste Bilddateien weg; darf das Speichern nie scheitern lassen
     private function prune(): void
     {
         try {
@@ -316,7 +303,6 @@ class {identifier}DesignFormRequest extends AdminFormRequest
         ];
     }
 
-    /** @return array<string, string> */
     public function messages(): array
     {
         $invalid = I18n::t('admin.v_design');

@@ -1,5 +1,4 @@
 <?php
-
 namespace Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Tools;
 
 use Pterodactyl\Models\User;
@@ -7,9 +6,6 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
 use Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Assistant\Redactor;
 
-/**
- * Tail of logs/latest.log, crash reports, and a masked upload to mclo.gs.
- */
 final class Logs
 {
     public const TAIL = 262144;
@@ -24,13 +20,11 @@ final class Logs
 
     public const CRASH = '/^' . self::CRASH_ROUTE . '$/';
 
-    /** @return array<string, mixed> */
     public static function show(Wings $wings): array
     {
         return self::present($wings->tail('/logs/latest.log', self::TAIL, self::MAX_READ), 'logs/latest.log');
     }
 
-    /** @return array{reports: array<int, array{name: string, size: int, modified: string}>} */
     public static function crashes(Wings $wings): array
     {
         $reports = [];
@@ -49,7 +43,6 @@ final class Logs
         return ['reports' => array_slice($reports, 0, 40)];
     }
 
-    /** @return array<string, mixed> */
     public static function crash(Wings $wings, string $file): array
     {
         if (preg_match(self::CRASH, $file) !== 1) {
@@ -59,7 +52,6 @@ final class Logs
         return self::present($wings->tail('/crash-reports/' . $file, self::TAIL, self::MAX_READ), 'crash-reports/' . $file) + ['name' => $file];
     }
 
-    /** @return array{id: string, url: string} */
     public static function share(User $user, string $content): array
     {
         if (!ToolsSettings::shareLogs()) {
@@ -102,10 +94,6 @@ final class Logs
         return ['id' => $id, 'url' => $expected];
     }
 
-    /**
-     * @param array{text: ?string, missing: bool, too_large: bool, truncated: bool, bytes: int} $tail
-     * @return array<string, mixed>
-     */
     private static function present(array $tail, string $file): array
     {
         return [

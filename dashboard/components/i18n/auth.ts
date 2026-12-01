@@ -1,4 +1,3 @@
-// Texts of the module "Registration and sign-in" in the panel frontend (sign-in page, account page).
 export default {
     en: {
         check_problem:

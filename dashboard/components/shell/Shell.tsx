@@ -9,16 +9,11 @@ interface Content {
     links: LinkSet | null;
 }
 
-// Live data from the admin designer while this page runs as its preview (set by receiver.js).
 const previewContent = (): Content | null => {
     const detail = (window as any).__techtylDesignerPreview;
     return detail ? { announcement: cleanAnnouncement(detail.announcement), links: cleanLinks(detail.links) } : null;
 };
 
-/**
- * Mounted in Dashboard.Global.BeforeSection (above the content of every page): the announcement
- * and the links from the designer. Data comes from the bootstrap request (once per page load).
- */
 export default () => {
     const [content, setContent] = useState<Content | null>(previewContent);
 
@@ -30,7 +25,6 @@ export default () => {
                 if (active && !previewed) setContent({ announcement: data.announcement, links: data.links });
             })
             .catch(() => {
-                /* without data there is simply nothing to show */
             });
         const onPreview = (event: Event) => {
             previewed = true;

@@ -14,10 +14,6 @@ import { decorateAccount, isForeign, isHidden } from './integrate';
 import texts from '@blueprint/extensions/techtyl/i18n/theme';
 import { useLocale, useT } from '@blueprint/extensions/techtyl/i18n';
 
-// Account pages also live in the main navigation. This column is what the
-// router mounts on /account. Insertion points are rendered here. The same
-// nodes arrive as children from the router, so those children are not
-// rendered again.
 export default ({ className }: { id?: string; className?: string; children?: React.ReactNode }) => {
     const rootAdmin = useStoreState((state: ApplicationStore) => state.user.data!.rootAdmin);
     const t = useT(texts);

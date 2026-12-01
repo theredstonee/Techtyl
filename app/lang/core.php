@@ -1,6 +1,4 @@
 <?php
-
-// Shared texts used across Techtyl. Areas keep their own files next to this one.
 return [
     'en' => [
         'saved' => 'Saved.',
@@ -21,7 +19,6 @@ return [
         'account_names' => 'Users may change their first and last name',
         'account_names_help' => 'Off by default, like in the panel itself. Usernames can only be changed by administrators.',
 
-        // Image checks (ImageProcessor, Media). Shown when an upload is rejected.
         'image_unsupported' => 'Images cannot be processed on this server.',
         'image_unreadable' => 'The file could not be read.',
         'image_type' => 'Only JPEG, PNG and WebP images are allowed.',
@@ -36,7 +33,6 @@ return [
         'image_max' => 'The image is too large (at most :size KB).',
         'image_store' => 'The image could not be saved.',
 
-        // Client API: own design, folders, banners.
         'v_design_required' => 'Please send the design settings.',
         'v_design' => 'This setting is not valid.',
         'design_unknown' => 'Unknown setting.',
@@ -54,10 +50,8 @@ return [
         'v_folders' => 'The folder list is not valid.',
         'v_servers' => 'The server list is not valid.',
 
-        // Nest created for the eggs shipped with Techtyl, stored once at import.
         'nest_generic' => 'General applications such as Node.js, Python, Bun and Deno (shipped with Techtyl).',
 
-        // Output of the scheduled commands.
         'tickets_skipped' => 'Tickets: skipped (:reason).',
         'tickets_closed' => 'Tickets: :closed closed automatically, :pruned orphaned attachments removed.',
         'auth_tables_missing' => 'techtyl auth: tables are missing, nothing to do',

@@ -1,13 +1,3 @@
-// Translations for the Techtyl frontend. English is the default, German is available.
-//
-// Each area keeps its own dictionary file next to this one, e.g. ./tickets.ts:
-//   export default { en: { title: 'Tickets', count: ':count open' }, de: { title: 'Tickets', count: ':count offen' } };
-// and uses it like this:
-//   import texts from '@blueprint/extensions/techtyl/i18n/tickets';
-//   const t = useT(texts);
-//   t('count', { count: 3 });
-// Missing German texts fall back to English, missing keys to the key itself.
-
 import { useStoreState } from 'easy-peasy';
 import { ApplicationStore } from '@/state';
 
@@ -16,7 +6,6 @@ export type Dictionary = { en: Record<string, string>; de?: Record<string, strin
 
 const supported: Locale[] = ['en', 'de'];
 
-// Default language chosen by the administrator; the wrapper writes it into the page.
 export const fallbackLocale = (): Locale => {
     const element = typeof document !== 'undefined' ? document.getElementById('techtyl-locale') : null;
     const value = element ? element.getAttribute('data-locale') || '' : '';
@@ -24,7 +13,6 @@ export const fallbackLocale = (): Locale => {
     return (supported as string[]).includes(value) ? (value as Locale) : 'en';
 };
 
-// The signed-in user's panel language if it is German, otherwise the administrator's default.
 export const resolveLocale = (userLanguage?: string | null): Locale => {
     const language = (userLanguage || '').slice(0, 2).toLowerCase();
 
@@ -57,7 +45,6 @@ export const useT = (texts: Dictionary) => {
     return (key: string, replace?: Record<string, string | number>) => translate(texts, locale, key, replace);
 };
 
-// For places outside the signed-in app (login, register): no user store available.
 export const useGuestT = (texts: Dictionary) => {
     const locale = fallbackLocale();
 

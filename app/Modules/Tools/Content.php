@@ -1,5 +1,4 @@
 <?php
-
 namespace Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Tools;
 
 use Pterodactyl\Models\User;
@@ -8,20 +7,13 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Collection;
 use Pterodactyl\BlueprintFramework\Extensions\{identifier}\I18n;
 
-/**
- * Plugins und Mods eines Servers: was installiert ist (eigene Tabelle, abgeglichen mit dem
- * Ordnerinhalt), Installieren, Aktualisieren und Entfernen. Download-Adressen ermittelt immer
- * der Server aus Projekt- und Versions-ID; der Browser liefert nie eine Adresse.
- */
 final class Content
 {
     public const TABLE = 'techtyl_tools_installed_content';
 
-    /** Praefix und Endung der Zwischendateien waehrend eines Downloads. */
     public const TEMP_PREFIX = '.techtyl-';
     public const TEMP_SUFFIX = '.part';
 
-    /** @return array{kind: string, directory: string, loaders: string[]} */
     public static function capability(Server $server): array
     {
         $type = ServerTypes::forServer($server)['type'];
@@ -33,13 +25,6 @@ final class Content
         return $capability;
     }
 
-    /**
-     * Installierte Dateien: Abgleich der eigenen Tabelle mit dem Ordner ueber Dateiname und
-     * Groesse. Dateien ohne passenden Eintrag gelten als "unbekannt" (von Hand hochgeladen oder
-     * veraendert). Eintraege, deren Datei fehlt, werden entfernt.
-     *
-     * @return array<int, array<string, mixed>>
-     */
     public static function installed(Server $server): array
     {
         $capability = self::capability($server);
@@ -81,17 +66,11 @@ final class Content
         return $list;
     }
 
-    /** @return array<string, string> Projekt-ID => installierte Versions-ID (nur Eintraege der eigenen Tabelle). */
     public static function installedProjects(Server $server): array
     {
         return DB::table(self::TABLE)->where('server_id', $server->id)->pluck('version_id', 'project_id')->all();
     }
 
-    /**
-     * Verfuegbare Updates fuer alles, was Techtyl installiert hat (ein gebuendelter Aufruf).
-     *
-     * @return array{checked: bool, reason: ?string, updates: array<string, array{version_id: string, version_number: string, channel: string}>}
-     */
     public static function updates(Server $server): array
     {
         $capability = self::capability($server);
@@ -133,10 +112,6 @@ final class Content
         return ['checked' => true, 'reason' => null, 'updates' => $updates];
     }
 
-    /**
-     * Prueft Projekt und Version bei Modrinth und legt den Vorgang an. Ist das Projekt schon
-     * installiert, ersetzt die neue Datei die alte (erst nach erfolgreichem Download).
-     */
     public static function queueInstall(Server $server, User $user, string $projectId, string $versionId): object
     {
         $capability = self::capability($server);
@@ -164,7 +139,6 @@ final class Content
             && Wings::for($server)->stat('/' . $directory, $existing->filename) !== null) {
             throw ToolsException::conflict('same_version');
         }
-        // Eine fremde Datei gleichen Namens wird nicht ueberschrieben.
         $sameName = DB::table(self::TABLE)->where('server_id', $server->id)->where('directory', $directory)->where('filename', $file['filename'])->first();
         if ($sameName === null && Wings::for($server)->stat('/' . $directory, $file['filename']) !== null) {
             throw ToolsException::conflict('foreign_file', ['directory' => $directory, 'file' => $file['filename']]);
@@ -204,7 +178,6 @@ final class Content
         });
     }
 
-    /** Aktualisiert eine installierte Datei auf die neueste passende Version. */
     public static function queueUpdate(Server $server, User $user, string $filename): object
     {
         $update = self::updates($server)['updates'][$filename] ?? null;
@@ -216,7 +189,6 @@ final class Content
         return self::queueInstall($server, $user, $row->project_id, $update['version_id']);
     }
 
-    /** Entfernt eine Datei aus plugins/ bzw. mods/ (auch unbekannte) und den eigenen Eintrag dazu. */
     public static function remove(Server $server, string $filename): void
     {
         $directory = self::capability($server)['directory'];
@@ -230,12 +202,6 @@ final class Content
         DB::table(self::TABLE)->where('server_id', $server->id)->where('directory', $directory)->where('filename', $filename)->delete();
     }
 
-    /**
-     * Pflicht-Abhaengigkeiten einer Version (auch die der Abhaengigkeiten), jeweils mit der
-     * Version, die zum Server passt.
-     *
-     * @return array<int, array<string, mixed>>
-     */
     public static function dependencies(Server $server, string $versionId): array
     {
         $capability = self::capability($server);
@@ -305,7 +271,6 @@ final class Content
         return array_values($found);
     }
 
-    /** Version fuer den Browser: ohne Download-Adresse. */
     public static function presentVersion(array $version, ?string $gameVersion): array
     {
         $games = $version['game_versions'];
@@ -333,13 +298,6 @@ final class Content
         return str_starts_with($filename, self::TEMP_PREFIX) && str_ends_with($filename, self::TEMP_SUFFIX);
     }
 
-    /**
-     * Velocity kennt keine Minecraft-Version: neueste Version je Projekt nur nach Loader.
-     *
-     * @param array<string, array<string, mixed>> $rows
-     * @param string[] $loaders
-     * @return array<string, array> Projekt-ID => Version
-     */
     private static function latestWithoutGameVersion(array $rows, array $loaders): array
     {
         $latest = [];

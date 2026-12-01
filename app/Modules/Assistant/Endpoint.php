@@ -1,25 +1,12 @@
 <?php
-
 namespace Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Assistant;
 
 use Pterodactyl\BlueprintFramework\Extensions\{identifier}\I18n;
 
-/**
- * Prueft die beiden Adressen, die ein Admin frei eintragen kann (eigener Server, Azure).
- * Nutzer koennen keine Adresse beeinflussen. Trotzdem gilt: https, keine Zugangsdaten in der
- * Adresse, keine Ziele im internen Netz - ausser der Admin hat das ausdruecklich erlaubt.
- * Link-Local-Adressen (u. a. Cloud-Metadaten 169.254.169.254) sind immer gesperrt.
- */
 class Endpoint
 {
     private const AZURE_HOST = '/^[a-z0-9][a-z0-9-]{0,62}\.(openai\.azure\.com|services\.ai\.azure\.com|cognitiveservices\.azure\.com)$/';
 
-    /**
-     * Basisadresse eines OpenAI-kompatiblen Servers, z. B. https://ki.example.org/v1.
-     *
-     * @return string bereinigte Adresse ohne Schraegstrich am Ende
-     * @throws \InvalidArgumentException mit einer Meldung fuer den Admin
-     */
     public static function custom(string $url, bool $allowPrivate): string
     {
         $parts = self::parse($url);
@@ -43,12 +30,6 @@ class Endpoint
         return $scheme . '://' . (str_contains($host, ':') ? '[' . $host . ']' : $host) . $port . $path;
     }
 
-    /**
-     * Azure-Endpunkt, z. B. https://meine-ressource.openai.azure.com.
-     *
-     * @return string https://<host>
-     * @throws \InvalidArgumentException
-     */
     public static function azure(string $url): string
     {
         $parts = self::parse($url);
@@ -62,9 +43,6 @@ class Endpoint
         return 'https://' . $parts['host'];
     }
 
-    /**
-     * @return array{scheme: string, host: string, port?: int, path?: string}
-     */
     private static function parse(string $url): array
     {
         $url = trim($url);
@@ -92,12 +70,6 @@ class Endpoint
         return $parts;
     }
 
-    /**
-     * Loest den Host auf und ordnet ihn ein.
-     *
-     * @return bool true = internes Netz (localhost, private Bereiche), false = oeffentlich
-     * @throws \InvalidArgumentException wenn der Host nicht aufloesbar ist oder ein gesperrtes Ziel enthaelt
-     */
     public static function classify(string $host): bool
     {
         $addresses = self::resolve($host);
@@ -119,18 +91,11 @@ class Endpoint
         return $private;
     }
 
-    /**
-     * Vor jedem Aufruf: Die Adresse muss noch denselben Regeln genuegen wie beim Speichern
-     * (der DNS-Eintrag kann sich geaendert haben).
-     *
-     * @throws \InvalidArgumentException
-     */
     public static function assertAllowed(string $url, bool $allowPrivate): void
     {
         self::custom($url, $allowPrivate);
     }
 
-    /** @return string[] */
     private static function resolve(string $host): array
     {
         if (filter_var($host, FILTER_VALIDATE_IP) !== false) {
@@ -147,7 +112,7 @@ class Endpoint
         return array_values(array_unique($addresses));
     }
 
-    /** Link-Local, "dieses Netz", Multicast und Broadcast sind nie erlaubt. */
+    // Link-Local, "dieses Netz", Multicast und Broadcast sind nie erlaubt
     private static function forbidden(string $ip): bool
     {
         $ip = self::unmap($ip);
@@ -165,11 +130,9 @@ class Endpoint
         $head = ord($packed[0]);
         $next = ord($packed[1]);
 
-        // fe80::/10 (Link-Local), ff00::/8 (Multicast), :: (unbestimmt)
         return ($head === 0xFE && ($next & 0xC0) === 0x80) || $head === 0xFF || $packed === str_repeat("\0", 16);
     }
 
-    /** 100.64.0.0/10 (Carrier-Grade NAT) zaehlt als intern. */
     private static function carrierGrade(string $ip): bool
     {
         $ip = self::unmap($ip);
@@ -181,7 +144,6 @@ class Endpoint
         return (($long >> 24) & 0xFF) === 100 && ((($long >> 16) & 0xFF) & 0xC0) === 64;
     }
 
-    /** ::ffff:a.b.c.d wird wie die IPv4-Adresse behandelt. */
     private static function unmap(string $ip): string
     {
         $packed = @inet_pton($ip);

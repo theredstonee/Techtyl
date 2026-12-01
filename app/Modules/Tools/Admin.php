@@ -1,5 +1,4 @@
 <?php
-
 namespace Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Tools;
 
 use Illuminate\Http\Request;
@@ -8,15 +7,10 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Pterodactyl\BlueprintFramework\Extensions\{identifier}\I18n;
 
-/**
- * Admin-Reiter "Server-Werkzeuge": Zuordnung Egg -> Servertyp. Ohne eigene Zuordnung gilt der
- * automatische Vorschlag (ServerTypes::suggest).
- */
 class Admin
 {
     public const AUTO = 'auto';
 
-    /** @return array<string, mixed> */
     public static function data(): array
     {
         $ready = ServerTypes::tableReady();

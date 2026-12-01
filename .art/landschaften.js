@@ -1,4 +1,3 @@
-/* Weitere Landschafts-Banner: Source-Spiele, Deno, Bun. */
 (function () {
   const A = window.A, BW = 1600, BH = 520;
 
@@ -16,7 +15,6 @@
     A.fillRidge(ctx, ys, H, g);
   }
 
-  // Insurgency: staubige Flachdach-Stadt im Gegenlicht
   A.scene('bn-insurgency', BW, BH, function (ctx, W, H) {
     const n = A.makeNoise(41), r = A.rng(43);
     A.vgrad(ctx, 0, 0, W, H, [[0, '#4b4654'], [0.24, '#8c766a'], [0.48, '#dcc196'], [1, '#dcc196']]);
@@ -55,7 +53,6 @@
     [[-20, 250, 420, 236], [420, 236, 900, 262], [900, 262, 1640, 232]].forEach(function (q) {
       ctx.beginPath(); ctx.moveTo(q[0], q[1]); ctx.quadraticCurveTo((q[0] + q[2]) / 2, Math.max(q[1], q[3]) + 26, q[2], q[3]); ctx.stroke();
     });
-    // Minarett als lesbare Silhouette, rechte Kante im Licht
     (function () {
       const x = 430, top = 150, b = 352;
       ctx.fillStyle = '#2a2228';
@@ -70,7 +67,6 @@
     A.finish(ctx, W, H, '#1c1418', 9, 41);
   });
 
-  // Team Fortress 2: Tafelberge, warm gegen kalt, Industrie-Silhouetten
   A.scene('bn-team-fortress', BW, BH, function (ctx, W, H) {
     const n = A.makeNoise(52), r = A.rng(52);
     A.vgrad(ctx, 0, 0, W, H, [[0, '#f1dcb0'], [0.46, '#f6cf98'], [1, '#f1c088']]);
@@ -82,7 +78,6 @@
     A.shadeRidge(ctx, mid, H, 'rgba(60,20,30,.5)', r, 90000, 0.6, 130);
     const near = A.ridge(W, 352, 20, 500, n, 9, 2);
     hfill(ctx, near, H, '#6b261f', '#23455c');
-    // Silhouetten auf der vorderen Kante
     const g = ctx.createLinearGradient(0, 0, W, 0); g.addColorStop(0.15, '#571d1a'); g.addColorStop(0.85, '#1b384c');
     ctx.fillStyle = g; ctx.strokeStyle = g; ctx.lineCap = 'butt';
     const gy = function (x) { return near[Math.round(x)] + 3; };
@@ -100,7 +95,6 @@
     A.finish(ctx, W, H, '#2a1420', 9, 52);
   });
 
-  // Ark: Urwald im Dunst, Farnwedel im Vordergrund, ferner Vulkankegel
   A.scene('bn-ark', BW, BH, function (ctx, W, H) {
     const n = A.makeNoise(63), r = A.rng(63);
     A.vgrad(ctx, 0, 0, W, H, [[0, '#1f5f66'], [0.26, '#5fa697'], [0.5, '#e9ecc0'], [1, '#e9ecc0']]);
@@ -157,14 +151,12 @@
     A.finish(ctx, W, H, '#062022', 9, 63);
   });
 
-  // Garry's Mod: monumentaler Baukasten in der Dämmerung. Eine Steinmasse, ein Glutkörper,
-  // der Punkt als Sonne. Keine bunten Spielzeugkörper.
+  // Keine bunten Spielzeugkörper
   A.scene('bn-garrys-mod', BW, BH, function (ctx, W, H) {
     const r = A.rng(74);
     const sky = '#12151e', haze = '#8d7568', stone = '#6e655c', lit = '#f0e2d0', ember = '#e08a40';
     A.vgrad(ctx, 0, 0, W, H, [[0, sky], [0.28, '#222838'], [0.48, '#5c463c'], [0.62, '#c49a74'], [1, '#8a5a40']]);
     A.radial(ctx, 1210, 128, 700, 'rgba(255,186,120,.2)', 'rgba(255,186,120,0)', 'screen', 1.3, 0.7);
-    // Ferne Blockskyline, fast nur Silhouette
     ctx.fillStyle = '#5c514a';
     [[40, 78], [150, 46], [230, 96], [340, 58], [430, 120], [560, 40], [1280, 70], [1390, 110], [1510, 52]].forEach(function (q) {
       ctx.fillRect(q[0], 236 - q[1], 70 + (q[0] % 50), q[1]);
@@ -175,13 +167,10 @@
     ctx.strokeStyle = 'rgba(255,220,180,.07)'; ctx.lineWidth = 1; ctx.beginPath();
     for (let k = -6; k <= 8; k++) { ctx.moveTo(860, 250); ctx.lineTo(200 + k * 160, 470); }
     ctx.stroke();
-    // Ferner Quader, ins Himmelslicht gemischt
     A.cube(ctx, 390, 188, 40, 20, 36, A.mix(haze, '#d8c4b0', 0.45), A.mix(haze, '#4a4038', 0.5), A.mix(haze, lit, 0.35));
-    // Held: großer Steinquader, rechte Fläche im Licht
     const hx = 760, hy = 146, tw = 88, th = 44, d = 82;
     A.cube(ctx, hx, hy, tw, th, d, '#cfc2b2', '#3a342e', lit, 'rgba(255,244,230,.45)');
     A.cube(ctx, hx - 8, hy - 62, 46, 23, 52, '#e4d8c8', '#4a433c', '#f7ecde', 'rgba(255,244,230,.5)');
-    // Zylinder als Druckfläche, nicht als Glanzkörper
     (function () {
       const x = 470, y = 196, w = 34, h = 78;
       const g = ctx.createLinearGradient(x - w, 0, x + w, 0);
@@ -191,10 +180,8 @@
       ctx.fillStyle = A.mix(stone, '#e7d8c4', 0.4);
       ctx.beginPath(); ctx.ellipse(x, y, w, w * 0.34, 0, 0, 7); ctx.fill();
     })();
-    // Einziger gesättigter Körper: die Glut, direkt im Lichtkegel
     A.cube(ctx, 1048, 196, 34, 17, 40, '#ffd7a8', '#a85a28', '#ffb368', 'rgba(255,244,220,.7)');
     A.radial(ctx, 1066, 214, 90, 'rgba(255,170,80,.35)', 'rgba(255,170,80,0)', 'screen');
-    // Linke Fläche des Helden als Punktraster
     ctx.save();
     ctx.beginPath();
     ctx.moveTo(hx - tw, hy + th); ctx.lineTo(hx, hy + 2 * th); ctx.lineTo(hx, hy + 2 * th + d); ctx.lineTo(hx - tw, hy + th + d);
@@ -206,19 +193,16 @@
     A.band(ctx, W, 236, 64, '#f0d8c0', 0.16);
     A.volumetric(ctx, 1210, 128, '#ffb36a', { r: 460, a: 0.3, shafts: 4, sy: 0.78 });
     A.punkt(ctx, 1210, 128, 52, '#fff3dd', '#ffc48a', 280);
-    // Vordergrund-Silhouette: schwere Quader, die den Helden rahmen
     A.cube(ctx, 130, 292, 128, 64, 110, '#161310', '#0c0b09', '#241e18');
     A.cube(ctx, 1560, 276, 108, 54, 100, '#161310', '#0c0b09', '#3a2c24');
     A.finish(ctx, W, H, '#0a090c', 9, 74);
   });
 
-  // Custom Source Engine Game: Testraum als Portal. Vordergrundrahmen, Monolith im Licht, Dunst.
   A.scene('bn-source', BW, BH, function (ctx, W, H) {
     const r = A.rng(85);
     const openL = 214, openR = 1386, openT = 86, hz = 246;
     A.vgrad(ctx, 0, 0, W, H, [[0, '#141822'], [0.28, '#2a303c'], [0.46, '#6a5344'], [0.58, '#e0b48a'], [1, '#1a140f']]);
     A.vgrad(ctx, 0, hz, W, H - hz, [[0, 'rgba(28,32,40,0)'], [0.25, 'rgba(18,20,26,.55)'], [1, '#0c0e14']]);
-    // Bodenraster, nur in der Öffnung und nach unten auslaufend
     ctx.save();
     ctx.beginPath(); ctx.rect(openL, openT, openR - openL, H); ctx.clip();
     ctx.strokeStyle = 'rgba(210,196,176,.16)'; ctx.lineWidth = 1.2; ctx.beginPath();
@@ -229,7 +213,6 @@
     A.band(ctx, W, hz - 6, 70, '#f0d2b4', 0.2);
     // Ferner Block, kontrastarm
     A.cube(ctx, 900, 196, 36, 18, 34, '#5c656e', '#323840', '#8d7b6c', 'rgba(255,236,220,.2)');
-    // Held-Monolith, rechte Fläche voll im Licht des Punktes
     const hx = 610, hy = 156, tw = 74, th = 37, d = 86;
     A.cube(ctx, hx, hy, tw, th, d, '#8b93a0', '#2c333c', '#f0d2b0', 'rgba(255,236,214,.55)');
     A.cube(ctx, hx + 10, hy - 58, 36, 18, 40, '#c5ccd4', '#3a424c', '#ffe6c8', 'rgba(255,244,230,.6)');
@@ -241,14 +224,12 @@
     ctx.restore();
     A.volumetric(ctx, 1124, 142, '#ffb15a', { r: 420, a: 0.34, shafts: 4, sy: 0.7 });
     A.punkt(ctx, 1124, 142, 48, '#ffd7a4', '#ffb15a', 260);
-    // Vordergrund: der Rahmen schneidet das Licht ab
     ctx.fillStyle = '#0e1218';
     ctx.fillRect(0, 0, W, openT);
     ctx.fillRect(0, 0, openL, H);
     ctx.fillRect(openR, 0, W - openR, H);
     ctx.fillStyle = '#1a140f';
     ctx.fillRect(openL, 430, openR - openL, H - 430);
-    // Kante, die das Licht fängt
     ctx.strokeStyle = 'rgba(255,196,140,.75)'; ctx.lineWidth = 3; ctx.beginPath();
     ctx.moveTo(openL, openT); ctx.lineTo(openL, 360);
     ctx.moveTo(openR, openT); ctx.lineTo(openR, 340);
@@ -270,7 +251,6 @@
       A.crest(ctx, ys, 'rgba(190,220,240,' + (0.3 - k * 0.07) + ')', 1.4);
       A.shadeRidge(ctx, ys, H, 'rgba(5,10,16,.6)', r, 40000, 0.45, 120);
     });
-    // Mast auf dem mittleren Kamm, rechte Kante im Mondlicht
     (function () {
       const x = 640, yb = 300, h = 168;
       ctx.fillStyle = '#0c141c';
@@ -290,7 +270,6 @@
     A.finish(ctx, W, H, '#04070b', 9, 96);
   });
 
-  // Bun: gebrannte Tonhügel im Gegenlicht. Rund, aber als Landschaft, nicht als Gebäck.
   A.scene('bn-bun', BW, BH, function (ctx, W, H) {
     const n = A.makeNoise(107), r = A.rng(107);
     function dome(base, amp, cx, width, wobble) {
@@ -314,7 +293,6 @@
     const mid = dome(318, 132, 1040, 460, 0.22);
     A.fillRidge(ctx, mid, H, '#d4926a');
     A.shadeRidge(ctx, mid, H, 'rgba(90,40,24,.7)', r, 42000, 0.45, 150);
-    // Grat nur auf der lichtzugewandten Schulter
     ctx.strokeStyle = 'rgba(255,236,214,.85)'; ctx.lineWidth = 2.4; ctx.beginPath();
     for (let x = 980; x < 1320; x++) ctx.lineTo(x, mid[x] + 0.5);
     ctx.stroke();
@@ -327,10 +305,8 @@
     A.fillRidge(ctx, nearR, H, '#7a3a28');
     A.shadeRidge(ctx, nearR, H, 'rgba(50,20,12,.8)', r, 28000, 0.4, 130);
     A.crest(ctx, nearR, 'rgba(255,214,180,.28)', 1.3);
-    // Vordergrund als fast schwarze Tonmasse, unten ruhig
     const front = dome(492, 78, 760, 700, 0.1);
     A.fillRidge(ctx, front, H, '#4e261c');
-    // Brennofen als Vordergrund-Silhouette links, Öffnung dunkel, rechte Kante im Licht
     (function () {
       const x = 120, y = 210, w = 280, h = 250;
       ctx.fillStyle = '#4a2418';

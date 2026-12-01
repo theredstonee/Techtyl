@@ -1,12 +1,4 @@
-// Techtyl, Admin-Uebersicht auf /admin. Der Wrapper gibt den Block versteckt am Seitenende aus;
-// dieses Skript setzt ihn an den Anfang des Inhalts, blendet die dadurch ersetzte Panel-Box
-// "System Information" (Update-Hinweis steckt im Block) und die vier Link-Knoepfe aus, setzt die
-// Balkenbreiten und zaehlt die Kennzahlen in der Bewegungsstufe "voll" kurz hoch.
-// Ohne Skript bleibt die Panel-Seite unveraendert. Es wird kein HTML erzeugt, nur Text und Attribute.
 (function () {
-  /* ---------- Card editor ("Karten anpassen") ----------
-     Without this script every arrow button posts the form and the server moves the card.
-     With it, arrows and dragging reorder the list in place; "Save" posts the new order. */
   function setupCustomize(block) {
     var panel = block.querySelector('.techtyl-ov-customize');
     var list = panel && panel.querySelector('.techtyl-ov-cardlist');
@@ -63,7 +55,6 @@
       }
       list.insertBefore(row, up ? sibling : sibling.nextElementSibling);
       refresh(row);
-      // Keep the focus on the same arrow; at the edge move it to the other one.
       var same = row.querySelector('[data-direction="' + (up ? 'up' : 'down') + '"]');
       var other = row.querySelector('[data-direction="' + (up ? 'down' : 'up') + '"]');
       (same && !same.disabled ? same : other).focus();
@@ -82,7 +73,6 @@
       }
     });
 
-    /* Dragging by the handle (mouse and pen); the arrows stay the keyboard way. */
     var dragged = null;
     rows().forEach(function (row) {
       var grip = row.querySelector('.techtyl-ov-grip');
@@ -136,7 +126,7 @@
   }
 
   try {
-    /* ---------- Einsetzen ---------- */
+    // Einsetzen
     var anchor = null;
     Array.prototype.forEach.call(content.children, function (row) {
       if (!row.classList.contains('row')) {
@@ -166,7 +156,7 @@
       }
     }
 
-    /* ---------- Balken ---------- */
+    // Balken
     Array.prototype.forEach.call(block.querySelectorAll('[data-p]'), function (meter) {
       var p = parseFloat(meter.getAttribute('data-p'));
       if (!isFinite(p)) {
@@ -174,7 +164,6 @@
       }
       meter.style.setProperty('--techtyl-ov-p', String(Math.max(0, Math.min(100, p)) / 100));
     });
-    // Anteile im gestapelten Balken (Server nach Zustand)
     Array.prototype.forEach.call(block.querySelectorAll('[data-share]'), function (part) {
       var share = parseFloat(part.getAttribute('data-share'));
       part.style.flexGrow = String(isFinite(share) && share > 0 ? share : 0);
@@ -182,7 +171,7 @@
 
     setupCustomize(block);
 
-    /* ---------- Hochzaehlen (nur Stufe "voll") ---------- */
+    // Hochzaehlen (nur Stufe "voll")
     var motion = document.documentElement.getAttribute('data-techtyl-motion');
     if (!motion) {
       var source = document.getElementById('techtyl-attributes');
@@ -197,7 +186,6 @@
       return;
     }
 
-    // Same number format as the server (en-US or de-DE), so the last frame equals the printed text.
     var intl = block.getAttribute('data-intl') === 'de-DE' ? 'de-DE' : 'en-US';
     Array.prototype.forEach.call(block.querySelectorAll('[data-count]'), function (node, index) {
       var target = parseFloat(node.getAttribute('data-count'));
@@ -227,7 +215,6 @@
       window.requestAnimationFrame(step);
     });
   } catch (error) {
-    // Im Zweifel die Panel-Seite unveraendert lassen.
     Array.prototype.forEach.call(content.querySelectorAll('[data-techtyl-ov-replaced]'), function (row) {
       row.hidden = false;
     });

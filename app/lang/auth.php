@@ -1,6 +1,4 @@
 <?php
-
-// Texts of the module "Registration and sign-in" (pages, mails, validation, admin tab).
 return [
     'en' => [
         // Shared

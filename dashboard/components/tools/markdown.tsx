@@ -1,13 +1,6 @@
 import React from 'react';
 import { tt } from './text';
 
-/*
- * Beschreibungen von Modrinth sind Markdown mit eingestreutem HTML und stammen von Fremden.
- * Hier entsteht daraus ausschliesslich Text in React-Elementen: HTML-Tags werden vorher in
- * Markdown uebersetzt oder verworfen, es gibt kein dangerouslySetInnerHTML, Links nur mit
- * http/https, Bilder nur von cdn.modrinth.com.
- */
-
 const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', '#39': "'" };
 
 const decode = (text: string): string =>
@@ -23,7 +16,6 @@ const attribute = (tag: string, key: string): string => {
     return match ? match[1] || match[2] || match[3] || '' : '';
 };
 
-/** Uebersetzt die ueblichen HTML-Tags in Markdown und entfernt alle uebrigen. */
 const htmlToMarkdown = (source: string): string => {
     let text = source.slice(0, 60000).replace(/\r\n?/g, '\n');
     text = text.replace(/<!--[\s\S]*?-->/g, '');
@@ -55,7 +47,6 @@ const htmlToMarkdown = (source: string): string => {
 const safeLink = (url: string): string | null => (/^https?:\/\/[^\s<>"']+$/i.test(url) && url.length <= 500 ? url : null);
 const safeImage = (url: string): string | null => (/^https:\/\/cdn\.modrinth\.com\/[^\s<>"']+$/i.test(url) && url.length <= 300 ? url : null);
 
-/** Inline-Markdown: Code, fett, kursiv, Links, Bilder. Alles andere bleibt Text. */
 const inline = (text: string, keyPrefix: string): React.ReactNode[] => {
     const nodes: React.ReactNode[] = [];
     const pattern = /(`[^`\n]+`)|(!\[[^\]\n]*\]\([^)\s]+\))|(\[[^\]\n]+\]\([^)\s]+\))|(\*\*[^*\n]+\*\*)|(__[^_\n]+__)|(\*[^*\n]+\*)|(https?:\/\/[^\s<>)\]]+)/g;

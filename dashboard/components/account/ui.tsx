@@ -4,11 +4,9 @@ import { useT } from '@blueprint/extensions/techtyl/i18n';
 import texts from '@blueprint/extensions/techtyl/i18n/account';
 import { CheckIcon, ClipboardCopyIcon, ExclamationIcon, EyeIcon, EyeOffIcon, InformationCircleIcon, XIcon } from '@heroicons/react/outline';
 
-/* Kleine Bausteine der Kontoseiten. Klassen mit Praefix techtyl-account-, Regeln in styles.css. */
-
 const cx = (...names: (string | false | null | undefined)[]) => names.filter(Boolean).join(' ');
 
-/* ------------------------------------------------------------------ Gliederung */
+// Gliederung
 
 interface SectionProps {
     id?: string;
@@ -20,7 +18,6 @@ interface SectionProps {
     tone?: 'danger';
 }
 
-/** Einstellungsbereich: links Titel und Erklaerung, rechts die Karte. Auf schmalen Bildschirmen untereinander. */
 export const Section = ({ id, title, description, icon, children, index = 0, tone }: SectionProps) => (
     <section
         id={id}
@@ -45,7 +42,7 @@ export const Card = ({ className, children, index = 0 }: { className?: string; c
     </div>
 );
 
-/* ------------------------------------------------------------------ Knoepfe */
+// Knoepfe
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
     variant?: 'primary' | 'ghost' | 'danger' | 'quiet';

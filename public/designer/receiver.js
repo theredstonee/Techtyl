@@ -1,9 +1,4 @@
-// Techtyl Designer, Empfaenger in der Live-Vorschau.
-// Aktiv nur, wenn diese Seite im Designer (gleiche Herkunft, Pfad des Designers) als iframe laeuft.
-// Nimmt nur Nachrichten des Eltern-Fensters derselben Herkunft an, nur bekannte Schluessel mit
-// geprueften Werten, und setzt daraus CSS-Variablen und data-Attribute auf <html>. Ankuendigung
-// und Links gibt es als gepruefte Daten an das Dashboard weiter (Ereignis "techtyl:designer-preview").
-// Es wird nie HTML erzeugt.
+// Es wird nie HTML erzeugt
 (function () {
   'use strict';
 
@@ -14,7 +9,7 @@
     if (parentWindow.location.origin !== window.location.origin) return;
     if (parentWindow.location.pathname.replace(/\/+$/, '') !== DESIGNER_PATH) return;
   } catch (error) {
-    return; // fremde Herkunft: Zugriff verweigert
+    return;
   }
   if (window.__techtylReceiver) return;
   window.__techtylReceiver = true;
@@ -48,7 +43,6 @@
     return typeof value === 'string' && /^#[0-9a-fA-F]{6}$/.test(value) ? value.toLowerCase() : null;
   }
 
-  // Wie Design::backgroundUrl: https-Adresse oder Pfad auf diesem Panel, ohne Ausbruch-Zeichen.
   function imageUrl(value) {
     if (typeof value !== 'string') return null;
     value = value.trim();
@@ -66,7 +60,6 @@
     return null;
   }
 
-  // Control, format and line/paragraph separator characters become spaces.
   function isControl(code) {
     return (
       code < 32 ||
@@ -103,14 +96,12 @@
     }
   }
 
-  // Wie Clean::cssString: alles ausser A-Z, a-z, 0-9 und Leerzeichen als Hex-Folge.
   function cssString(value) {
     var out = '"';
     for (var i = 0; i < value.length; i++) {
       var code = value.codePointAt(i);
       if (code > 0xffff) i++;
       var ch = String.fromCodePoint(code);
-      // the trailing space ends the escape (CSS swallows it), so a following real space survives
       out += /^[A-Za-z0-9 ]$/.test(ch) ? ch : '\\' + ('000000' + code.toString(16)).slice(-6) + ' ';
     }
     return out + '"';
@@ -177,8 +168,6 @@
     refreshScene();
   }
 
-  // auto wird hier aufgeloest. Ausgegeben wird nur none oder eine bekannte Szene.
-  // Ein Bild ausserhalb der mitgelieferten Motive (Upload oder fremde https-Adresse) ergibt none.
   function resolvedScene(design) {
     if (!design || typeof design !== 'object' || !('scene' in design)) return null;
     var chosen = oneOf(design.scene, ['none'].concat(SCENES));
@@ -197,7 +186,6 @@
     try {
       engine.refresh();
     } catch (error) {
-      /* die Engine meldet eigene Fehler selbst */
     }
   }
 
@@ -249,7 +237,6 @@
     try {
       window.dispatchEvent(new CustomEvent('techtyl:designer-preview', { detail: detail }));
     } catch (error) {
-      /* alte Browser: das Dashboard liest beim naechsten Aufbau __techtylDesignerPreview */
     }
   }
 
@@ -267,7 +254,6 @@
     if ('announcement' in message || 'links' in message) applyContent(message);
   });
 
-  // In der Vorschau keine Wege, die die Sitzung beenden oder den Rahmen verlassen.
   var adminPage = /^\/admin(\/|$)/.test(location.pathname);
   document.addEventListener(
     'click',
@@ -313,7 +299,6 @@
     );
   }
 
-  // Seitenwechsel innerhalb der App an den Designer melden.
   ['pushState', 'replaceState'].forEach(function (method) {
     var native = history[method];
     history[method] = function () {

@@ -1,5 +1,4 @@
 <?php
-
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Database\Migrations\Migration;
@@ -7,7 +6,6 @@ use Illuminate\Database\Migrations\Migration;
 return new class () extends Migration {
     public function up(): void
     {
-        // Zuordnung Egg -> Servertyp (vom Admin gepflegt; ohne Eintrag gilt die Heuristik).
         if (!Schema::hasTable('techtyl_tools_egg_types')) {
             Schema::create('techtyl_tools_egg_types', function (Blueprint $table) {
                 $table->unsignedInteger('egg_id')->primary();
@@ -17,7 +15,6 @@ return new class () extends Migration {
             });
         }
 
-        // Was Techtyl auf einem Server installiert hat (Plugins und Mods aus Modrinth).
         if (!Schema::hasTable('techtyl_tools_installed_content')) {
             Schema::create('techtyl_tools_installed_content', function (Blueprint $table) {
                 $table->increments('id');
@@ -41,7 +38,6 @@ return new class () extends Migration {
             });
         }
 
-        // Lange Vorgaenge (Installieren, Aktualisieren, Versionswechsel) mit Status und Fortschritt.
         if (!Schema::hasTable('techtyl_tools_tasks')) {
             Schema::create('techtyl_tools_tasks', function (Blueprint $table) {
                 $table->increments('id');

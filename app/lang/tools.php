@@ -1,6 +1,4 @@
 <?php
-
-// Texts of the server tools (plugins and mods, versions, admin tab). English is the default.
 return [
     'en' => [
         // General

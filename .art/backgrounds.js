@@ -1,6 +1,3 @@
-/* Hintergründe, Teil 1: Seekarte. 2560×1440.
-   Mitte (mittleres 40 %) bleibt ruhiges Wasser. Drama an Kanten, Ecken, Horizont.
-   A.sample bleibt exportiert – das Standard-Banner liest das Raster darüber. */
 (function () {
   const A = window.A, GW = 2560, GH = 1440;
 
@@ -17,7 +14,6 @@
     return Math.exp(-(dx * dx + dy * dy));
   }
 
-  /* Relief einer Küste: 0 tief, höher = Land. Die Bildmitte ist das tiefe Becken. */
   function coastField(n, W, H) {
     return function (x, y) {
       const nx = x / W, ny = y / H;
@@ -138,12 +134,11 @@
     L.strokeStyle = 'rgba(214,226,220,.2)'; L.lineWidth = 1;
     A.isoline(L, grid, coast + 0.08);
     A.isoline(L, grid, coast + 0.16);
-    // Mitte der Linien ausdünnen, damit die Kartenflächen ruhig bleiben
     L.globalCompositeOperation = 'destination-out';
     A.radial(L, W * 0.46, H * 0.50, H * 0.34, 'rgba(0,0,0,.72)', 'rgba(0,0,0,0)', null, 1.35, 1);
     ctx.drawImage(L.canvas, 0, 0);
 
-    // Lotungen: Kreuze und Ringe, keine Ziffern. Nicht im mittleren Becken.
+    // Nicht im mittleren Becken
     ctx.strokeStyle = 'rgba(214,226,220,.32)'; ctx.lineWidth = 1.15;
     ctx.beginPath();
     for (let k = 0; k < 48; k++) {
@@ -159,12 +154,10 @@
     }
     ctx.stroke();
 
-    // Vordergrund: Kaps, die das Kartenrelief überdecken
     poly(ctx, [[0, 860], [180, 980], [340, 1040], [520, 1180], [430, 1320], [180, 1440], [0, 1440]], '#08141a');
     poly(ctx, [[0, 1440], [220, 1280], [80, 1160], [0, 1200]], '#0c1c22');
     poly(ctx, [[2560, 980], [2280, 1120], [2140, 1280], [2360, 1440], [2560, 1440]], '#08141a');
     poly(ctx, [[2560, 250], [2360, 300], [2220, 390], [2140, 520], [2280, 560], [2480, 470], [2560, 500]], '#0a1820');
-    // Schichtung der Kaps als zweite, knapp hellere Terrasse
     poly(ctx, [[0, 1040], [240, 1140], [160, 1280], [0, 1360]], '#102830');
     ctx.strokeStyle = 'rgba(232,196,122,.45)'; ctx.lineWidth = 1.6;
     ctx.beginPath();
@@ -173,7 +166,6 @@
     ctx.moveTo(2220, 400); ctx.quadraticCurveTo(2320, 460, 2560, 490);
     ctx.stroke();
 
-    // Sockel des Leuchtfeuers, damit der Punkt auf dem Kap sitzt
     ctx.fillStyle = '#102830';
     ctx.beginPath();
     ctx.moveTo(lx - 16, ly + 16); ctx.lineTo(lx - 26, ly + 78); ctx.lineTo(lx + 28, ly + 86); ctx.lineTo(lx + 18, ly + 16);
@@ -197,7 +189,6 @@
 
     compass(ctx, 300, 1188, 148, 'rgba(232,196,122,.7)');
 
-    // Strahl über das Wasser, eine Lichtquelle
     A.radial(ctx, lx - 520, ly + 180, 980, 'rgba(232,176,90,.2)', 'rgba(232,176,90,0)', 'screen', 1.7, 0.42);
     A.radial(ctx, W * 0.4, H * 0.58, 760, 'rgba(232,176,90,.1)', 'rgba(232,176,90,0)', 'screen', 1.6, 0.6);
     A.punkt(ctx, lx, ly, 34, '#f0c27a', '#e8b15a', 280);

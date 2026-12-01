@@ -1,13 +1,7 @@
 <?php
-
 use Illuminate\Support\Facades\Route;
 use Pterodactyl\BlueprintFramework\Extensions\{identifier}\Account\AccountController;
 
-/*
-| Kontobereich. Praefix: /api/client/extensions/techtyl/account
-| Anmeldung (Sitzung oder Client-API-Schluessel) und das allgemeine Limit der Client-API liegen
-| bereits davor. Alles bezieht sich auf den angemeldeten Nutzer, es gibt keine Nutzer-Parameter.
-*/
 Route::get('/me', [AccountController::class, 'me']);
 Route::patch('/profile', [AccountController::class, 'updateProfile'])->middleware('throttle:10,1,techtyl-account-profile');
 Route::patch('/language', [AccountController::class, 'updateLanguage'])->middleware('throttle:20,1,techtyl-account-language');

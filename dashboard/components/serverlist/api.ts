@@ -1,4 +1,3 @@
-// Client calls for folders, the personal arrangement, and power signals.
 import http, { httpErrorToHuman } from '@/api/http';
 import { Folder, LayoutId, NameIssue, PowerFailure, ServerFacts, Signal } from './types';
 
@@ -126,7 +125,6 @@ export const putServers = (id: number, servers: string[]): Promise<Folder> => {
     return http.put(BASE + '/folders/' + id + '/servers', { servers: servers }).then((response) => oneFolder(response.data));
 };
 
-// Full replacement. The API moves the server out of every other folder.
 export const placeServer = (folders: Folder[], serverId: string, target: number | null): Promise<Folder[]> => {
     let current: Folder | null = null;
     for (let i = 0; i < folders.length; i++) {
@@ -171,7 +169,6 @@ export const readPage = (): number => {
     return value > 0 && isFinite(value) ? Math.round(value) : 1;
 };
 
-// The panel's "show all servers" switch. Only root admins have it.
 export const readAdminList = (): boolean => {
     const input = document.querySelector('input[name="show_all_servers"]');
     return input instanceof HTMLInputElement && input.checked;
@@ -203,8 +200,6 @@ const readFact = (item: unknown): { id: string; fact: ServerFacts } | null => {
     };
 };
 
-// Same page the dashboard asked for. include=egg is optional on the client API
-// and is the only place the egg name is exposed; the card's own object drops it.
 export const fetchFacts = (page: number, admin: boolean): Promise<{ [id: string]: ServerFacts }> => {
     const params: { include: string; per_page: number; page: number; type?: string } = {
         include: 'egg',
@@ -228,7 +223,7 @@ export const sendPower = (id: string, signal: Signal): Promise<void> => {
     return http.post('/api/client/servers/' + id + '/power', { signal: signal }).then(() => undefined);
 };
 
-// At most three requests at once. Failures are returned, never swallowed.
+// Failures are returned, never swallowed
 export const runPower = (
     items: { id: string; label: string }[],
     signal: Signal,

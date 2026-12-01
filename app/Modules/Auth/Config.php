@@ -1,30 +1,22 @@
 <?php
-
 namespace Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Auth;
 
 use Illuminate\Support\Facades\Log;
 use Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules;
 use Pterodactyl\BlueprintFramework\Libraries\ExtensionLibrary\Client\BlueprintClientLibrary;
 
-/**
- * Einstellungen des Moduls (ein JSON-Eintrag "auth_settings"). Geheimnisse liegen verschluesselt
- * darin und verlassen den Server nie; nach aussen gibt es nur "gesetzt / nicht gesetzt".
- */
 class Config
 {
     public const TABLE = 'techtyl';
     public const RECORD = 'auth_settings';
 
-    /** Anbieter-Schluessel => Anzeigename */
     public const PROVIDERS = ['discord' => 'Discord', 'google' => 'Google'];
 
     public const MIN_PASSWORD_FLOOR = 8;
     public const MIN_PASSWORD_CEILING = 64;
 
-    /** @var array<string, mixed>|null */
     private static ?array $loaded = null;
 
-    /** @return array<string, mixed> */
     public static function defaults(): array
     {
         return [
@@ -47,7 +39,6 @@ class Config
         ];
     }
 
-    /** @return array<string, mixed> Gepruefte Einstellungen (Geheimnisse weiterhin verschluesselt). */
     public static function all(): array
     {
         if (self::$loaded === null) {
@@ -69,7 +60,6 @@ class Config
         return self::all()[$key] ?? null;
     }
 
-    /** @param array<string, mixed> $values Teilmenge der Einstellungen; der Rest bleibt erhalten. */
     public static function save(array $values): void
     {
         $merged = self::sanitize(array_merge(self::all(), $values));
@@ -82,7 +72,6 @@ class Config
         self::$loaded = null;
     }
 
-    /** Modul eingeschaltet? Faellt bei jedem Fehler auf "aus". */
     public static function moduleOn(): bool
     {
         try {
@@ -92,7 +81,6 @@ class Config
         }
     }
 
-    /** Entschluesseltes Geheimnis oder leere Zeichenkette. */
     public static function secret(string $key): string
     {
         $value = self::get($key);
@@ -113,7 +101,6 @@ class Config
         return self::secret($key) !== '';
     }
 
-    /** Turnstile ist nur aktiv, wenn Schalter, Site-Key und Secret vorhanden sind. */
     public static function turnstileOn(): bool
     {
         return self::moduleOn() && self::get('turnstile') === true;
@@ -133,13 +120,11 @@ class Config
             && self::hasSecret($provider . '_secret');
     }
 
-    /** Feste Redirect-URI aus app.url; genau diese Adresse traegt der Betreiber beim Anbieter ein. */
     public static function redirectUri(string $provider): string
     {
         return rtrim((string) config('app.url'), '/') . '/extensions/{identifier}/auth/oauth/' . $provider . '/callback';
     }
 
-    /** @return string[] Kleingeschriebene Domains; leer = alle erlaubt. */
     public static function domains(): array
     {
         return self::get('domains');
@@ -159,11 +144,6 @@ class Config
         return in_array(strtolower(substr($email, $at + 1)), $domains, true);
     }
 
-    /**
-     * Zerlegt die Eingabe aus dem Admin-Feld in gueltige Domains.
-     *
-     * @return string[]
-     */
     public static function parseDomains(string $input): array
     {
         $out = [];
@@ -177,10 +157,6 @@ class Config
         return array_slice(array_keys($out), 0, 200);
     }
 
-    /**
-     * @param array<string, mixed> $input
-     * @return array<string, mixed>
-     */
     private static function sanitize(array $input): array
     {
         $d = self::defaults();

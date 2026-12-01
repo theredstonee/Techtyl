@@ -1,4 +1,3 @@
-// Texts of the billing page. English is the default, German is available.
 export default {
     en: {
         title: 'Billing',

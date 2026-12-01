@@ -12,8 +12,6 @@ interface FolderMenuProps {
     onClose: () => void;
 }
 
-// "Move to folder" for one card. The menu is portaled so the card's overflow
-// does not clip it. The card link stays the click target everywhere else.
 export default ({ anchor, serverId, serverLabel, onClose }: FolderMenuProps) => {
     const t = useT(texts);
     const list = useListState();

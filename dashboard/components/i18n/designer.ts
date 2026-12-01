@@ -1,4 +1,3 @@
-// Texts of the personal designer (/account/design), the announcement and the link bar.
 export default {
     en: {
         page_title: 'Design',
@@ -103,7 +102,6 @@ export default {
         error_size: 'The image is too large (at most :size).',
         error_generic: 'That did not work. Please try again.',
 
-        // Dashboard: announcement and links
         dismiss: 'Hide announcement',
         links_label: 'Links',
         link_support: 'Support',

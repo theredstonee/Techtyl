@@ -1,5 +1,4 @@
 <?php
-
 namespace Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Tools\Http;
 
 use Pterodactyl\Models\Server;
@@ -11,7 +10,6 @@ use Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Tools\Http\Re
 use Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Tools\Http\Requests\FileUpdateRequest;
 use Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Tools\Http\Requests\ContentReadRequest;
 
-/** Whitelist, operators, bans, the server-list ping, and console or file actions. */
 class PlayersController extends Controller
 {
     public function show(ContentReadRequest $request, Server $server): JsonResponse
@@ -37,7 +35,6 @@ class PlayersController extends Controller
         return $this->respond('techtyl_tools_player_action', $data);
     }
 
-    /** @param array<int, string> $actions @return array{action: string, player: string, reason: string} */
     private function input(ConsoleRequest | FileUpdateRequest $request, array $actions): array
     {
         $input = $request->validate([

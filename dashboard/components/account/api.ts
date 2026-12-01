@@ -1,7 +1,5 @@
 import http from '@/api/http';
 
-/* Schnittstelle des Kontobereichs: /api/client/extensions/techtyl/account/... */
-
 const BASE = '/api/client/extensions/techtyl/account';
 
 export interface AvatarInfo {
@@ -129,7 +127,7 @@ export const updateLanguage = async (language: 'en' | 'de'): Promise<void> => {
     await http.patch(`${BASE}/language`, { language });
 };
 
-/* ------------------------------------------------------------------ panel activity log */
+// panel activity log
 
 export interface ActivityEntry {
     id: string;
@@ -147,7 +145,6 @@ export interface ActivityPage {
     total: number;
 }
 
-/** Own account activity from the panel API (/api/client/account/activity), newest first. */
 export const getActivity = async (options: { event?: string; page?: number; perPage?: number } = {}): Promise<ActivityPage> => {
     const params: Record<string, unknown> = { sort: '-timestamp', page: options.page || 1, per_page: options.perPage || 25 };
     if (options.event) params['filter[event]'] = options.event;
@@ -174,11 +171,10 @@ export const getActivity = async (options: { event?: string; page?: number; perP
     };
 };
 
-/* ------------------------------------------------------------------ error texts */
+// error texts
 
 export type Translate = (key: string, replace?: Record<string, string | number>) => string;
 
-/** Known English messages of the panel mapped to dictionary keys (so German users get German). */
 const KNOWN: [RegExp, string][] = [
     [/password provided was not valid|invalid_password|password you entered was invalid|password does not match/i, 'err_password'],
     [/two-factor authentication token.*invalid|token provided is not valid/i, 'err_totp_code'],
@@ -198,10 +194,6 @@ const KNOWN: [RegExp, string][] = [
     [/network error/i, 'err_network'],
 ];
 
-/**
- * Human error message. Own endpoints already answer in the user's language (I18n on the server);
- * known panel messages are translated, anything else falls back to a generic text.
- */
 export const explain = (t: Translate, error: any, fallbackKey = 'err_generic'): string => {
     const status = error?.response?.status;
     const data = error?.response?.data;
@@ -220,7 +212,6 @@ export const explain = (t: Translate, error: any, fallbackKey = 'err_generic'): 
     if (status === 429) return t('err_too_many');
     if (status === 413) return t('err_too_large');
     if (status && status >= 500) return t('err_server');
-    // Techtyl endpoints answer in the user's language already; show their message as it is.
     const own = String(error?.config?.url || '').indexOf('/extensions/techtyl/') !== -1;
     if (detail && status && status < 500 && own) return detail;
     if (status === 403) return t('err_forbidden');

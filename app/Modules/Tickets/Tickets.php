@@ -1,5 +1,4 @@
 <?php
-
 namespace Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Tickets;
 
 use Pterodactyl\Models\User;
@@ -11,11 +10,6 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Pterodactyl\BlueprintFramework\Extensions\{identifier}\I18n;
 use Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Tickets\Notifications\TicketNotification;
 
-/**
- * Fachlogik der Tickets: eroeffnen, antworten, Status wechseln. Wer etwas darf, entscheiden die
- * Aufrufer (Client-API: nur eigene Tickets; Admin-Bereich: Root-Admins) - diese Klasse haelt die
- * Regeln fuer Status, Zaehler und Benachrichtigungen an einer Stelle.
- */
 class Tickets
 {
     public const TICKETS = 'techtyl_tickets_tickets';
@@ -28,7 +22,6 @@ class Tickets
     public const WAITING = 'waiting';
     public const CLOSED = 'closed';
 
-    /** Status keys. Labels are in lang/tickets.php (status_* for users, team_status_* for the team). */
     public const STATUSES = [
         self::OPEN => self::OPEN,
         self::ANSWERED => self::ANSWERED,
@@ -36,7 +29,6 @@ class Tickets
         self::CLOSED => self::CLOSED,
     ];
 
-    /** Same keys as STATUSES. The team-facing wording lives in the translation file. */
     public const TEAM_STATUSES = [
         self::OPEN => self::OPEN,
         self::ANSWERED => self::ANSWERED,
@@ -49,7 +41,6 @@ class Tickets
     public const BODY_MAX = 5000;
     public const MAX_NOTIFIED_ADMINS = 20;
 
-    /** Zeilenenden vereinheitlichen, Steuerzeichen (ausser Zeilenumbruch und Tabulator) entfernen. */
     public static function cleanBody(string $text): string
     {
         $text = str_replace(["\r\n", "\r"], "\n", $text);
@@ -66,24 +57,16 @@ class Tickets
         return trim((string) preg_replace('/\s{2,}/u', ' ', $text));
     }
 
-    /** @return array<string, string> */
     public static function userStatusLabels(): array
     {
         return self::statusLabels('status_');
     }
 
-    /** @return array<string, string> */
     public static function teamStatusLabels(): array
     {
         return self::statusLabels('team_status_');
     }
 
-    /**
-     * Field names for Laravel validation, so a message that still uses :attribute
-     * never shows the raw field key.
-     *
-     * @return array<string, string>
-     */
     public static function attrs(): array
     {
         return [
@@ -107,7 +90,6 @@ class Tickets
         ];
     }
 
-    /** @return array<string, string> */
     private static function statusLabels(string $prefix): array
     {
         $labels = [];
@@ -123,18 +105,11 @@ class Tickets
         return DB::table(self::TICKETS)->where('user_id', $userId)->where('status', '!=', self::CLOSED)->count();
     }
 
-    /**
-     * @param array{subject: string, category_id: int, server_id: int|null, body: string} $data
-     * @param array<int, array{file: string, width: int, height: int, size: int}> $attachments
-     *
-     * @throws ValidationException wenn die Grenze offener Tickets erreicht ist
-     */
     public static function open(User $user, array $data, array $attachments): int
     {
         $maxOpen = TicketSettings::get()['max_open'];
 
         $id = DB::transaction(function () use ($user, $data, $attachments, $maxOpen) {
-            // Sperrt die offenen Tickets des Nutzers, damit gleichzeitige Anfragen die Grenze nicht umgehen.
             $open = DB::table(self::TICKETS)->where('user_id', $user->id)->where('status', '!=', self::CLOSED)
                 ->lockForUpdate()->pluck('id')->count();
             if ($open >= $maxOpen) {
@@ -166,11 +141,6 @@ class Tickets
         return $id;
     }
 
-    /**
-     * Antwort des Nutzers; das Ticket liegt danach wieder beim Team.
-     *
-     * @param array<int, array{file: string, width: int, height: int, size: int}> $attachments
-     */
     public static function userReply(User $user, int $ticketId, string $body, array $attachments): int
     {
         [$messageId, $wasOpen] = DB::transaction(function () use ($user, $ticketId, $body, $attachments) {
@@ -195,7 +165,6 @@ class Tickets
             return [$messageId, $ticket->status === self::OPEN];
         });
 
-        // Nur melden, wenn das Ticket neu beim Team liegt - nicht bei jeder weiteren Nachricht.
         if (!$wasOpen) {
             self::notifyTeam($ticketId, TicketNotification::USER_REPLIED);
         }
@@ -203,7 +172,6 @@ class Tickets
         return $messageId;
     }
 
-    /** Antwort des Teams; $then ist der Status danach (answered, waiting oder closed). */
     public static function teamReply(User $admin, int $ticketId, string $body, string $then): int
     {
         if (!in_array($then, [self::ANSWERED, self::WAITING, self::CLOSED], true)) {
@@ -236,7 +204,6 @@ class Tickets
             return [$messageId, (int) $ticket->user_unread > 0];
         });
 
-        // Eine Mail je "Stapel" ungelesener Antworten, nicht eine je Nachricht.
         if (!$hadUnread) {
             self::notifyUser($ticketId, TicketNotification::TEAM_REPLIED);
         }
@@ -244,12 +211,6 @@ class Tickets
         return $messageId;
     }
 
-    /**
-     * Setzt den Status und haelt den Wechsel als Ereignis im Verlauf fest.
-     *
-     * @param string $by "user", "team" oder "auto"
-     * @param int|null $ownerId bei Aufrufen aus der Client-API: nur Tickets dieses Nutzers
-     */
     public static function setStatus(int $ticketId, string $status, string $by, ?int $actorId, ?int $ownerId = null): void
     {
         if (!isset(self::STATUSES[$status])) {
@@ -268,7 +229,6 @@ class Tickets
             }
 
             if ($by === 'user' && $status !== self::CLOSED) {
-                // Wieder oeffnen zaehlt gegen die Grenze offener Tickets.
                 $maxOpen = TicketSettings::get()['max_open'];
                 $open = DB::table(self::TICKETS)->where('user_id', $ticket->user_id)->where('status', '!=', self::CLOSED)
                     ->lockForUpdate()->pluck('id')->count();
@@ -296,7 +256,6 @@ class Tickets
                 'updated_at' => $now,
             ];
             if ($by === 'user') {
-                // Der Nutzer hat etwas getan, das das Team sehen soll (ausser beim Schliessen).
                 $values['team_unread'] = $status === self::CLOSED ? 0 : (int) $ticket->team_unread + 1;
             } elseif ($by === 'team') {
                 $values['team_unread'] = 0;
@@ -316,11 +275,6 @@ class Tickets
         DB::table(self::TICKETS)->where('id', $ticketId)->where('team_unread', '>', 0)->update(['team_unread' => 0]);
     }
 
-    /**
-     * Nachrichten und Ereignisse eines Tickets samt Anhaengen, aelteste zuerst.
-     *
-     * @return array<int, object> Zeilen mit zusaetzlichem Feld "attachments" (Liste von Zeilen)
-     */
     public static function thread(int $ticketId): array
     {
         $messages = DB::table(self::MESSAGES . ' as m')
@@ -338,9 +292,6 @@ class Tickets
         })->all();
     }
 
-    /**
-     * @param array<int, array{file: string, width: int, height: int, size: int}> $attachments
-     */
     private static function addMessage(int $ticketId, ?int $userId, bool $isTeam, string $type, ?string $body, array $attachments): int
     {
         $now = now();
@@ -367,7 +318,6 @@ class Tickets
         return $messageId;
     }
 
-    /** Benachrichtigt den Besitzer des Tickets; ein Fehler beim Einreihen darf die Aktion nie scheitern lassen. */
     public static function notifyUser(int $ticketId, string $kind): void
     {
         if (!TicketSettings::get()['notify']) {

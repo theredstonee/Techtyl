@@ -1,13 +1,6 @@
 <?php
-
 namespace Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Assistant\Providers;
 
-/**
- * Google Gemini API (POST /v1beta/models/<modell>:streamGenerateContent?alt=sse).
- * Anmeldung ueber die Kopfzeile x-goog-api-key (der Schluessel steht nie in der Adresse),
- * Systemnachricht in "systemInstruction", Rollen "user" und "model",
- * Obergrenze in generationConfig.maxOutputTokens.
- */
 class GeminiDriver implements Driver
 {
     private const REFUSED = ['SAFETY', 'RECITATION', 'BLOCKLIST', 'PROHIBITED_CONTENT', 'SPII', 'LANGUAGE'];
@@ -65,7 +58,6 @@ class GeminiDriver implements Driver
             }
             $text = '';
             foreach (is_array($candidate['content']['parts'] ?? null) ? $candidate['content']['parts'] : [] as $part) {
-                // Teile mit "thought" sind Denk-Zusammenfassungen und gehoeren nicht in die Antwort.
                 if (is_array($part) && is_string($part['text'] ?? null) && empty($part['thought'])) {
                     $text .= $part['text'];
                 }

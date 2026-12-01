@@ -1,5 +1,4 @@
 <?php
-
 namespace Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Tools\Http;
 
 use Pterodactyl\Models\Server;
@@ -7,7 +6,6 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 use Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Tools\ToolsException;
 
-/** Runs a tool action. Unexpected failures become a generic error; details stay in the log. */
 final class Guard
 {
     public static function run(Server $server, \Closure $work): mixed

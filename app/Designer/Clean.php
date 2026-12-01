@@ -1,17 +1,8 @@
 <?php
-
 namespace Pterodactyl\BlueprintFramework\Extensions\{identifier}\Designer;
 
-/**
- * Kleine, strenge Helfer fuer Texte und Adressen aus dem Designer. Alles, was hier herauskommt,
- * ist entweder reiner Text (wird im Browser nur als Text ausgegeben) oder eine gepruefte Adresse.
- */
 class Clean
 {
-    /**
-     * Einzeiliger Text: Steuer- und Formatzeichen fallen weg, Leerraum wird zusammengefasst,
-     * die Laenge in Zeichen begrenzt.
-     */
     public static function line(mixed $value, int $max): string
     {
         if (!is_string($value) && !is_numeric($value)) {
@@ -27,10 +18,6 @@ class Clean
         return mb_substr($text, 0, $max);
     }
 
-    /**
-     * Mehrzeiliger Text: wie line(), aber Zeilenumbrueche bleiben (hoechstens $maxLines Zeilen,
-     * keine Leerzeilen-Ketten).
-     */
     public static function block(mixed $value, int $max, int $maxLines): string
     {
         if (!is_string($value)) {
@@ -55,10 +42,6 @@ class Clean
         return mb_substr(implode("\n", array_slice($lines, 0, $maxLines)), 0, $max);
     }
 
-    /**
-     * Nur http- und https-Adressen mit Rechnername, ohne Zugangsdaten und ohne Zeichen, die in
-     * Attributen oder CSS ausbrechen koennten. Ungueltig ergibt einen leeren Text.
-     */
     public static function httpUrl(mixed $value, int $max = 300): string
     {
         if (!is_string($value)) {
@@ -82,11 +65,6 @@ class Clean
         return $url;
     }
 
-    /**
-     * Text als CSS-Zeichenkette. Ausser Buchstaben A-Z, Ziffern und Leerzeichen wird jedes Zeichen
-     * als sechsstellige Hex-Folge geschrieben; damit kann der Text weder die Zeichenkette noch den
-     * style-Block verlassen.
-     */
     public static function cssString(string $text): string
     {
         $out = '"';
@@ -94,7 +72,6 @@ class Clean
             if (preg_match('/^[A-Za-z0-9 ]$/', $char) === 1) {
                 $out .= $char;
             } else {
-                // The trailing space ends the escape; CSS swallows it, so a real space after it survives.
                 $out .= '\\' . str_pad(dechex(mb_ord($char)), 6, '0', STR_PAD_LEFT) . ' ';
             }
         }

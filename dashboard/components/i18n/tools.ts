@@ -1,5 +1,3 @@
-// Texts of the server tools (Mods and Plugins, Versions, shared building blocks).
-// English is the default; German falls back to English for missing keys.
 export default {
     en: {
         // Shared
@@ -303,7 +301,6 @@ export default {
         opt_risk: 'I understand that the world can break with the older version',
         opt_risk_text: 'Without a backup this cannot be undone.',
 
-        // Properties, logs, players, worlds
         page_properties: 'Properties',
         page_logs: 'Logs',
         page_players: 'Players',

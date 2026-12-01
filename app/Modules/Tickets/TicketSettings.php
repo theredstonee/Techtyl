@@ -1,11 +1,9 @@
 <?php
-
 namespace Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Tickets;
 
 use Pterodactyl\BlueprintFramework\Extensions\{identifier}\Design;
 use Pterodactyl\BlueprintFramework\Libraries\ExtensionLibrary\Client\BlueprintClientLibrary;
 
-/** Admin-Einstellungen des Ticket-Moduls (ein JSON-Eintrag im Schluessel-Wert-Speicher der Extension). */
 class TicketSettings
 {
     public const RECORD = 'tickets_settings';
@@ -20,10 +18,8 @@ class TicketSettings
     public const MAX_AUTOCLOSE_DAYS = 365;
     public const MAX_OPEN_LIMIT = 50;
 
-    /** @var array<string, mixed>|null */
     private static ?array $loaded = null;
 
-    /** @return array{notify: bool, autoclose_days: int, max_open: int, attachments: bool} */
     public static function get(): array
     {
         if (self::$loaded === null) {
@@ -32,7 +28,6 @@ class TicketSettings
                 $stored = app(BlueprintClientLibrary::class)->dbGet(Design::TABLE, self::RECORD, '{}');
                 $decoded = is_string($stored) ? json_decode($stored, true) : null;
             } catch (\Throwable $e) {
-                // Ohne lesbare Einstellungen gelten die Standardwerte.
             }
             self::$loaded = self::sanitize(is_array($decoded) ? $decoded : []);
         }
@@ -40,7 +35,6 @@ class TicketSettings
         return self::$loaded;
     }
 
-    /** @param array<string, mixed> $input */
     public static function save(array $input): void
     {
         $values = self::sanitize($input);
@@ -48,10 +42,6 @@ class TicketSettings
         self::$loaded = $values;
     }
 
-    /**
-     * @param array<string, mixed> $input
-     * @return array{notify: bool, autoclose_days: int, max_open: int, attachments: bool}
-     */
     public static function sanitize(array $input): array
     {
         $input += self::DEFAULTS;

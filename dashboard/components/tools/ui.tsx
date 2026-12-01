@@ -5,20 +5,7 @@ import { explain, getMeta, getTasks, statusOf, TaskOverview, ToolKey, ToolsMeta,
 import { currentLocale, tt, useToolsT } from './text';
 import './styles.css';
 
-/*
- * Gemeinsame Bausteine der Server-Werkzeuge.
- *
- * Eine neue Seite baut man so:
- *   const Page = () => (
- *       <ServerContentBlock title={'Spieler'}>
- *           <ToolsGate tool={'players'}>{(meta, server) => <Inhalt meta={meta} server={server} />}</ToolsGate>
- *       </ServerContentBlock>
- *   );
- * ToolsGate laedt GET /meta, zeigt Ladezustand, Fehler und den Hinweis "passt nicht zu diesem
- * Server" und rendert den Inhalt nur, wenn das Werkzeug verfuegbar ist.
- */
-
-/* ------------------------------------------------------------------ Formatierung */
+// Formatierung
 
 const numberLocale = (): string => (currentLocale() === 'de' ? 'de-DE' : 'en-US');
 const decimal = (value: number, digits: number): string =>
@@ -54,7 +41,7 @@ export const formatDate = (value: string | null | undefined): string => {
 
 export const cx = (...parts: (string | false | null | undefined)[]): string => parts.filter(Boolean).join(' ');
 
-/* ------------------------------------------------------------------ Symbole (inline, ohne Fremddateien) */
+// Symbole (inline, ohne Fremddateien)
 
 const PATHS: Record<string, string> = {
     search: 'M11 4a7 7 0 1 0 4.4 12.5l4 4 1.4-1.4-4-4A7 7 0 0 0 11 4zm0 2a5 5 0 1 1 0 10 5 5 0 0 1 0-10z',
@@ -82,10 +69,9 @@ export const Icon = ({ id, size = 16 }: { id: keyof typeof PATHS | string; size?
     </svg>
 );
 
-/** Dialoge und Meldungen haengen im Modal-Bereich des Panels, damit die Formularstile des Themes greifen. */
 const portalTarget = (): HTMLElement => document.getElementById('modal-portal') || document.body;
 
-/* ------------------------------------------------------------------ Kleinteile */
+// Kleinteile
 
 export const Spinner = ({ label }: { label?: string }) => (
     <span className={'techtyl-tools-spinner'} role={'status'}>

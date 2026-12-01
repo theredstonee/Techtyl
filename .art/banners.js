@@ -1,14 +1,11 @@
-/* Flächige Banner (1600x520). Regel: Horizont und Hauptmotiv in der oberen Hälfte,
-   Lichtquelle = Techtyl-Punkt rechts der Mitte, unten ruhige dunklere Fläche (wird ausgeblendet). */
 (function () {
   const A = window.A, BW = 1600, BH = 520;
 
-  // Hang-Schattierung als Punktraster: dunkel, wo der Hang vom Licht (rechts) abgewandt ist
   function shadeRidge(ctx, ys, H, color, r, n, strength, depth) {
     ctx.save(); A.fillRidge(ctx, ys, H, null); ctx.clip();
     A.stipple(ctx, 0, 0, ys.length, H, n, color, function (x, y) {
       const xi = Math.min(ys.length - 9, Math.max(8, x | 0));
-      const slope = (ys[xi - 8] - ys[xi + 8]) / 16; // >0: steigt nach rechts an -> lichtabgewandt
+      const slope = (ys[xi - 8] - ys[xi + 8]) / 16;
       const d = (y - ys[xi]) / (depth || 120);
       return A.clamp(slope * 2.2 + 0.25, 0, 1) * strength * A.clamp(1.1 - d, 0, 1) + d * 0.12 * strength;
     }, r, 1.4);
@@ -43,7 +40,6 @@
   }
   A.mast = mast;
 
-  // Rust: Dünen in Rosttönen, tiefe Sonne, verlassene Technik
   A.scene('bn-rust', BW, BH, function (ctx, W, H) {
     const n = A.makeNoise(31), r = A.rng(31);
     A.vgrad(ctx, 0, 0, W, H, [[0, '#231426'], [0.2, '#55232f'], [0.38, '#a8482d'], [0.52, '#e3924e'], [1, '#e9a35c']]);

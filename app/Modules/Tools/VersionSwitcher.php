@@ -1,5 +1,4 @@
 <?php
-
 namespace Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Tools;
 
 use Pterodactyl\Models\User;
@@ -15,15 +14,6 @@ use Pterodactyl\Services\Backups\InitiateBackupService;
 use Pterodactyl\Services\Servers\ReinstallServerService;
 use Pterodactyl\BlueprintFramework\Extensions\{identifier}\I18n;
 
-/**
- * Versionswechsel (Vorgang "version.switch").
- *
- * Ablauf: optional Backup -> neue Dateien in Zwischendateien laden (der Server laeuft dabei
- * weiter) -> Groesse und Pruefsumme pruefen -> Server stoppen -> alte Jar als
- * "<name>.techtyl-backup" sichern und neue an ihren Platz setzen -> Egg-Variablen und
- * Java-Image anpassen -> auf Wunsch starten. Bis zum Tausch bleibt der Server unveraendert;
- * scheitert etwas davor, werden nur die Zwischendateien entfernt.
- */
 final class VersionSwitcher
 {
     public const STEPS = [
@@ -41,7 +31,6 @@ final class VersionSwitcher
     private const BACKUP_SUFFIX = '.techtyl-backup';
     private const FABRIC_PROPERTIES = 'fabric-server-launcher.properties';
 
-    /** Egg-Variablen je Typ: Variable => Quelle (version, build oder ein Schluessel aus extra). */
     private const VARIABLES = [
         'paper' => ['MINECRAFT_VERSION' => 'version', 'BUILD_NUMBER' => 'build'],
         'folia' => ['MINECRAFT_VERSION' => 'version', 'BUILD_NUMBER' => 'build'],
@@ -49,15 +38,10 @@ final class VersionSwitcher
         'vanilla' => ['VANILLA_VERSION' => 'version'],
         'velocity' => ['VELOCITY_VERSION' => 'version', 'BUILD_NUMBER' => 'build'],
         'fabric' => ['MC_VERSION' => 'version', 'LOADER_VERSION' => 'build', 'FABRIC_VERSION' => 'installer'],
-        // Forge and NeoForge do not download a jar here. The egg install script does, after these variables are set.
         'forge' => ['MC_VERSION' => 'version', 'FORGE_VERSION' => 'forge_version', 'BUILD_TYPE' => 'build_type'],
         'neoforge' => ['NEOFORGE_VERSION' => 'neoforge_version'],
     ];
 
-    /**
-     * Zusammenfassung vor dem Wechsel: was sich aendert, was der Nutzer wissen muss und was er
-     * waehlen kann. Dieselben Daten sind die Grundlage des Vorgangs (queue()).
-     */
     public static function plan(Server $server, User $user, string $version, string $build): array
     {
         $type = ServerTypes::forServer($server)['type'];
@@ -92,7 +76,6 @@ final class VersionSwitcher
             default => $type === 'vanilla' || ($currentBuild !== null && $currentBuild === $build) ? 'same' : 'build',
         };
 
-        // Dateien mit ihren Namen auf dem Server.
         $files = [];
         $extra = $resolved['extra'];
         foreach ($resolved['files'] as $file) {
@@ -179,12 +162,10 @@ final class VersionSwitcher
             'reinstall' => $reinstall,
             'backup' => $backup,
             'warnings' => $warnings,
-            // Nur intern (queue), geht nie an den Browser:
             'internal' => ['files' => $files, 'extra' => $extra, 'image' => $image, 'variables' => $variables, 'java' => $resolved['java']],
         ];
     }
 
-    /** Startet den Wechsel als Vorgang. Auf einem Server laeuft immer nur ein Wechsel. */
     public static function queue(Server $server, User $user, string $version, string $build, bool $backup, bool $start): object
     {
         if (Tasks::hasActive($server, 'version.switch')) {
@@ -362,7 +343,7 @@ final class VersionSwitcher
                     $payload['files'][$index]['actual_size'] = $found['size'];
                     $task->step('verify', 66);
 
-                    return; // eine Datei je Schritt, damit kein Schritt lange dauert
+                    return;
                 }
                 $state['was_running'] = $wings->state() !== 'offline';
                 $task->step('stop', 72);
@@ -393,7 +374,7 @@ final class VersionSwitcher
                 foreach ($payload['files'] as $file) {
                     $names = array_column($wings->list('/'), 'name');
                     if (!in_array($file['temp'], $names, true)) {
-                        continue; // schon getauscht (Schritt wurde wiederholt)
+                        continue;
                     }
                     if (in_array($file['final'], $names, true)) {
                         if (in_array($file['backup'], $names, true)) {
@@ -445,10 +426,6 @@ final class VersionSwitcher
         $task->fail('task_state');
     }
 
-    /**
-     * Aufraeumen nach einem Abbruch: Downloads stoppen, Zwischendateien entfernen. Wurde schon
-     * getauscht, kommt die gesicherte Jar zurueck. Lief der Server vorher, startet er wieder.
-     */
     public static function abort(TaskContext $task): void
     {
         if (!empty($task->payload['reinstall'])) {
@@ -491,20 +468,17 @@ final class VersionSwitcher
         $payload = &$task->payload;
         $pulls = count(array_filter($payload['files'], fn ($file) => $file['via'] === 'pull'));
         if (count($wings->downloads()) + $pulls > Wings::MAX_PULLS) {
-            // Wings erlaubt 3 Downloads je Server: warten, bis genug Plaetze frei sind.
             $task->step('download', 5);
 
             return;
         }
 
-        // Reste eines frueheren, abgebrochenen Versuchs entfernen.
         $names = array_column($wings->list('/'), 'name');
         $stale = array_values(array_filter(array_column($payload['files'], 'temp'), fn ($name) => in_array($name, $names, true)));
         $wings->delete('/', $stale);
 
         foreach ($payload['files'] as $index => $file) {
             if ($file['via'] === 'panel') {
-                // Kleine Datei ohne Content-Length (Fabric-Starter): das Panel laedt und schreibt sie.
                 $bytes = ExternalHttp::bytes($file['url'], 8 * 1024 * 1024);
                 if (strlen($bytes) < 1024 || !str_starts_with($bytes, "PK\x03\x04")) {
                     throw ToolsException::upstream('meta.fabricmc.net');
@@ -520,7 +494,6 @@ final class VersionSwitcher
         $task->step('download', 10);
     }
 
-    /** @return array{image: bool, variables: string[]} */
     private static function applySettings(TaskContext $task): array
     {
         $server = $task->server;
@@ -539,7 +512,6 @@ final class VersionSwitcher
             $changed['variables'][] = $item['key'];
         }
 
-        // Nur Images, die das Egg selbst anbietet, und nur, wenn das aktuelle auch eines davon ist.
         $images = array_values(is_array($server->egg->docker_images) ? $server->egg->docker_images : []);
         if (is_string($payload['image']) && in_array($payload['image'], $images, true) && in_array($server->image, $images, true)
             && $server->image !== $payload['image']) {
@@ -550,10 +522,6 @@ final class VersionSwitcher
         return $changed;
     }
 
-    /**
-     * Welches Java-Image passt? Bei alten Versionen (Java 16 und aelter) genau das benoetigte,
-     * sonst bleibt ein Image, das neu genug ist; andernfalls das kleinste, das reicht.
-     */
     private static function imagePlan(Server $server, User $user, int $required): array
     {
         $images = is_array($server->egg->docker_images) ? $server->egg->docker_images : [];
@@ -601,7 +569,6 @@ final class VersionSwitcher
         ];
     }
 
-    /** @return array<int, array{key: string, label: string, from: ?string, to: string, set: bool, code: ?string, reason: ?string}> */
     private static function variablePlan(Server $server, string $type, string $version, string $build, array $extra): array
     {
         $values = ['version' => $version, 'build' => $build] + $extra;
@@ -638,7 +605,6 @@ final class VersionSwitcher
         return $plan;
     }
 
-    /** Name der Vanilla-Jar eines Fabric-Servers laut fabric-server-launcher.properties. */
     private static function fabricServerJar(Wings $wings, string $jar): string
     {
         $content = $wings->read('/' . self::FABRIC_PROPERTIES, 4096);
@@ -649,7 +615,7 @@ final class VersionSwitcher
         return $jar === 'minecraft-server.jar' ? 'vanilla-server.jar' : 'minecraft-server.jar';
     }
 
-    /** Reasons that make a Forge or NeoForge reinstall unsafe before anything is touched. */
+    // Reasons that make a Forge or NeoForge reinstall unsafe before anything is touched
     private static function installBlock(Server $server): ?string
     {
         if ($server->status === Server::STATUS_SUSPENDED) {
@@ -678,11 +644,6 @@ final class VersionSwitcher
         return null;
     }
 
-    /**
-     * Same-egg Forge or NeoForge install. Backup, then stop, then set the egg variables and
-     * run the panel reinstall. No jar is renamed. If the installer never starts, the variables
-     * are put back so a later attempt is not refused as "already this version".
-     */
     private static function advanceReinstall(TaskContext $task): void
     {
         $payload = &$task->payload;
@@ -836,7 +797,7 @@ final class VersionSwitcher
         $task->fail('task_state');
     }
 
-    /** Put the previous variable values back. Used only when the installer never started. */
+    // Used only when the installer never started
     private static function restoreSnapshot(TaskContext $task): bool
     {
         $snapshot = $task->payload['state']['snapshot'] ?? null;
@@ -876,7 +837,6 @@ final class VersionSwitcher
         return true;
     }
 
-    /** @param array<int, array<string, mixed>> $variables */
     private static function snapshot(Server $server, array $variables): array
     {
         $rows = [];
@@ -933,7 +893,7 @@ final class VersionSwitcher
             }
             $activity->log();
         } catch (\Throwable $e) {
-            // Das Protokoll darf den Vorgang nie scheitern lassen.
+            // Das Protokoll darf den Vorgang nie scheitern lassen
         }
     }
 }

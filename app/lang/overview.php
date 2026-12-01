@@ -1,6 +1,4 @@
 <?php
-
-// Texts of the admin overview on /admin (views/admin/overview.blade.php, app/Overview).
 return [
     'en' => [
         'title' => 'Overview',

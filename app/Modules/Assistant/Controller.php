@@ -1,5 +1,4 @@
 <?php
-
 namespace Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Assistant;
 
 use Illuminate\Http\Request;
@@ -20,17 +19,11 @@ use Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Assistant\Pro
 use Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Assistant\Providers\Factory;
 use Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Assistant\Providers\ProviderException;
 
-/**
- * Client-API des KI-Assistenten unter /api/client/extensions/techtyl/assistant.
- * Jede Abfrage ist an den angemeldeten Nutzer gebunden; fremde Gespraeche und Server ergeben 404.
- * Der Assistent hat keine Werkzeuge: Diese Klasse schickt Text an den Anbieter und speichert Text.
- */
 class Controller extends BaseController
 {
     private const CONVERSATIONS = 'techtyl_assistant_conversations';
     private const MESSAGES = 'techtyl_assistant_messages';
 
-    /** Alles, was die Seite beim Oeffnen braucht. */
     public function state(Request $request): JsonResponse
     {
         $user = $request->user();
@@ -86,7 +79,6 @@ class Controller extends BaseController
         return new JsonResponse([], JsonResponse::HTTP_NO_CONTENT);
     }
 
-    /** Loescht den gesamten Verlauf des Nutzers. */
     public function deleteAll(Request $request): JsonResponse
     {
         DB::table(self::CONVERSATIONS)->where('user_id', $request->user()->id)->delete();
@@ -94,10 +86,6 @@ class Controller extends BaseController
         return new JsonResponse([], JsonResponse::HTTP_NO_CONTENT);
     }
 
-    /**
-     * Stellt eine Frage. Mit "stream" kommt die Antwort als Ereignisstrom (meta, delta, done, error),
-     * sonst als ein JSON-Dokument. Alle Pruefungen laufen, bevor etwas an den Anbieter geht.
-     */
     public function chat(Request $request): JsonResponse|StreamedResponse
     {
         $user = $request->user();
@@ -122,7 +110,6 @@ class Controller extends BaseController
         }
         $provider = Config::provider();
 
-        // Server und Gespraech pruefen: nur eigene Gespraeche, nur Server mit Konsolen-Recht.
         $server = null;
         if (!empty($input['server'])) {
             $server = ServerContext::find($user, (string) $input['server']);
@@ -137,7 +124,6 @@ class Controller extends BaseController
             throw new HttpException(409, I18n::t('assistant.max_conversations', ['max' => Config::MAX_CONVERSATIONS]));
         }
 
-        // Limits: pro Minute, eine Antwort gleichzeitig, pro Tag.
         $minuteKey = 'techtyl-assistant:minute:' . $user->id;
         if (RateLimiter::tooManyAttempts($minuteKey, Config::int('per_minute'))) {
             $seconds = max(1, RateLimiter::availableIn($minuteKey));
@@ -155,7 +141,6 @@ class Controller extends BaseController
                 throw new TooManyRequestsHttpException(null, I18n::t('assistant.daily_limit', ['limit' => $daily]));
             }
 
-            // Gespraech anlegen bzw. Auswahl dieses Gespraechs festhalten, dann die Frage speichern.
             $now = now();
             if ($conversation === null) {
                 $conversationId = DB::table(self::CONVERSATIONS)->insertGetId([
@@ -206,7 +191,6 @@ class Controller extends BaseController
         }
 
         return new StreamedResponse(function () use ($run): void {
-            // Der Lauf soll auch nach einem Abbruch im Browser sauber enden (Teilantwort speichern).
             ignore_user_abort(true);
             @set_time_limit(0);
             while (ob_get_level() > 0) {
@@ -221,17 +205,11 @@ class Controller extends BaseController
         }, 200, [
             'Content-Type' => 'text/event-stream; charset=UTF-8',
             'Cache-Control' => 'no-cache, no-store, no-transform',
-            // nginx soll die Antwort nicht puffern, sonst kommt sie am Stueck statt Wort fuer Wort.
+            // nginx soll die Antwort nicht puffern, sonst kommt sie am Stueck statt Wort fuer Wort
             'X-Accel-Buffering' => 'no',
         ]);
     }
 
-    /**
-     * Holt (falls zugestimmt) die Server-Daten, ruft den Anbieter auf und speichert die Antwort.
-     *
-     * @param callable(string, array<string, mixed>): bool $emit false = Nutzer hat abgebrochen
-     * @param array<int, array{role: string, content: string}> $history
-     */
     private function run(callable $emit, User $user, string $provider, ?Server $server, bool $share, int $conversationId, int $questionId, string $question, array $history): void
     {
         $text = '';
@@ -283,7 +261,6 @@ class Controller extends BaseController
 
             if (trim($text) === '') {
                 if ($status === 'stopped') {
-                    // Vor dem ersten Wort gestoppt: nichts zu speichern, die Anfrage zaehlt trotzdem.
                     $emit('done', ['message' => null, 'usage' => $this->usage($user)]);
 
                     return;
@@ -305,8 +282,6 @@ class Controller extends BaseController
             if (trim($text) !== '') {
                 $message = $this->storeAnswer($conversationId, $text, 'error', $provider, new Result());
             } else {
-                // Der Anbieter hat nichts geliefert: Die Anfrage zaehlt nicht gegen das Tageslimit
-                // und die unbeantwortete Frage bleibt nicht im Verlauf stehen.
                 Quota::refund($user->id);
                 $removed = $this->discardQuestion($conversationId, $questionId);
             }
@@ -325,11 +300,6 @@ class Controller extends BaseController
         }
     }
 
-    /**
-     * Entfernt eine Frage, auf die keine Antwort kam, und ein dadurch leeres Gespraech.
-     *
-     * @return bool true, wenn auch das Gespraech entfernt wurde
-     */
     private function discardQuestion(int $conversationId, int $questionId): bool
     {
         try {
@@ -346,7 +316,6 @@ class Controller extends BaseController
         return false;
     }
 
-    /** @return array<string, mixed> */
     private function storeAnswer(int $conversationId, string $text, string $status, string $provider, Result $result): array
     {
         $now = now();
@@ -366,12 +335,6 @@ class Controller extends BaseController
         return $this->messageAttributes(DB::table(self::MESSAGES)->where('id', $id)->first());
     }
 
-    /**
-     * Fruehere Nachrichten des Gespraechs fuer den Anbieter, begrenzt nach Anzahl und Laenge.
-     * Frueher mitgeschickte Server-Daten sind nicht gespeichert und werden nicht erneut gesendet.
-     *
-     * @return array<int, array{role: string, content: string}>
-     */
     private function history(int $conversationId): array
     {
         $rows = DB::table(self::MESSAGES)->where('conversation_id', $conversationId)
@@ -390,12 +353,6 @@ class Controller extends BaseController
         return $messages;
     }
 
-    /**
-     * Anbieter erwarten abwechselnd "user" und "assistant", beginnend mit "user".
-     *
-     * @param array<int, array{role: string, content: string}> $messages
-     * @return array<int, array{role: string, content: string}>
-     */
     private static function alternate(array $messages): array
     {
         $out = [];
@@ -424,7 +381,6 @@ class Controller extends BaseController
         return $row;
     }
 
-    /** @return array<int, array<string, mixed>> */
     private function conversationList(User $user): array
     {
         return DB::table(self::CONVERSATIONS . ' as c')->leftJoin('servers', 'servers.id', '=', 'c.server_id')
@@ -434,7 +390,6 @@ class Controller extends BaseController
             ->map(fn ($row) => $this->conversationAttributes($row))->all();
     }
 
-    /** @return array<string, mixed> */
     private function conversationAttributes(object $row): array
     {
         $server = property_exists($row, 'server_short')
@@ -450,7 +405,6 @@ class Controller extends BaseController
         ];
     }
 
-    /** @return array<string, mixed> */
     private function messageAttributes(object $row): array
     {
         return [
@@ -463,7 +417,6 @@ class Controller extends BaseController
         ];
     }
 
-    /** @return array{daily: int, used_today: int} */
     private function usage(User $user): array
     {
         return ['daily' => Config::int('daily_limit'), 'used_today' => Quota::used($user->id)];

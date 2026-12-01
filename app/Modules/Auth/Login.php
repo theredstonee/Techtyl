@@ -1,5 +1,4 @@
 <?php
-
 namespace Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Auth;
 
 use Illuminate\Support\Str;
@@ -11,13 +10,8 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Event;
 use Pterodactyl\Events\Auth\DirectLogin;
 
-/** Schliesst Anmeldungen genauso ab wie das Panel selbst. */
 class Login
 {
-    /**
-     * Entspricht AbstractLoginController::sendLoginResponse: Sitzung erneuern, anmelden, Event DirectLogin.
-     * Nur fuer Nutzer OHNE Zwei-Faktor-Anmeldung aufrufen.
-     */
     public static function finish(Request $request, User $user): void
     {
         if ($user->use_totp) {
@@ -32,10 +26,6 @@ class Login
         Event::dispatch(new DirectLogin($user, true));
     }
 
-    /**
-     * Entspricht dem zweiten Teil von LoginController::login: legt das Bestaetigungs-Token in die
-     * Sitzung. Den Code prueft anschliessend das Panel selbst unter POST /auth/login/checkpoint.
-     */
     public static function checkpoint(Request $request, User $user): void
     {
         Activity::event('auth:checkpoint')->withRequestMetadata()->subject($user)->log();
@@ -47,7 +37,6 @@ class Login
         ]);
     }
 
-    /** Token fuer die 2FA-Seite, falls in der Sitzung ein gueltiger Checkpoint liegt. */
     public static function pendingCheckpoint(Request $request): ?string
     {
         $details = $request->session()->get('auth_confirmation_token');

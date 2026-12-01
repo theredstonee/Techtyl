@@ -8,7 +8,6 @@
     {{ $t('tables_missing_before') }} <code>php artisan migrate --force</code> {{ $t('tables_missing_after') }}
   </div>
 @elseif ($ticketDetail !== null)
-  {{-- Detailansicht: ?tab=tickets&ticket=<id> --}}
   <p><a href="{{ $root }}?tab=tickets" class="btn btn-default btn-sm"><i class="fa fa-angle-left"></i> {{ $t('back_all') }}</a></p>
 
   <div class="row">

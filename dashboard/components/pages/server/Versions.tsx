@@ -33,7 +33,7 @@ const buildWord = (data: VersionList, t: Translate): string => {
     return t('col_build');
 };
 
-/* ------------------------------------------------------------------ Laufender Wechsel */
+// Laufender Wechsel
 
 const Running = ({ task }: { task: ToolsTask }) => {
     const t = useToolsT();

@@ -1,25 +1,11 @@
 <?php
-
 namespace Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Tools;
 
 use Illuminate\Support\Facades\Log;
 use Pterodactyl\BlueprintFramework\Extensions\{identifier}\I18n;
 
-/**
- * Versionen, Builds und Download-Daten je Servertyp:
- *   paper, folia, velocity  -> PaperMC Fill v3
- *   purpur                  -> api.purpurmc.org v2
- *   vanilla                 -> Mojang piston-meta
- *   fabric                  -> meta.fabricmc.net (Build = Loader-Version)
- *   forge                   -> promotions_slim.json plus maven-metadata.xml
- *   neoforge                -> maven.neoforged.net metadata (not the legacy forge artifact)
- *
- * Kennungen aus Nutzereingaben gelten erst, wenn sie in der vom Dienst gelieferten Liste stehen.
- * Das Versionsschema ist bewusst nicht auf "1.x" festgelegt (es gibt 26.x und Vorabversionen).
- */
 final class VersionSources
 {
-    /** Form einer Versions- oder Build-Kennung; die eigentliche Pruefung ist die Liste des Dienstes. */
     public const ID_PATTERN = '/^[A-Za-z0-9][A-Za-z0-9.+_-]{0,39}$/';
 
     private const FILL = ['paper' => 'paper', 'folia' => 'folia', 'velocity' => 'velocity'];
@@ -36,9 +22,6 @@ final class VersionSources
         return in_array($type, ServerTypes::VERSION_SWITCH, true);
     }
 
-    /**
-     * @return array<int, array{id: string, stable: bool, group: string}> neueste zuerst
-     */
     public static function versions(string $type): array
     {
         if (isset(self::FILL[$type])) {
@@ -113,11 +96,6 @@ final class VersionSources
         return false;
     }
 
-    /**
-     * Builds einer Version, neueste zuerst.
-     *
-     * @return array<int, array{id: string, label: string, channel: string, time: ?string, size: ?int}>
-     */
     public static function builds(string $type, string $version): array
     {
         if (!self::validId($version) || !self::hasVersion($type, $version)) {
@@ -166,7 +144,6 @@ final class VersionSources
             return self::neoIndex()['builds'][$version] ?? [];
         }
 
-        // Fabric: der "Build" ist die Loader-Version.
         $list = [];
         foreach (ExternalHttp::get('fabric', '/v2/versions/loader', [], self::LIST_TTL) as $entry) {
             $id = is_array($entry) ? ($entry['version'] ?? null) : null;
@@ -179,16 +156,6 @@ final class VersionSources
         return array_slice($list, 0, self::MAX_BUILDS);
     }
 
-    /**
-     * Alles, was der Wechsel braucht. Die Dateien liefert ausschliesslich der Dienst; die
-     * Adressen sind gegen die Download-Hosts geprueft.
-     *
-     * @return array{
-     *   version: string, build: string, java: int,
-     *   files: array<int, array{role: string, url: string, via: string, size: ?int, checksum: ?array{0: string, 1: string}}>,
-     *   extra: array<string, string>
-     * }
-     */
     public static function resolve(string $type, string $version, string $build): array
     {
         if (!self::validId($build)) {
@@ -293,7 +260,6 @@ final class VersionSources
             ];
         }
 
-        // Fabric: Starter (klein, ohne Content-Length -> laedt das Panel) plus passende Vanilla-Jar.
         $installer = null;
         foreach (ExternalHttp::get('fabric', '/v2/versions/installer', [], self::LIST_TTL) as $entry) {
             if (is_array($entry) && ($entry['stable'] ?? false) === true && self::validId($entry['version'] ?? null)) {
@@ -324,11 +290,6 @@ final class VersionSources
         ];
     }
 
-    /**
-     * Sucht den Fill-Build, dessen Datei genau $size Bytes hat (Erkennung der laufenden Version).
-     *
-     * @return array{id: string, sha256: ?string}|null
-     */
     public static function fillBuildBySize(string $type, string $version, int $size): ?array
     {
         if (!isset(self::FILL[$type]) || !self::validId($version)) {
@@ -347,7 +308,6 @@ final class VersionSources
         return $match;
     }
 
-    /** Groesse der offiziellen Server-Jar einer Vanilla-Version (fuer die Erkennung). */
     public static function vanillaSize(string $version): ?int
     {
         try {
@@ -357,10 +317,6 @@ final class VersionSources
         }
     }
 
-    /**
-     * Minecraft game id for a NeoForge loader id such as 21.1.172, or null when it does not match.
-     * NeoForge 1.20.1 lives on the legacy net.neoforged:forge line and is not listed here.
-     */
     public static function neoforgeGame(string $id): ?string
     {
         $split = self::splitNeo($id);
@@ -368,7 +324,6 @@ final class VersionSources
         return $split['mc'] ?? null;
     }
 
-    /** Benoetigte Java-Hauptversion, wenn der Dienst keine nennt. */
     public static function javaFor(string $version): int
     {
         if (!preg_match('/^(\d+)\.(\d+)(?:\.(\d+))?/', $version, $m)) {
@@ -396,7 +351,6 @@ final class VersionSources
         return 8;
     }
 
-    /** -1, 0, 1 wie version_compare; null, wenn eine Seite nicht vergleichbar ist. */
     public static function compare(?string $from, ?string $to): ?int
     {
         if ($from === null || $to === null || !preg_match('/^\d+(\.\d+)*/', $from) || !preg_match('/^\d+(\.\d+)*/', $to)) {
@@ -406,9 +360,6 @@ final class VersionSources
         return version_compare(strtolower($from), strtolower($to));
     }
 
-    /**
-     * @return array<int, array{id: string, channel: string, time: ?string, size: ?int, url: string, sha256: ?string}>
-     */
     private static function fillBuilds(string $type, string $version): array
     {
         $data = ExternalHttp::get('fill', '/v3/projects/' . self::FILL[$type] . '/versions/' . rawurlencode($version) . '/builds', [], self::LIST_TTL);
@@ -442,13 +393,11 @@ final class VersionSources
                 return $minimum;
             }
         } catch (\Throwable $e) {
-            // Ohne Angabe gilt die Faustregel.
         }
 
         return $type === 'velocity' ? 21 : self::javaFor($version);
     }
 
-    /** @return array<string, array{type: string, url: string, time: ?string}> Versionskennung => Eintrag */
     private static function vanillaManifest(): array
     {
         $data = ExternalHttp::get('piston', '/mc/game/version_manifest_v2.json', [], self::LIST_TTL);
@@ -466,7 +415,6 @@ final class VersionSources
         return $list;
     }
 
-    /** @return array{url: string, size: int, sha1: string, java: int} */
     private static function vanillaServer(string $version): array
     {
         $entry = self::vanillaManifest()[$version] ?? null;
@@ -489,12 +437,6 @@ final class VersionSources
         ];
     }
 
-    /**
-     * Forge index for this request. Promotions add the recommended flag. If that file fails,
-     * the maven list is still used and nothing is marked recommended.
-     *
-     * @return array{games: array<int, array{id: string, stable: bool, group: string}>, builds: array<string, array<int, array{id: string, label: string, channel: string, time: null, size: null}>>, by_full: array<string, array{mc: string, recommended: bool}>}
-     */
     private static function forgeIndex(): array
     {
         $promos = [];
@@ -578,12 +520,6 @@ final class VersionSources
         return ['games' => $games, 'builds' => $builds, 'by_full' => $byFull];
     }
 
-    /**
-     * NeoForge loader ids mapped onto Minecraft. A suffix such as -beta is unstable.
-     * The legacy 1.20.1 line is a different maven artifact and is intentionally absent.
-     *
-     * @return array{games: array<int, array{id: string, stable: bool, group: string}>, builds: array<string, array<int, array{id: string, label: string, channel: string, time: null, size: null}>>, by_full: array<string, array{mc: string}>}
-     */
     private static function neoIndex(): array
     {
         $grouped = [];
@@ -623,7 +559,6 @@ final class VersionSources
         return ['games' => $games, 'builds' => $builds, 'by_full' => $byFull];
     }
 
-    /** @return array<int, string> */
     private static function mavenVersions(string $service, string $path): array
     {
         $xml = ExternalHttp::text($service, $path, [], self::LIST_TTL);
@@ -646,7 +581,6 @@ final class VersionSources
         return $versions;
     }
 
-    /** @return array<int, string> */
     private static function mavenRead(string $xml): array
     {
         $previous = libxml_use_internal_errors(true);
@@ -680,7 +614,6 @@ final class VersionSources
         return $versions;
     }
 
-    /** @return array{mc: string, build: string}|null */
     private static function splitForge(string $full): ?array
     {
         if (!self::validId($full)) {
@@ -710,7 +643,6 @@ final class VersionSources
         return $full;
     }
 
-    /** @return array{mc: string, unstable: bool}|null */
     private static function splitNeo(string $id): ?array
     {
         if (!self::validId($id)) {

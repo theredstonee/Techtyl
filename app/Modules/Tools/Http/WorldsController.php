@@ -1,5 +1,4 @@
 <?php
-
 namespace Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Tools\Http;
 
 use Pterodactyl\Models\Server;
@@ -12,10 +11,7 @@ use Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Tools\Http\Re
 use Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Tools\Http\Requests\RemoveRequest;
 use Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Tools\Http\Requests\ArchiveRequest;
 
-/**
- * Detected worlds only. server.properties is read for the level folder solely when the
- * user may read file contents. Otherwise every world asks for the extra delete phrase.
- */
+// Otherwise every world asks for the extra delete phrase
 class WorldsController extends Controller
 {
     public function show(ReadRequest $request, Server $server): JsonResponse

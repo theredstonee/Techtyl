@@ -1,5 +1,4 @@
 <?php
-
 namespace Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Billing;
 
 use Pterodactyl\Models\Server;
@@ -8,14 +7,8 @@ use Illuminate\Support\Facades\Log;
 use Pterodactyl\Services\Servers\SuspensionService;
 use Pterodactyl\Services\Servers\ServerDeletionService;
 
-/**
- * Bringt den Server eines Abos in den Zustand, den der Zahlungsstand verlangt: sperren,
- * entsperren und (nur über den zeitgesteuerten Lauf) löschen. Fasst ausschließlich Server an,
- * die dieses Modul selbst angelegt hat (external_id "techtyl-billing-<Abo>").
- */
 class Enforcer
 {
-    /** Der Server des Abos, aber nur, wenn er nachweislich von diesem Modul stammt. */
     public static function ownServer(object $subscription): ?Server
     {
         if ($subscription->server_id === null) {
@@ -29,24 +22,20 @@ class Enforcer
         return $server;
     }
 
-    /** Soll der Server laut Zahlungsstand gesperrt sein? */
     public static function shouldBeSuspended(object $subscription): bool
     {
         if ($subscription->status === 'active') {
             return false;
         }
         if ($subscription->status === 'past_due' && $subscription->kind === 'stripe') {
-            // Zahlungsausfall beim Stripe-Abo: erst nach der eingestellten Frist sperren.
             $since = $subscription->past_due_since !== null ? \Carbon\Carbon::parse($subscription->past_due_since) : now();
 
             return $since->copy()->addDays((int) Config::all()['suspend_days'])->lte(now());
         }
 
-        // Guthaben reicht nicht (kind "balance") oder Abo beendet.
         return in_array($subscription->status, ['past_due', 'canceled'], true);
     }
 
-    /** Sperrt oder entsperrt den Server passend zum Abo. Fehler werden protokolliert, nicht geworfen. */
     public static function sync(int $subscriptionId): void
     {
         $subscription = DB::table(Billing::SUBSCRIPTIONS)->where('id', $subscriptionId)->first();
@@ -65,7 +54,6 @@ class Enforcer
                 DB::table(Billing::SUBSCRIPTIONS)->where('id', $subscriptionId)->update(['suspended_at' => now(), 'updated_at' => now()]);
                 Billing::log('suspend', 'Server ' . $server->uuidShort . ' suspended (subscription status ' . $subscription->status . ').', $subscriptionId, (int) $subscription->user_id, (int) $server->id);
             } elseif (!$want && $subscription->suspended_at !== null) {
-                // Nur entsperren, was dieses Modul selbst gesperrt hat (suspended_at ist gesetzt).
                 app(SuspensionService::class)->toggle($server, SuspensionService::ACTION_UNSUSPEND);
                 DB::table(Billing::SUBSCRIPTIONS)->where('id', $subscriptionId)->update(['suspended_at' => null, 'updated_at' => now()]);
                 Billing::log('unsuspend', 'Server ' . $server->uuidShort . ' unsuspended.', $subscriptionId, (int) $subscription->user_id, (int) $server->id);
@@ -78,12 +66,6 @@ class Enforcer
         }
     }
 
-    /**
-     * Löscht Server, die länger als die Lösch-Frist gesperrt sind. Unumkehrbar – wird nur vom
-     * zeitgesteuerten Lauf aufgerufen (Jobs::enforce).
-     *
-     * @return int Anzahl gelöschter Server
-     */
     public static function deleteDue(): int
     {
         $limit = now()->subDays((int) Config::all()['delete_days']);
@@ -107,13 +89,11 @@ class Enforcer
                     continue;
                 }
                 if (!$server->isSuspended()) {
-                    // Jemand hat den Server von Hand entsperrt: nicht löschen, erneut einordnen.
                     DB::table(Billing::SUBSCRIPTIONS)->where('id', $id)->update(['suspended_at' => null, 'updated_at' => now()]);
                     Billing::log('delete-skipped', 'Server is no longer suspended.', $id, (int) $subscription->user_id, (int) $server->id);
                     continue;
                 }
 
-                // Ein noch laufendes Stripe-Abo wird zuerst beendet, damit nichts mehr abgebucht wird.
                 if ($subscription->kind === 'stripe' && $subscription->status !== 'canceled' && $subscription->stripe_subscription_id !== null) {
                     Billing::stripe()->cancelSubscription((string) $subscription->stripe_subscription_id, 'techtyl-end-' . $id);
                 }

@@ -1,5 +1,4 @@
 <?php
-
 namespace Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Tools\Http;
 
 use Pterodactyl\Models\Server;
@@ -18,15 +17,10 @@ use Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Tools\Http\Re
 use Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Tools\Http\Requests\RemoveRequest;
 use Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Tools\Http\Requests\InstallRequest;
 
-/**
- * Plugins und Mods aus Modrinth. Der Browser schickt nur Projekt- und Versions-IDs; welche
- * Datei von wo geladen wird, entscheidet allein der Server.
- */
 class ContentController extends Controller
 {
     private const ID_RULE = ['required', 'string', 'regex:' . Modrinth::ID_PATTERN];
 
-    /** Filter fuer die Suche: Art, Loader, Spielversion des Servers, Kategorien, Sortierungen. */
     public function filters(ReadRequest $request, Server $server): JsonResponse
     {
         $capability = Content::capability($server);
@@ -55,11 +49,9 @@ class ContentController extends Controller
         ]);
         $capability = Content::capability($server);
 
-        // Kategorien nur aus der Liste von Modrinth.
         $known = array_column(Modrinth::categories($capability['kind']), 'id');
         $categories = array_values(array_intersect($input['categories'] ?? [], $known));
 
-        // Spielversion: die des Servers; eine andere nur, wenn sie wie eine Version aussieht.
         $gameVersion = null;
         if (!filter_var($input['any_version'] ?? false, FILTER_VALIDATE_BOOLEAN)) {
             $requested = $input['game_version'] ?? null;
@@ -89,7 +81,6 @@ class ContentController extends Controller
         return $this->respond('techtyl_tools_content_project', $data);
     }
 
-    /** Versionen eines Projekts, passend zu Loader und Spielversion (mit all=1 nur zum Loader). */
     public function versions(ReadRequest $request, Server $server, string $project): JsonResponse
     {
         $this->assertId($project);
@@ -141,7 +132,6 @@ class ContentController extends Controller
     public function update(InstallRequest $request, Server $server): JsonResponse
     {
         $input = $request->validate(['file' => ['required', 'string', 'max:191']]);
-        // Aktualisieren ersetzt eine Datei: dafuer braucht es auch das Recht zum Loeschen.
         if (!$request->user()->can('file.delete', $server)) {
             throw ToolsException::forbidden('update_needs_delete');
         }

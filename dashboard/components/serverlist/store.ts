@@ -1,5 +1,3 @@
-// Tiny store shared by the toolbar and the server cards. They are siblings in the
-// panel tree, so React context from the toolbar cannot reach the cards.
 import { useEffect, useState } from 'react';
 import { Folder, ServerFacts } from './types';
 

@@ -1,14 +1,12 @@
 <?php
-
 namespace Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Assistant\Providers;
 
 use Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Assistant\Config;
 use Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Assistant\Endpoint;
 
-/** Baut den Treiber fuer einen Anbieter aus den Admin-Einstellungen. */
 class Factory
 {
-    /** @throws ProviderException */
+    // @throws ProviderException
     public static function make(string $provider): Driver
     {
         $definition = Config::PROVIDERS[$provider] ?? null;
@@ -41,7 +39,6 @@ class Factory
                 ),
             };
         } catch (\InvalidArgumentException $e) {
-            // Die Adresse genuegt den Regeln nicht mehr (z. B. geaenderter DNS-Eintrag oder Schalter).
             throw new ProviderException(ProviderException::ADDRESS, $e->getMessage());
         }
     }

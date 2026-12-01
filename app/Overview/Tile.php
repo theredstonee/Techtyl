@@ -1,22 +1,10 @@
 <?php
-
 namespace Pterodactyl\BlueprintFramework\Extensions\{identifier}\Overview;
 
-/**
- * Inhalt einer Modul-Kachel auf der Admin-Uebersicht. Alle Texte werden als Text ausgegeben (escaped).
- */
 final class Tile
 {
     public const TONES = ['neutral', 'ok', 'warn', 'bad'];
 
-    /**
-     * @param string $title Kurzer Titel, z. B. "Offene Tickets" (max. 40 Zeichen)
-     * @param string $value Fertig formatierter Hauptwert, z. B. "12" oder "1.240,50 EUR" (max. 24 Zeichen)
-     * @param string|null $link Ziel beim Anklicken: Pfad im Panel ("/admin/...") oder eine URL dieses Panels
-     * @param string|null $hint Eine Zeile Zusatz, z. B. "3 warten auf Antwort" (max. 60 Zeichen)
-     * @param string $tone neutral | ok | warn | bad, zeigt einen Zustandspunkt vor dem Zusatz
-     * @param string|null $icon Font-Awesome-4-Name ohne "fa-", z. B. "life-ring"
-     */
     public function __construct(
         public readonly string $title,
         public readonly string $value,
@@ -27,11 +15,6 @@ final class Tile
     ) {
     }
 
-    /**
-     * Geprueft und gekuerzt, fertig fuer Cache und Ansicht.
-     *
-     * @return array{title: string, value: string, link: ?string, hint: ?string, tone: string, icon: string}
-     */
     public function toArray(): array
     {
         $hint = $this->hint !== null ? trim($this->hint) : '';
@@ -46,7 +29,6 @@ final class Tile
         ];
     }
 
-    /** Nur Pfade im Panel und URLs mit dem Host des Panels; alles andere entfaellt. */
     private static function safeLink(?string $link): ?string
     {
         if ($link === null || $link === '' || strlen($link) > 300) {

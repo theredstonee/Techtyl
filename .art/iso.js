@@ -1,9 +1,6 @@
-/* Isometrische Klötzchen-Welt – Grundmotiv für die Minecraft-Familie.
-   Eigene, neutrale Würfel-Geometrie (keine Spieltexturen). */
 (function () {
   const A = window.A;
 
-  // Würfel; (x,y) = oberer Eckpunkt der Deckfläche
   A.cube = function (ctx, x, y, tw, th, d, cT, cL, cR, edge) {
     ctx.lineWidth = 1; ctx.lineJoin = 'round';
     if (d > 0) {
@@ -29,9 +26,6 @@
     return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
   };
 
-  /* o: seed, bg, tw, bh, oy, dx, depth, cell(i,j,noise) -> {h, top, kind, tree, skip, glow, deco}
-        sL, sR (Seitenfaktoren), shadow (Farbe), edge (Alpha), accent {fx, fy, color, halo, win}
-        fog [farbe, alpha, bis], light [farbe, alpha], vig [farbe, alpha], grain, after(ctx, info) */
   A.isoScene = function (ctx, W, H, o) {
     const tw = o.tw || 34, th = tw / 2, bh = o.bh || 17;
     const n = A.makeNoise(o.seed);
@@ -49,7 +43,6 @@
     if (o.before) o.before(ctx, n);
 
     const U = Math.ceil(W / 2 / tw) + 3, V = Math.ceil((H - oy) / th) + 26;
-    // Akzent-Zelle suchen: höchste Landzelle im Fenster
     let acc = null;
     if (o.accent) {
       let best = -1e9;
@@ -79,7 +72,6 @@
         for (let k = 1; k <= 3; k++) { const q = cell(i, j - k); if (!q.skip && q.eh - c.h >= k) { shadowed = true; break; } }
       }
       if (shadowed) top = A.mix(top, o.shadow || '#101820', o.shadowAmt || 0.36);
-      // Ferne (oben im Bild) ins Himmelslicht ziehen, Vordergrund bleibt satt
       if (o.atmo && c.kind !== 'glow') {
         const span = (o.atmo.horizon || H * 0.42) - (o.atmo.farY == null ? -80 : o.atmo.farY);
         const f = A.clamp(((o.atmo.horizon || H * 0.42) - Y) / span, 0, 1);

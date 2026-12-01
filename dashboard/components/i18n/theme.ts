@@ -1,5 +1,3 @@
-// Texts of the Techtyl shell: navigation, server cards, command palette.
-// Pages of other extensions use their route name, or the label from techtyl.json.
 export default {
     en: {
         'nav.search': 'Search',

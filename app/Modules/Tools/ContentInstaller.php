@@ -1,15 +1,9 @@
 <?php
-
 namespace Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Tools;
 
 use Illuminate\Support\Facades\DB;
 use Pterodactyl\Facades\Activity;
 
-/**
- * Vorgang "content.install": laedt eine Plugin-/Mod-Datei in eine Zwischendatei, prueft Groesse
- * und sha1 und setzt sie erst dann an ihren Platz. Eine ersetzte Datei (Update) wird erst nach
- * erfolgreicher Pruefung entfernt. Wartet, solange Wings schon 3 Downloads fuer den Server hat.
- */
 final class ContentInstaller
 {
     public const STEPS = [
@@ -79,7 +73,6 @@ final class ContentInstaller
                 }
             }
 
-            // Erst jetzt weicht die alte Datei (Update) bzw. eine gleichnamige eigene Datei.
             $names = array_column($wings->list($directory), 'name');
             $remove = array_values(array_unique(array_filter(
                 [$payload['replaces'] ?? null, $payload['filename']],
@@ -115,7 +108,6 @@ final class ContentInstaller
             try {
                 $state = $wings->state();
             } catch (\Throwable $e) {
-                // Zustand unbekannt: dann lieber keinen Neustart-Hinweis erzwingen.
             }
             $task->done([
                 'filename' => $payload['filename'],
@@ -127,12 +119,11 @@ final class ContentInstaller
             return;
         }
 
-        // Unbekannter Schritt (sollte nie vorkommen).
+        // Unbekannter Schritt (sollte nie vorkommen)
         self::abort($task);
         $task->fail('task_state');
     }
 
-    /** Laufenden Download stoppen und die Zwischendatei wegraeumen. */
     public static function abort(TaskContext $task): void
     {
         $payload = $task->payload;
@@ -159,7 +150,7 @@ final class ContentInstaller
             }
             $activity->log();
         } catch (\Throwable $e) {
-            // Das Protokoll darf den Vorgang nie scheitern lassen.
+            // Das Protokoll darf den Vorgang nie scheitern lassen
         }
     }
 }

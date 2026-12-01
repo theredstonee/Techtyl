@@ -1,14 +1,9 @@
 <?php
-
 namespace Pterodactyl\BlueprintFramework\Extensions\{identifier};
 
 use Pterodactyl\BlueprintFramework\Extensions\{identifier}\Designer\Clean;
 use Pterodactyl\BlueprintFramework\Extensions\{identifier}\Designer\Motifs;
 
-/**
- * Design-Einstellungen von Techtyl: Standardwerte, Pruefung und Ausgabe als CSS-Variablen.
- * Einzige Stelle, an der Werte aus der Datenbank in CSS uebersetzt werden.
- */
 class Design
 {
     public const TABLE = 'techtyl';
@@ -19,13 +14,9 @@ class Design
     public const MOTION = ['aus', 'dezent', 'voll'];
     public const SERVER_LAYOUT = ['raster', 'liste', 'kompakt'];
 
-    /**
-     * Szenen, die die Zeichen-Engine versteht. Gespeichert wird zusaetzlich "auto" (Standard)
-     * oder "none". "auto" steht nie im data-Attribut; resolveScene() loest es auf.
-     */
+    // "auto" steht nie im data-Attribut; resolveScene() loest es auf
     public const SCENES = ['contours', 'aurora', 'stars', 'forest', 'harbor', 'grid'];
 
-    /** Szene je Variante, wenn "auto" gilt und kein eigenes Bild liegt. */
     private const VARIANT_SCENES = [
         'werft' => 'contours',
         'papier' => 'grid',
@@ -36,34 +27,22 @@ class Design
     public const LOGIN_TITLE_MAX = 60;
     public const LOGIN_SUBTITLE_MAX = 160;
 
-    /** Wert von "motif" fuer "bewusst kein Bild" (sonst Schluessel eines mitgelieferten Motivs). */
+    // Wert von "motif" fuer "bewusst kein Bild" (sonst Schluessel eines mitgelieferten Motivs)
     public const MOTIF_NONE = 'none';
 
-    /**
-     * Wert von "background" fuer "bewusst kein Bild". Leer ('') bedeutet: das mitgelieferte
-     * Standardbild der jeweils aktiven Variante (siehe backgroundFor()).
-     */
     public const BACKGROUND_NONE = 'none';
 
-    /**
-     * Welche Einstellungen ein Nutzer selbst setzen darf, gruppiert nach der Admin-Grenze,
-     * die sie freigibt. Die Bildadresse (background) ist nie frei waehlbar: eigene Bilder
-     * kommen nur ueber den Upload, mitgelieferte ueber den Motiv-Schluessel (motif).
-     * Die Login-Werte (login_*) setzt nur der Admin. Die Szene (scene) gehoert zur Hintergrund-Grenze.
-     */
     public const GROUPS = [
         'appearance' => ['variant', 'accent', 'radius', 'motion'],
         'layout' => ['navigation', 'server_layout', 'banners', 'banner_height'],
         'background' => ['dim', 'opacity', 'blur', 'motif', 'scene'],
     ];
 
-    /** @return string[] */
     public static function userKeys(): array
     {
         return array_merge(...array_values(self::GROUPS));
     }
 
-    /** Gruppe (Admin-Grenze), zu der ein Schluessel gehoert, oder null. */
     public static function groupOf(string $key): ?string
     {
         foreach (self::GROUPS as $group => $keys) {
@@ -75,11 +54,6 @@ class Design
         return null;
     }
 
-    /**
-     * Laravel-Regeln je Schluessel (ohne required), fuer Teil-Eingaben der Client-API.
-     *
-     * @return array<string, array<int, string>>
-     */
     public static function rules(): array
     {
         return [
@@ -99,12 +73,6 @@ class Design
         ];
     }
 
-    /**
-     * Regeln fuer den kompletten Admin-Standard aus dem Designer (alle Schluessel, auch die,
-     * die nur der Admin setzt).
-     *
-     * @return array<string, array<int, mixed>>
-     */
     public static function adminRules(string $prefix): array
     {
         $rules = [];
@@ -121,13 +89,6 @@ class Design
         return $rules;
     }
 
-    /**
-     * Teil-Einstellungen eines Nutzers: nur erlaubte Schluessel, die in der Eingabe wirklich
-     * vorkommen, mit geprueften Werten.
-     *
-     * @param array<string, mixed> $input
-     * @return array<string, mixed>
-     */
     public static function partial(array $input): array
     {
         $clean = self::sanitize($input);
@@ -141,15 +102,6 @@ class Design
         return $out;
     }
 
-    /**
-     * Wirksames Design: Admin-Standard, ueberlagert mit den Nutzerwerten der freigegebenen Gruppen
-     * und (falls erlaubt) dem eigenen Hintergrundbild.
-     *
-     * @param array<string, mixed> $admin Admin-Standard
-     * @param array<string, mixed> $own Teil-Einstellungen des Nutzers
-     * @param array<string, bool> $allowed Gruppe => freigegeben
-     * @return array<string, mixed>
-     */
     public static function effective(array $admin, array $own, array $allowed, string $ownBackground = ''): array
     {
         $design = self::sanitize($admin);
@@ -164,7 +116,6 @@ class Design
                 }
             }
         }
-        // Bildwahl des Nutzers: eigener Upload vor mitgeliefertem Motiv vor "kein Bild".
         if (!empty($allowed['background'])) {
             if (self::backgroundUrl($ownBackground) !== '') {
                 $design['background'] = self::backgroundUrl($ownBackground);
@@ -178,7 +129,6 @@ class Design
         return $design;
     }
 
-    /** @return array<string, mixed> */
     public static function defaults(): array
     {
         return [
@@ -202,13 +152,6 @@ class Design
         ];
     }
 
-    /**
-     * Macht aus beliebiger Eingabe gueltige Einstellungen. Unbekannte Schluessel fallen weg,
-     * ungueltige Werte werden durch den Standard ersetzt.
-     *
-     * @param array<string, mixed> $input
-     * @return array<string, mixed>
-     */
     public static function sanitize(array $input): array
     {
         $d = self::defaults();
@@ -242,12 +185,6 @@ class Design
         ];
     }
 
-    /**
-     * Tatsaechliche Bildadresse des Hintergrunds: '' bei "kein Bild", das Standardbild der Variante,
-     * wenn nichts gewaehlt ist, sonst die gespeicherte Adresse.
-     *
-     * @param array<string, mixed> $design
-     */
     public static function backgroundFor(array $design): string
     {
         $background = $design['background'] ?? '';
@@ -261,7 +198,6 @@ class Design
         return self::backgroundUrl($background);
     }
 
-    /** Erlaubt nur https-Adressen und Pfade auf dem eigenen Panel, ohne Zeichen, die aus url("...") ausbrechen. */
     public static function backgroundUrl(mixed $value): string
     {
         if (!is_string($value)) {
@@ -280,7 +216,6 @@ class Design
         return ($local || $remote) ? $value : '';
     }
 
-    /** @param string|null $stored JSON aus der Datenbank */
     public static function fromStored(?string $stored): array
     {
         $decoded = json_decode((string) $stored, true);
@@ -288,18 +223,10 @@ class Design
         return self::sanitize(is_array($decoded) ? $decoded : []);
     }
 
-    /**
-     * CSS-Variablen fuer den Wrapper. Alle Werte stammen aus sanitize() und sind damit
-     * auf Hex-Farben, Zahlen und gepruefte Adressen beschraenkt.
-     *
-     * @param array<string, mixed> $design
-     */
     public static function toCss(array $design): string
     {
         $design = self::sanitize($design);
         $resolved = self::backgroundFor($design);
-        // Mit einer Szene ersetzt die Animation das Standardbild der Variante, statt darueber zu liegen.
-        // Ausdruecklich gewaehlte Bilder bleiben stehen (dann ergibt "auto" ohnehin keine Szene).
         if (($design["background"] ?? "") === "" && self::resolveScene($design) !== "none") {
             $resolved = "";
         }
@@ -315,8 +242,6 @@ class Design
             '--techtyl-blur' => $design['blur'] . 'px',
             '--techtyl-login-image' => $design['login_image'] === '' ? 'none' : 'url("' . $design['login_image'] . '")',
         ];
-        // Login-Texte als CSS-Zeichenketten (jedes Sonderzeichen als Hex-Folge, siehe Clean::cssString).
-        // Nur gesetzt, wenn vorhanden, damit das Stylesheet sonst auf den Panel-Namen zurueckfallen kann.
         if ($design['login_title'] !== '') {
             $vars['--techtyl-login-title'] = Clean::cssString($design['login_title']);
         }
@@ -332,19 +257,11 @@ class Design
         return ':root{' . $css . '}';
     }
 
-    /** @return string[] auto, none und die sechs Szenen. */
     public static function sceneValues(): array
     {
         return array_merge(['auto', 'none'], self::SCENES);
     }
 
-    /**
-     * Szene fuer das html-Attribut. "auto" wird hier aufgeloest und nie ausgegeben:
-     * ein eigenes Bild (Upload oder eine Adresse, die kein mitgeliefertes Motiv ist) ergibt
-     * "none", sonst die Szene der Variante. Fehlt der Schluessel, gilt "auto" (sanitize).
-     *
-     * @param array<string, mixed> $design
-     */
     public static function resolveScene(array $design): string
     {
         $design = self::sanitize($design);
@@ -359,13 +276,6 @@ class Design
         return self::VARIANT_SCENES[$design['variant']] ?? 'contours';
     }
 
-    /**
-     * Hat jemand ausdruecklich ein Bild gewaehlt (eigener Upload, Adresse oder ein mitgeliefertes
-     * Motiv)? Dann bleibt dieses Bild stehen und "auto" waehlt keine Szene. Leer ist das Standardbild
-     * der Variante, "none" heisst ohne Bild; beides ist keine ausdrueckliche Bildwahl.
-     *
-     * @param array<string, mixed> $design bereits durch sanitize()
-     */
     private static function customBackground(array $design): bool
     {
         $background = $design["background"] ?? "";
@@ -373,12 +283,6 @@ class Design
         return is_string($background) && $background !== "" && $background !== self::BACKGROUND_NONE;
     }
 
-    /**
-     * Attribute fuer das html-Element, an denen das Stylesheet Variante und Anordnung erkennt.
-     *
-     * @param array<string, mixed> $design
-     * @return array<string, string>
-     */
     public static function attributes(array $design): array
     {
         $design = self::sanitize($design);

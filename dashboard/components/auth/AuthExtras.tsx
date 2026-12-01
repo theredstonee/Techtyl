@@ -5,12 +5,6 @@ import texts from '@blueprint/extensions/techtyl/i18n/auth';
 import { attachToken, mountWidget } from './turnstile';
 import './styles.css';
 
-/*
- * Ergaenzt die Anmeldeseiten des Panels: Turnstile-Pruefung, Anmeldung ueber Discord/Google
- * und der Link zur Registrierung. Was davon erscheint, bestimmt der Admin; ist das Modul aus,
- * antwortet die Abfrage mit 404 und es erscheint nichts.
- */
-
 const BASE = '/extensions/techtyl/auth';
 
 interface Provider {

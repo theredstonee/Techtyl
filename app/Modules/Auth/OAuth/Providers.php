@@ -1,13 +1,8 @@
 <?php
-
 namespace Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Auth\OAuth;
 
 use Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Auth\Config;
 
-/**
- * Authorization-Code-Flow fuer Discord und Google ohne Zusatzpakete.
- * Discord: state. Google (OpenID Connect): state, PKCE (S256) und nonce.
- */
 class Providers
 {
     private const DISCORD_AUTHORIZE = 'https://discord.com/oauth2/authorize';
@@ -27,7 +22,6 @@ class Providers
         return rtrim(strtr(base64_encode(hash('sha256', $verifier, true)), '+/', '-_'), '=');
     }
 
-    /** Adresse, zu der der Browser fuer die Anmeldung beim Anbieter geschickt wird. */
     public static function authorizeUrl(string $provider, string $state, string $verifier, string $nonce): string
     {
         $query = [
@@ -53,11 +47,6 @@ class Providers
         ]);
     }
 
-    /**
-     * Tauscht den Code ein und liefert die Identitaet beim Anbieter.
-     *
-     * @return array{id: string, email: string, verified: bool, name: string, label: string}|null
-     */
     public static function identity(string $provider, string $code, string $verifier, string $nonce): ?array
     {
         $form = [
@@ -73,7 +62,6 @@ class Providers
             : self::discord($form);
     }
 
-    /** @param array<string, string> $form */
     private static function discord(array $form): ?array
     {
         $token = self::transport()->postForm(self::DISCORD_TOKEN, $form);
@@ -98,7 +86,6 @@ class Providers
         ];
     }
 
-    /** @param array<string, string> $form */
     private static function google(array $form, string $nonce): ?array
     {
         $token = self::transport()->postForm(self::GOOGLE_TOKEN, $form);
@@ -107,9 +94,7 @@ class Providers
             return null;
         }
 
-        // Das ID-Token kommt direkt und TLS-gesichert vom Token-Endpunkt von Google; laut
-        // OpenID Connect Core 3.1.3.7 darf dann die TLS-Pruefung die Signaturpruefung ersetzen.
-        // Aussteller, Empfaenger, Ablauf und nonce werden geprueft.
+        // 7 darf dann die TLS-Pruefung die Signaturpruefung ersetzen
         $segments = explode('.', $jwt);
         if (count($segments) !== 3) {
             return null;

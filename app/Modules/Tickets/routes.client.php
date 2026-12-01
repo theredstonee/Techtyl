@@ -1,13 +1,7 @@
 <?php
-
 use Illuminate\Support\Facades\Route;
 use Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Tickets\TicketController;
 
-/*
-| Client-API der Tickets. Praefix: /api/client/extensions/techtyl/tickets
-| Anmeldung, allgemeines Limit der Client-API und der Modul-Schalter liegen bereits davor.
-| Eroeffnen und Antworten haben eigene, engere Limits je Nutzer.
-*/
 Route::get('/', [TicketController::class, 'index']);
 Route::get('/meta', [TicketController::class, 'meta']);
 Route::post('/', [TicketController::class, 'store'])->middleware('throttle:6,10,techtyl-tickets-open');

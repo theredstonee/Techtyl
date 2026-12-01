@@ -1,8 +1,6 @@
 <?php
-
 namespace Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Assistant\Providers;
 
-/** Ergebnis eines Aufrufs: gesamter Text, Grund des Endes und (falls gemeldet) der Verbrauch. */
 class Result
 {
     public const END = 'end';

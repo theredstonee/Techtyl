@@ -1,5 +1,4 @@
 <?php
-
 namespace Pterodactyl\BlueprintFramework\Extensions\{identifier}\Http;
 
 use Pterodactyl\Http\Controllers\Controller;
@@ -7,10 +6,6 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Pterodactyl\BlueprintFramework\Extensions\{identifier}\Media;
 
-/**
- * Liefert hochgeladene Bilder aus. Die Adresse enthaelt nur das zufaellige Kennzeichen der Datei;
- * der Inhaltstyp steht fest und wird nicht vom Browser erraten.
- */
 class MediaController extends Controller
 {
     public function show(string $file): BinaryFileResponse
@@ -27,7 +22,7 @@ class MediaController extends Controller
             'Content-Security-Policy' => "default-src 'none'; sandbox",
             'Cross-Origin-Resource-Policy' => 'same-origin',
         ]);
-        // Der Name aendert sich mit jedem Upload, der Inhalt unter einem Namen nie.
+        // Der Name aendert sich mit jedem Upload, der Inhalt unter einem Namen nie
         $response->setCache(['public' => true, 'max_age' => 31536000, 'immutable' => true]);
 
         return $response;

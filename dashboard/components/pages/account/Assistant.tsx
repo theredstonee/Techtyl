@@ -102,7 +102,6 @@ export default () => {
         };
     }, []);
 
-    // Mitscrollen, solange der Nutzer am Ende des Gespraechs steht.
     useEffect(() => {
         const element = thread.current;
         if (element && stick.current) element.scrollTop = element.scrollHeight;
@@ -277,7 +276,6 @@ export default () => {
             finish();
             if (!mounted.current) return;
             if (error && error.name === 'AbortError') {
-                // Gestoppt: Der Server speichert, was bis dahin da war, und zaehlt die Anfrage.
                 patchStream((bubble) => (bubble.content ? { ...bubble, status: 'stopped' } : null));
                 setAnnounce(t('announce_stopped'));
                 window.setTimeout(() => refresh().catch(() => undefined), 900);
@@ -291,7 +289,6 @@ export default () => {
 
                 return;
             }
-            // Vor dem Start abgelehnt (Limit, Eingabe, Sitzung): nichts wurde gespeichert.
             setBubbles((list) => list.filter((bubble) => bubble.key !== questionKey && bubble.key !== answerKey));
             setDraft(text);
             const message = error instanceof ChatError ? error.message : t('no_connection');

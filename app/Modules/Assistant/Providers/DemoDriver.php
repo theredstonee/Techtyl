@@ -1,20 +1,12 @@
 <?php
-
 namespace Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Assistant\Providers;
 
 use Pterodactyl\BlueprintFramework\Extensions\{identifier}\I18n;
 
-/**
- * Answers locally with fixed, clearly labelled texts - no provider, no costs. This makes the
- * interface, the limits and the history fully testable. Keywords in the question trigger test
- * cases: /xss (HTML and script as text), /markdown, /long, /context (returns the server data
- * that was sent along), /error, /timeout. The German aliases /lang, /kontext, /fehler work too.
- */
 class DemoDriver implements Driver
 {
     private const BLOCK = '/\[\[SERVER DATA[^\]]*BEGIN\]\]\n(.*?)\n\[\[SERVER DATA[^\]]*END\]\]/su';
 
-    /** @param int $delay pause between two words in microseconds */
     public function __construct(private int $delay = 28000)
     {
     }
@@ -22,7 +14,6 @@ class DemoDriver implements Driver
     public function chat(string $system, array $messages, int $maxTokens, callable $onText, callable $onIdle): Result
     {
         $last = (string) (end($messages)['content'] ?? '');
-        // The question comes before the data block; keywords inside server data do not count.
         $question = mb_strtolower((string) preg_replace('/\[\[SERVER DATA.*$/su', '', $last));
         $has = static fn (string ...$words): bool => array_filter($words, static fn ($word) => str_contains($question, $word)) !== [];
 

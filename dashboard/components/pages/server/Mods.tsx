@@ -80,7 +80,6 @@ const writeStored = (key: string, value: string | null) => {
         if (value === null) window.localStorage.removeItem(key);
         else window.localStorage.setItem(key, value);
     } catch (error) {
-        // Ohne Speicher gilt die Auswahl nur bis zum Neuladen.
     }
 };
 
@@ -94,7 +93,7 @@ const gameVersionText = (ver: ContentVersion): string => {
     return list.join(', ');
 };
 
-/* ------------------------------------------------------------------ Projektansicht */
+// Projektansicht
 
 interface ProjectDialogProps {
     server: string;
@@ -293,7 +292,7 @@ const ProjectDialog = ({ server, projectId, kindLabel, canInstall, task, onClose
     );
 };
 
-/* ------------------------------------------------------------------ Abhaengigkeiten */
+// Abhaengigkeiten
 
 interface DependencyDialogProps {
     prompt: DependencyPrompt;
@@ -362,7 +361,7 @@ const DependencyDialog = ({ prompt, kindWord, onClose, onConfirm }: DependencyDi
     );
 };
 
-/* ------------------------------------------------------------------ Seite */
+// Seite
 
 const ContentPage = ({ meta, server }: { meta: ToolsMeta; server: string }) => {
     const { status } = useServer();
@@ -461,7 +460,6 @@ const ContentPage = ({ meta, server }: { meta: ToolsMeta; server: string }) => {
         return map;
     }, [tasks.active]);
 
-    // Filter (Kategorien, Sortierungen) einmal laden.
     useEffect(() => {
         if (!can.read) return;
         let alive = true;
@@ -475,7 +473,6 @@ const ContentPage = ({ meta, server }: { meta: ToolsMeta; server: string }) => {
         };
     }, [server, can.read, loadInstalled]);
 
-    // Eingabe verzoegert uebernehmen, damit nicht jeder Tastendruck sucht.
     useEffect(() => {
         const timer = window.setTimeout(() => setQuery(input.trim()), 320);
 
@@ -513,7 +510,6 @@ const ContentPage = ({ meta, server }: { meta: ToolsMeta; server: string }) => {
         runSearch(0);
     }, [runSearch, attempt]);
 
-    // Der Neustart-Hinweis erledigt sich, sobald der Server neu startet oder aus ist.
     const lastStatus = useRef(status);
     useEffect(() => {
         if (restart && lastStatus.current === 'running' && status && status !== 'running') {
@@ -540,7 +536,6 @@ const ContentPage = ({ meta, server }: { meta: ToolsMeta; server: string }) => {
         [server, track, push]
     );
 
-    /** Installieren aus Liste oder Projektansicht: Version waehlen, Abhaengigkeiten klaeren, starten. */
     const beginInstall = useCallback(
         async (request: InstallRequest) => {
             if (resolving[request.projectId] || taskByProject[request.projectId]) return;

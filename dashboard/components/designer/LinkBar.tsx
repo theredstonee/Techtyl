@@ -17,7 +17,6 @@ const NETWORKS: Record<string, string> = {
     reddit: 'Reddit',
 };
 
-/** Website and social links from the designer, as a bar above the content or a floating dock. */
 export default function LinkBar({ links }: { links: LinkSet }) {
     const t = useT(texts);
     const newTab = t('opens_new_tab');

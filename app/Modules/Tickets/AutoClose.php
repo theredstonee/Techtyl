@@ -1,5 +1,4 @@
 <?php
-
 namespace Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Tickets;
 
 use Illuminate\Support\Facades\DB;
@@ -9,15 +8,10 @@ use Pterodactyl\BlueprintFramework\Extensions\{identifier}\I18n;
 use Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules;
 use Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Tickets\Notifications\TicketNotification;
 
-/**
- * Zeitgesteuerte Aufgabe: schliesst Tickets, bei denen der Nutzer seit N Tagen am Zug ist und
- * nicht geantwortet hat, und raeumt verwaiste Anhaenge weg.
- */
 class AutoClose
 {
     private const BATCH = 200;
 
-    /** @return array{closed: int, pruned: int, skipped: string|null} */
     public static function run(): array
     {
         if (!Modules::enabled('tickets') || !Schema::hasTable(Tickets::TICKETS)) {
@@ -34,7 +28,6 @@ class AutoClose
                 ->orderBy('id')->limit(self::BATCH)->pluck('id');
             foreach ($ids as $id) {
                 try {
-                    // Erneut unter Sperre pruefen: der Nutzer koennte in diesem Moment antworten.
                     $done = DB::transaction(function () use ($id, $days) {
                         $still = DB::table(Tickets::TICKETS)->where('id', $id)
                             ->whereIn('status', [Tickets::ANSWERED, Tickets::WAITING])

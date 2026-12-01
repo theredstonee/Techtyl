@@ -34,9 +34,6 @@ const Meter = ({ label, value, fallback, detail }: { label: string; value: numbe
     </div>
 );
 
-// Ersetzt die Zeile der Serverliste: Karte mit Banner, Zustand, Adresse und Auslastung in Prozent.
-// Anordnung (Raster, Liste, Kompakt) und Banner an/aus regelt das Stylesheet ueber data-techtyl-*.
-// Der Link liegt ueber der Karte, die Knopfe darueber, damit die Karte kein Knopf im Link wird.
 export default ({ server, className }: { server: Server; className?: string }) => {
     const interval = useRef<Timer>(null) as React.MutableRefObject<Timer>;
     const menuButton = useRef<HTMLButtonElement>(null);
@@ -58,7 +55,6 @@ export default ({ server, className }: { server: Server; className?: string }) =
     }, [stats?.isSuspended, server.status]);
 
     useEffect(() => {
-        // Gesperrte Server liefern keine Auslastung
         if (isSuspended) return;
 
         getStats().then(() => {

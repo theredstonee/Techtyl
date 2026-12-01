@@ -1,15 +1,8 @@
 <?php
-
 namespace Pterodactyl\BlueprintFramework\Extensions\{identifier}\Designer;
 
 use Illuminate\Support\Facades\Log;
 
-/**
- * Mitgelieferte Server-Banner aus public/defaults/manifest.json (Abschnitt "banners").
- * Zuordnung je Egg: exakter Egg-Name, dann die Stichwort-Regeln in ihrer Reihenfolge
- * ("contains" = Teilzeichenfolge, "word" = ganzes Wort), dann der Nest-Name, sonst der Standard.
- * Das Manifest wird je Anfrage einmal gelesen; Dateinamen nur nach dem Muster ^[a-z0-9-]+\.webp$.
- */
 class DefaultBanners
 {
     public const URL_PREFIX = '/extensions/{identifier}/defaults/banners/';
@@ -17,7 +10,6 @@ class DefaultBanners
 
     private const FILE_PATTERN = '/^[a-z0-9-]+\.webp$/';
 
-    /** @var array{items: array<string, string>, eggs: array<string, string>, rules: array<int, array{0: string, 1: string, 2: string}>, nests: array<string, string>, default: string, position: string}|null */
     private static ?array $data = null;
 
     private static function load(): array
@@ -69,13 +61,11 @@ class DefaultBanners
         return self::$data = $data;
     }
 
-    /** Bildposition, die das Manifest fuer Banner empfiehlt (z. B. "50% 30%"). */
     public static function position(): string
     {
         return self::load()['position'];
     }
 
-    /** Adresse des passenden mitgelieferten Banners; leer, wenn es keins gibt. */
     public static function urlFor(?string $eggName, ?string $nestName): string
     {
         $data = self::load();

@@ -1,15 +1,8 @@
 <?php
-
 namespace Pterodactyl\BlueprintFramework\Extensions\{identifier};
 
-/**
- * Prueft ein hochgeladenes Bild und kodiert es neu. Gespeichert wird nie die Originaldatei,
- * sondern nur das Ergebnis dieser Klasse: Pixel werden in eine neue Flaeche kopiert und neu
- * geschrieben, Metadaten und angehaengte Nutzlast gehen dabei verloren.
- */
 class ImageProcessor
 {
-    /** Groesste Ausgabemasse je Verwendungszweck (Breite, Hoehe). Groessere Bilder werden verkleinert. */
     public const KINDS = [
         'background' => [2560, 1440],
         'banner' => [1920, 1080],
@@ -21,11 +14,6 @@ class ImageProcessor
     public const MAX_SIDE = 8000;
     public const MAX_PIXELS = 25000000;
 
-    /**
-     * Welche der erlaubten Formate dieser Server lesen kann (haengt davon ab, wie GD gebaut wurde).
-     *
-     * @return array<string, bool>
-     */
     public static function readable(): array
     {
         return [
@@ -35,7 +23,6 @@ class ImageProcessor
         ];
     }
 
-    /** Format, in dem gespeichert wird: [Dateiendung, MIME-Typ]. */
     public static function outputFormat(): array
     {
         if (function_exists('imagewebp')) {
@@ -48,11 +35,6 @@ class ImageProcessor
         return ['png', 'image/png'];
     }
 
-    /**
-     * @return array{data: string, ext: string, mime: string, width: int, height: int}
-     *
-     * @throws ImageRejected
-     */
     public static function process(string $path, string $kind): array
     {
         if (!isset(self::KINDS[$kind]) || !function_exists('imagecreatetruecolor')) {
@@ -87,7 +69,6 @@ class ImageProcessor
         $targetWidth = max(1, (int) round($width * $scale));
         $targetHeight = max(1, (int) round($height * $scale));
 
-        // GD haelt das Bild unkomprimiert im Speicher; vorher pruefen, statt den Prozess abstuerzen zu lassen.
         if (!self::reserveMemory(($width * $height + 2 * $targetWidth * $targetHeight) * 5 + 16 * 1024 * 1024)) {
             throw new ImageRejected(I18n::t('core.image_server'));
         }
@@ -116,7 +97,6 @@ class ImageProcessor
             }
 
             if ($ext === 'jpg') {
-                // JPEG kennt keine Transparenz: auf dunklem Grund zusammenfuehren.
                 imagefill($target, 0, 0, imagecolorallocate($target, 16, 18, 20));
                 imagealphablending($target, true);
             } else {
@@ -146,10 +126,6 @@ class ImageProcessor
         }
     }
 
-    /**
-     * Bestimmt den Typ aus den ersten Bytes UND ueber fileinfo; beide muessen uebereinstimmen.
-     * Dateiname und der vom Browser gemeldete Typ spielen keine Rolle.
-     */
     public static function detect(string $path): ?string
     {
         $head = (string) @file_get_contents($path, false, null, 0, 16);
@@ -167,7 +143,6 @@ class ImageProcessor
         return $sniffed === $magic ? $magic : null;
     }
 
-    /** Dreht ein JPEG nach seiner EXIF-Ausrichtung, weil diese Angabe beim Neukodieren wegfaellt. */
     private static function upright(\GdImage $image, string $path): \GdImage
     {
         if (!function_exists('exif_read_data')) {
@@ -188,7 +163,6 @@ class ImageProcessor
         return $rotated instanceof \GdImage ? $rotated : $image;
     }
 
-    /** Stellt sicher, dass genug Arbeitsspeicher frei ist, und hebt die Grenze dafuer bei Bedarf an. */
     private static function reserveMemory(int $bytes): bool
     {
         $needed = memory_get_usage() + $bytes;

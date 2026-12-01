@@ -1,21 +1,7 @@
-/* Techtyl, Client-Oberflaeche.
-   Farben und Masse kommen als --techtyl-* Variablen aus dem Wrapper (Designer, ohne Neubau
-   aenderbar). Die Grundfarben des Panels biegt techtyl.js in den Stylesheets auf die
-   Variablen aus Abschnitt 2 um; diese Datei legt Schrift, Flaechen, Anordnung und Bewegung fest.
-   Anker: ids des Panels (#NavigationBar, #SubNavigation, #logo, #modal-portal), href/name/type,
-   Namen der Komponenten im Klassennamen ([class*='ServerRow']) und data-techtyl-* von techtyl.js.
-   Gehashte Klassen (z. B. style-module_Ab12) kommen nicht vor.
-   Banner je Server:  a[href='/server/1d1a5ad0'], html[data-techtyl-server='1d1a5ad0']
-                      { --techtyl-banner: url('...'); }
-   1 Schriften   2 Variablen   3 Grundlage   4 Bewegung   5 Navigation   6 Seitengeruest
-   7 Flaechen    8 Formulare   9 Knoepfe     10 Serverliste   11 Server-Seiten
-   12 Dialoge, Menues, Meldungen   13 Anmeldung und Fehlerseiten   14 Schmal */
+/* 1 Schriften */
+/* nicht aufloesen und bricht sonst ab */
 
-/* ---------- 1 Schriften ---------- */
-/* Die @font-face-Regeln setzt techtyl.js ein: der Bau des Panels (css-loader) kann Adressen
-   wie /extensions/techtyl/fonts/... nicht aufloesen und bricht sonst ab. */
-
-/* ---------- 2 Variablen ---------- */
+/* 2 Variablen */
 :root {
   --techtyl-bg: #0f1c23;
   --techtyl-surface-c: #172a33;
@@ -87,7 +73,6 @@ html[data-techtyl-variant='kiefer'] {
   --techtyl-ok: #8fdc8a;
 }
 
-/* Abgeleitete Werte. Auf body, damit sie Variante und Designer-Werte von <html> aufnehmen. */
 body {
   --techtyl-surface: color-mix(in srgb, var(--techtyl-surface-c) var(--techtyl-opacity), transparent);
   --techtyl-raise: color-mix(in srgb, var(--techtyl-raise-c) var(--techtyl-opacity), transparent);
@@ -106,11 +91,9 @@ body {
   --techtyl-accent-hover: color-mix(in srgb, var(--techtyl-accent) 86%, var(--techtyl-text));
   --techtyl-accent-wash: color-mix(in srgb, var(--techtyl-accent) 14%, transparent);
   --techtyl-ring: 0 0 0 3px color-mix(in srgb, var(--techtyl-accent) 32%, transparent);
-  /* Flaechenfarben fuer Zustaende: so gewaehlt, dass die normale Schriftfarbe darauf lesbar bleibt */
   --techtyl-bad-fill: color-mix(in srgb, var(--techtyl-bad) 62%, var(--techtyl-bg));
   --techtyl-ok-fill: color-mix(in srgb, var(--techtyl-ok) 46%, var(--techtyl-bg));
   --techtyl-warn-fill: color-mix(in srgb, var(--techtyl-warn) 46%, var(--techtyl-bg));
-  /* Palette des Panels -> Techtyl (techtyl.js setzt diese Namen in die Stylesheets ein) */
   --techtyl-n900: var(--techtyl-sunken);
   --techtyl-n800: var(--techtyl-field);
   --techtyl-n700: var(--techtyl-surface);
@@ -138,9 +121,7 @@ html[data-techtyl-variant='papier'] body {
   --techtyl-n500: color-mix(in srgb, var(--techtyl-bg) 70%, var(--techtyl-line));
 }
 
-/* ---------- 3 Grundlage ---------- */
-/* html bekommt bewusst keinen eigenen Hintergrund: nur so wandert der von body auf die Zeichenflaeche
-   und der Bild-Hintergrund (#techtyl-backdrop, z-index -1) bleibt sichtbar */
+/* 3 Grundlage */
 html {
   scrollbar-color: var(--techtyl-line) transparent;
 }
@@ -240,7 +221,7 @@ body ::-webkit-scrollbar-thumb:hover {
   z-index: 60;
 }
 
-/* ---------- 4 Bewegung ---------- */
+/* 4 Bewegung */
 @keyframes techtyl-rise {
   from {
     opacity: 0;
@@ -332,7 +313,6 @@ body ::-webkit-scrollbar-thumb:hover {
   }
 }
 
-/* Seitenwechsel: Inhalt gleitet kurz nach oben ein */
 #app section > div[class*='PageContentBlock___StyledContentContainer-'] {
   animation: techtyl-page 220ms cubic-bezier(0.22, 0.8, 0.3, 1) both;
 }
@@ -353,11 +333,7 @@ html[data-techtyl-motion='aus'] *::after {
   }
 }
 
-/* ---------- 5 Navigation ---------- */
-/* Aufbau (theme/Navigation.tsx, theme/ServerNavigation.tsx):
-   header.techtyl-nav > .techtyl-nav__bar (Name, schmale Knoepfe) + .techtyl-nav__panel (Suche, Links, Fuss)
-   div.techtyl-subnav--server > .techtyl-subnav__head + nav.techtyl-subnav__body > .techtyl-subnav__group
-   Grundform hier: schmale Fenster (Leiste oben, Menue klappt auf). Ab 1024px je nach data-techtyl-nav. */
+/* 5 Navigation */
 .techtyl-nav {
   position: sticky;
   top: 0;
@@ -561,7 +537,6 @@ html[data-techtyl-motion='aus'] *::after {
   color: var(--techtyl-accent-text);
 }
 
-/* Gleitender Marker: techtyl.js misst den aktiven Eintrag, die Flaeche faehrt per transform dorthin */
 [data-techtyl-track][data-techtyl-marker] .active {
   background: none;
   box-shadow: none;
@@ -672,7 +647,6 @@ html[data-techtyl-motion='aus'] *::after {
   transform: rotate(180deg);
 }
 
-/* Kleines Menue (Benutzer) */
 .techtyl-menu {
   position: absolute;
   left: 0;
@@ -714,7 +688,6 @@ html[data-techtyl-motion='aus'] *::after {
   background: color-mix(in srgb, var(--techtyl-text) 9%, transparent);
 }
 
-/* Zustandspunkt (Navigation und Karten) */
 .techtyl-dot {
   --techtyl-state: var(--techtyl-faint);
   position: relative;
@@ -757,12 +730,10 @@ html[data-techtyl-motion='voll'] .techtyl-dot:is([data-state='starting'], [data-
   animation: techtyl-breathe 1.1s var(--techtyl-ease) infinite;
 }
 
-/* Kontoseiten stehen in der Hauptnavigation; die alte Reiterleiste entfaellt */
 .techtyl-subnav--account {
   display: none;
 }
 
-/* Server-Navigation, schmal: Kopf mit Name und aktueller Seite, klappt die Gruppen auf */
 .techtyl-subnav--server {
   position: sticky;
   top: 57px;
@@ -895,7 +866,7 @@ html[data-techtyl-motion='voll'] .techtyl-dot:is([data-state='starting'], [data-
     animation: none;
   }
 
-  /* ===== Seitenleiste (Standard) ===== */
+  /* Seitenleiste (Standard) */
   html:not([data-techtyl-nav='icons']):not([data-techtyl-nav='top']) .techtyl-nav {
     position: fixed;
     inset: 0 auto 0 0;
@@ -968,7 +939,6 @@ html[data-techtyl-motion='voll'] .techtyl-dot:is([data-state='starting'], [data-
     flex: none;
   }
 
-  /* Im Server ist "Server" der Rueckweg zur Liste, nicht die aktive Seite */
   html:not([data-techtyl-nav='top'])[data-techtyl-area='server'] .techtyl-nav__links[data-techtyl-marker]::after {
     background: none;
     box-shadow: none;
@@ -989,7 +959,6 @@ html[data-techtyl-motion='voll'] .techtyl-dot:is([data-state='starting'], [data-
     color: var(--techtyl-faint);
   }
 
-  /* Im Server zeigt die Leiste statt der Kontoseiten die Seiten des Servers */
   html:not([data-techtyl-nav='icons']):not([data-techtyl-nav='top'])[data-techtyl-area='server'] .techtyl-nav__links > :not(#NavigationDashboard) {
     display: none;
   }
@@ -1024,7 +993,7 @@ html[data-techtyl-motion='voll'] .techtyl-dot:is([data-state='starting'], [data-
     overflow: visible;
   }
 
-  /* ===== Symbol-Leiste ===== */
+  /* Symbol-Leiste */
   html[data-techtyl-nav='icons'] .techtyl-nav {
     position: fixed;
     inset: 0 auto 0 0;
@@ -1047,7 +1016,6 @@ html[data-techtyl-motion='voll'] .techtyl-dot:is([data-state='starting'], [data-
     justify-content: center;
   }
 
-  /* Vom Namen bleibt der Anfangsbuchstabe */
   html[data-techtyl-nav='icons'] .techtyl-nav__brand {
     flex: none;
   }
@@ -1153,7 +1121,7 @@ html[data-techtyl-motion='voll'] .techtyl-dot:is([data-state='starting'], [data-
     transform-origin: 0 100%;
   }
 
-  /* ===== Navigation oben ===== */
+  /* Navigation oben */
   html[data-techtyl-nav='top'] .techtyl-nav {
     display: flex;
     align-items: center;
@@ -1257,7 +1225,6 @@ html[data-techtyl-motion='voll'] .techtyl-dot:is([data-state='starting'], [data-
     animation-name: techtyl-drop;
   }
 
-  /* ===== Symbol-Leiste und oben: die Seiten des Servers stehen als eigene Spalte links ===== */
   html:is([data-techtyl-nav='icons'], [data-techtyl-nav='top']) .techtyl-subnav--server {
     position: fixed;
     left: 0;
@@ -1308,7 +1275,6 @@ kbd {
   white-space: nowrap;
 }
 
-/* Befehlspalette (Strg+K) */
 .techtyl-palette {
   position: fixed;
   inset: 0;
@@ -1456,7 +1422,7 @@ kbd {
   margin-right: 3px;
 }
 
-/* ---------- 6 Seitengeruest ---------- */
+/* 6 Seitengeruest */
 #app div[class*='ContentContainer-'] {
   max-width: 1232px;
   padding-left: 16px;
@@ -1470,7 +1436,6 @@ kbd {
   margin-bottom: 40px;
 }
 
-/* Seitentitel aus dem Fenstertitel (techtyl.js); die Konsole hat eine eigene Kopfzeile */
 #app div[class*='PageContentBlock___StyledContentContainer-']::before {
   content: var(--techtyl-title);
   display: block;
@@ -1510,7 +1475,7 @@ html[data-techtyl-area='server'][data-techtyl-page='console'] #app div[class*='P
   }
 }
 
-/* ---------- 7 Flaechen ---------- */
+/* 7 Flaechen */
 #app div[class*='ContentBox___StyledDiv'],
 #app div[class*='TitledGreyBox___StyledDiv-'],
 #app div[class*='PageContentBlock'] > .bg-gray-700,
@@ -1578,7 +1543,6 @@ html[data-techtyl-area='server'][data-techtyl-page='console'] #app div[class*='P
   border-color: var(--techtyl-edge);
 }
 
-/* Listenzeilen erscheinen gestaffelt */
 html[data-techtyl-motion='voll'] #app div[class*='PageContentBlock'] > [class*='GreyRowBox'],
 html[data-techtyl-motion='voll'] #app div[class*='PageContentBlock'] > div > [class*='GreyRowBox'] {
   animation: techtyl-item 260ms cubic-bezier(0.22, 0.8, 0.3, 1) both;
@@ -1604,7 +1568,6 @@ html[data-techtyl-motion='voll'] #app [class*='GreyRowBox']:nth-child(n + 6) {
   animation-delay: 100ms;
 }
 
-/* Leere Zustaende: ruhiger Hinweis in einer gestrichelten Flaeche */
 #app div[class*='PageContentBlock'] > p[class*='Container___StyledP'],
 #app div[class*='PageContentBlock'] > div[class*='Fade'] > p[class*='Container___StyledP'],
 #app div[class*='PageContentBlock'] > p.text-center {
@@ -1661,7 +1624,7 @@ html[data-techtyl-motion='voll'] #app [class*='GreyRowBox']:nth-child(n + 6) {
   border-radius: var(--techtyl-r-s);
 }
 
-/* ---------- 8 Formulare ---------- */
+/* 8 Formulare */
 :is(#app, #modal-portal) label[class*='Label-'] {
   margin-bottom: 6px;
   font-size: 13px;
@@ -1821,7 +1784,7 @@ html[data-techtyl-accent='hell'] :is(#app, #modal-portal) input[type='checkbox']
   outline-offset: 2px;
 }
 
-/* ---------- 9 Knoepfe ---------- */
+/* 9 Knoepfe */
 :is(#app, #modal-portal) :is(button[class*='style-module_'], button[class*='Button__ButtonStyle'], a[class*='Button__ButtonStyle']) {
   border-radius: var(--techtyl-r-s);
   font-family: var(--techtyl-body);
@@ -1872,9 +1835,7 @@ html[data-techtyl-accent='hell'] :is(#app, #modal-portal) input[type='checkbox']
   cursor: not-allowed;
 }
 
-/* ---------- 10 Serverliste ---------- */
-/* Karten aus theme/ServerCard.tsx. Banner je Karte: style="--techtyl-banner: url(...)" (setzt die
-   Karte selbst aus der Techtyl-API); ohne Bild zeichnen Hoehenlinien in den Farben der Variante. */
+/* 10 Serverliste */
 #app div[class*='PageContentBlock']:has(> .techtyl-card) {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
@@ -1892,7 +1853,6 @@ html[data-techtyl-accent='hell'] :is(#app, #modal-portal) input[type='checkbox']
   margin-bottom: 6px;
 }
 
-/* Schalter "eigene / alle Server" rechts neben dem Titel */
 #app div[class*='DashboardContainer___StyledDiv'] {
   grid-row: 1;
   justify-self: end;
@@ -1990,7 +1950,6 @@ html[data-techtyl-accent='hell'] :is(#app, #modal-portal) input[type='checkbox']
   transform: scale(1.05);
 }
 
-/* Bild-Banner laufender Server wandern in der Stufe "voll" sehr langsam */
 html[data-techtyl-motion='voll'] .techtyl-card[data-banner='eigen'][data-state='running']:not(:hover) .techtyl-card__banner {
   animation: techtyl-drift 28s ease-in-out infinite alternate;
 }
@@ -2032,7 +1991,6 @@ html[data-techtyl-banners='aus'] .techtyl-card__body {
   text-overflow: ellipsis;
 }
 
-/* Auf einem Bild braucht der Name Halt: weicher Schatten in der Flaechenfarbe */
 .techtyl-card[data-banner='eigen'] .techtyl-card__name {
   text-shadow: 0 1px 12px var(--techtyl-surface-c), 0 0 2px var(--techtyl-surface-c);
 }
@@ -2132,7 +2090,6 @@ html[data-techtyl-banners='aus'] .techtyl-card__body {
   color: var(--techtyl-bad);
 }
 
-/* Platzhalter, solange die Auslastung laedt */
 .techtyl-card__meters[data-empty] i {
   position: relative;
   display: block;
@@ -2155,7 +2112,6 @@ html[data-techtyl-banners='aus'] .techtyl-card__body {
   animation: techtyl-shimmer 1.3s var(--techtyl-ease) infinite;
 }
 
-/* Puls-Linie: ein Strich laeuft die Herzschlag-Kurve entlang */
 .techtyl-card__pulse {
   display: block;
   width: 100%;
@@ -2307,8 +2263,7 @@ html[data-techtyl-servers='kompakt'] .techtyl-card__pulse {
   display: none;
 }
 
-/* ---------- 11 Server-Seiten ---------- */
-/* Kopf der Konsole: Banner, Name, Ein/Aus-Knoepfe */
+/* 11 Server-Seiten */
 #app div[class*='PageContentBlock'] > .grid.grid-cols-4:has(h1) {
   position: relative;
   isolation: isolate;
@@ -2404,7 +2359,6 @@ html[data-techtyl-banners='aus'] #app div[class*='PageContentBlock'] > .grid.gri
   color: var(--techtyl-accent);
 }
 
-/* Kennzahlen neben der Konsole: eine Flaeche mit feinen Trennlinien */
 #app .grid.grid-cols-6:has(> div .truncate) {
   gap: 1px;
   align-content: start;
@@ -2476,7 +2430,6 @@ html[data-techtyl-banners='aus'] #app div[class*='PageContentBlock'] > .grid.gri
   line-height: 1.9;
 }
 
-/* Mit Prozentwert: Prozent gross, Rohwert klein daneben, Balken an der Unterkante */
 #app .grid.grid-cols-6 > div[data-techtyl-pct] .truncate {
   display: flex;
   align-items: baseline;
@@ -2538,13 +2491,10 @@ html[data-techtyl-banners='aus'] #app div[class*='PageContentBlock'] > .grid.gri
   color: var(--techtyl-text);
 }
 
-/* Die Linien zeichnet das Panel fest in Tuerkis: techtyl.js berechnet, um wie viel Grad der
-   Farbton zur Akzentfarbe gedreht werden muss; Graustufen (Raster, Beschriftung) bleiben. */
 #app div.group:has(> div > canvas) canvas {
   filter: hue-rotate(var(--techtyl-chart-turn, 0deg));
 }
 
-/* Die Diagramme zeichnet das Panel mit hellen Linien: in der hellen Variante dunkel hinterlegen */
 html[data-techtyl-variant='papier'] #app div.group:has(> div > canvas) {
   background: #1b2233;
   border-color: #1b2233;
@@ -2644,12 +2594,11 @@ html[data-techtyl-variant='papier'] #app div.group:has(> div > canvas) svg {
   line-height: 1.6;
 }
 
-/* Hinweisleiste "SFTP-Passwort" und aehnliche Randmarkierungen */
 #app div[class*='SettingsContainer'] div[class*='StyledDiv6'] {
   border-left: 2px solid var(--techtyl-accent);
 }
 
-/* ---------- 12 Dialoge, Menues, Meldungen ---------- */
+/* 12 Dialoge, Menues, Meldungen */
 /* Alte Dialoge */
 #modal-portal div[class*='Modal__ModalMask'] {
   background: color-mix(in srgb, var(--techtyl-bg) 72%, transparent);
@@ -2675,7 +2624,6 @@ html[data-techtyl-variant='papier'] #app div.group:has(> div > canvas) svg {
   color: var(--techtyl-muted);
 }
 
-/* Neue Dialoge (headlessui) */
 #modal-portal [id^='headlessui-dialog'] > div.fixed.inset-0:first-child,
 #modal-portal div.fixed.inset-0[class*='bg-']:not(:has(*)) {
   background: color-mix(in srgb, var(--techtyl-bg) 72%, transparent);
@@ -2757,7 +2705,6 @@ html[data-techtyl-variant='papier'] #app div.group:has(> div > canvas) svg {
   font-size: 14px;
 }
 
-/* Ladezeichen: ruhiger Ring in der Akzentfarbe */
 :is(#app, #modal-portal) div[class*='Spinner__SpinnerComponent'] {
   border-width: 2px;
   border-color: color-mix(in srgb, var(--techtyl-text) 14%, transparent);
@@ -2769,7 +2716,6 @@ html[data-techtyl-variant='papier'] #app div.group:has(> div > canvas) svg {
   border-radius: inherit;
 }
 
-/* Hinweise (Tooltip) */
 body > div[role='tooltip'],
 #app div[role='tooltip'] {
   padding: 5px 9px;
@@ -2781,7 +2727,7 @@ body > div[role='tooltip'],
   box-shadow: var(--techtyl-shadow);
 }
 
-/* ---------- 13 Anmeldung und Fehlerseiten ---------- */
+/* 13 Anmeldung und Fehlerseiten */
 #app div[class*='LoginFormContainer__Container'] {
   display: grid;
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 400px);
@@ -2813,7 +2759,6 @@ body > div[role='tooltip'],
   display: contents;
 }
 
-/* Linke Haelfte: Hoehenlinien, Name des Panels gross */
 #app div[class*='LoginFormContainer__Container'] > form > div > div:first-child {
   position: relative;
   grid-column: 1;
@@ -2917,7 +2862,6 @@ body > div[role='tooltip'],
   color: var(--techtyl-text);
 }
 
-/* Fehler- und Hinweisseiten innerhalb der App */
 #app div[class*='ScreenBlock'] > div,
 #app div[class*='ScreenBlock__'] .bg-white {
   border: 1px solid var(--techtyl-line);
@@ -2937,7 +2881,7 @@ body > div[role='tooltip'],
   color: var(--techtyl-muted);
 }
 
-/* ---------- 14 Schmal ---------- */
+/* 14 Schmal */
 @media (max-width: 1023px) {
   #app div[class*='PageContentBlock___StyledContentContainer-']::before {
     font-size: 26px;

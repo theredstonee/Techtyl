@@ -1,7 +1,4 @@
 <?php
-
-// Texts of the billing module (API messages, admin tab). English is the default.
-// Keys starting with "a_" are admin messages, "v_" admin view labels, "f_" field names.
 return [
     'en' => [
         'date_format' => 'Y-m-d',

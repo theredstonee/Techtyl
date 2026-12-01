@@ -1,6 +1,4 @@
 <?php
-
-// Admin page of Techtyl (admin/view.blade.php, admin/Controller.php).
 return [
     'en' => [
         'modules' => 'Modules',
@@ -17,7 +15,6 @@ return [
         'module_error' => 'The settings of this module could not be loaded. Details are in the panel log.',
         'module_empty' => 'This module has no settings yet.',
 
-        // Names and descriptions. The admin view looks these up by module key.
         'module_tickets' => 'Tickets',
         'module_tickets_desc' => 'Users open support tickets and the team replies in the admin area.',
         'module_billing' => 'Billing',

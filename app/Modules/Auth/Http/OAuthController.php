@@ -1,5 +1,4 @@
 <?php
-
 namespace Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Auth\Http;
 
 use Illuminate\Support\Str;
@@ -19,14 +18,7 @@ use Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Auth\Registra
 use Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Auth\OAuth\Providers;
 use Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Auth\RegistrationFailed;
 
-/**
- * Anmeldung und Verknuepfung ueber Discord und Google.
- *
- * Regeln: Angemeldet wird ausschliesslich ueber eine gespeicherte Verknuepfung (Anbieter +
- * Anbieter-ID). Eine gleiche E-Mail-Adresse fuehrt nie zu einer Anmeldung oder Zusammenfuehrung.
- * Verknuepfen und Entknuepfen geht nur angemeldet und mit Passwort. Nutzer mit 2FA durchlaufen
- * den Checkpoint des Panels.
- */
+// Eine gleiche E-Mail-Adresse fuehrt nie zu einer Anmeldung oder Zusammenfuehrung
 class OAuthController extends Controller
 {
     public const TABLE = 'techtyl_auth_identities';
@@ -36,7 +28,6 @@ class OAuthController extends Controller
     private const FLOW_SECONDS = 600;
     private const SIGNUP_SECONDS = 900;
 
-    /** Start der Anmeldung (nur fuer Gaeste). */
     public function redirect(Request $request, string $provider): Response
     {
         if (!Config::providerOn($provider)) {
@@ -46,10 +37,8 @@ class OAuthController extends Controller
         return redirect()->away($this->begin($request, $provider, 'login', null));
     }
 
-    /** Rueckkehr vom Anbieter, fuer Anmeldung und Verknuepfung. */
     public function callback(Request $request, string $provider): Response
     {
-        // Der Ablauf ist einmalig: was auch passiert, der gespeicherte state ist danach verbraucht.
         $flow = $request->session()->pull(self::SESSION_FLOW);
         $state = $request->query('state');
 
@@ -80,7 +69,6 @@ class OAuthController extends Controller
             : $this->finishLogin($request, $provider, $identity);
     }
 
-    /** @param array<string, mixed> $identity */
     private function finishLogin(Request $request, string $provider, array $identity): Response
     {
         if ($request->user() !== null) {
@@ -105,8 +93,6 @@ class OAuthController extends Controller
             return redirect('/');
         }
 
-        // Unbekannte Identitaet. Ein Konto mit derselben E-Mail wird NIE uebernommen oder verknuepft;
-        // die Antwort ist dieselbe wie bei abgeschalteter Registrierung.
         $maySignUp = Config::get('registration') === true
             && Config::get($provider . '_register') === true
             && $identity['verified'] === true
@@ -130,10 +116,6 @@ class OAuthController extends Controller
         return redirect(Pages::BASE . '/oauth/complete');
     }
 
-    /**
-     * @param array<string, mixed> $flow
-     * @param array<string, mixed> $identity
-     */
     private function finishLink(Request $request, string $provider, array $flow, array $identity): Response
     {
         $user = $request->user();
@@ -167,7 +149,6 @@ class OAuthController extends Controller
         return redirect('/account?techtyl-link=ok');
     }
 
-    /** Seite, auf der ein ueber den Anbieter neu registrierter Nutzer Benutzername und Passwort waehlt. */
     public function showComplete(Request $request): Response
     {
         $signup = $this->signup($request);
@@ -229,7 +210,6 @@ class OAuthController extends Controller
                     'name_last' => $last,
                 ], (string) $request->input('password'));
 
-                // Schlaegt wegen des eindeutigen Schluessels fehl, falls die Identitaet inzwischen vergeben ist.
                 DB::table(self::TABLE)->insert([
                     'user_id' => $user->id,
                     'provider' => $signup['provider'],
@@ -262,7 +242,6 @@ class OAuthController extends Controller
         return redirect('/');
     }
 
-    /** Kleine 2FA-Seite; ihr Formular schickt den Code an den Checkpoint des Panels. */
     public function twoFactor(Request $request): Response
     {
         $token = Login::pendingCheckpoint($request);
@@ -273,7 +252,6 @@ class OAuthController extends Controller
         return Pages::view('twofactor', ['token' => $token]);
     }
 
-    /** Verknuepfungen des angemeldeten Nutzers (fuer die Konto-Seite). */
     public function links(Request $request): JsonResponse
     {
         $rows = DB::table(self::TABLE)->where('user_id', $request->user()->id)->get(['provider', 'label', 'created_at'])->keyBy('provider');
@@ -298,7 +276,6 @@ class OAuthController extends Controller
         return new JsonResponse(['providers' => $providers]);
     }
 
-    /** Start der Verknuepfung: nur angemeldet und mit Passwort. Antwort: Adresse beim Anbieter. */
     public function linkStart(Request $request, string $provider): JsonResponse
     {
         if (!Config::providerOn($provider)) {
@@ -315,7 +292,6 @@ class OAuthController extends Controller
         return new JsonResponse(['url' => $this->begin($request, $provider, 'link', (int) $user->id)]);
     }
 
-    /** Verknuepfung loesen: nur angemeldet und mit Passwort. */
     public function unlink(Request $request, string $provider): JsonResponse
     {
         $user = $request->user();
@@ -327,7 +303,6 @@ class OAuthController extends Controller
         return new JsonResponse(['ok' => true]);
     }
 
-    /** Legt state (und fuer Google PKCE-Verifier und nonce) in die Sitzung und liefert die Anbieter-Adresse. */
     private function begin(Request $request, string $provider, string $intent, ?int $userId): string
     {
         $flow = [
@@ -344,7 +319,6 @@ class OAuthController extends Controller
         return Providers::authorizeUrl($provider, $flow['state'], $flow['verifier'], $flow['nonce']);
     }
 
-    /** @param mixed $flow Inhalt der Sitzung; bei einer Verknuepfung geht es zurueck zur Konto-Seite. */
     private function fail(mixed $flow, string $notice): Response
     {
         if (is_array($flow) && ($flow['intent'] ?? null) === 'link' && auth()->check()) {
@@ -354,7 +328,6 @@ class OAuthController extends Controller
         return redirect(Pages::BASE . '/hinweis/' . $notice);
     }
 
-    /** @return array<string, mixed>|null */
     private function signup(Request $request): ?array
     {
         $signup = $request->session()->get(self::SESSION_SIGNUP);

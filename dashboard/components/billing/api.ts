@@ -85,14 +85,12 @@ export const loadOverview = async (): Promise<Overview> => {
     return data.attributes as Overview;
 };
 
-/** Liefert die Stripe-Adresse, zu der weitergeleitet wird. */
 export const startTopup = async (amount: number): Promise<string> => {
     const { data } = await http.post(`${BASE}/topup`, { amount });
 
     return String(data.attributes.url);
 };
 
-/** Stripe-Abo: Adresse des Checkouts. Guthaben: das angelegte Abo. */
 export const placeOrder = async (input: OrderInput): Promise<{ url?: string; subscription?: Subscription }> => {
     const { data } = await http.post(`${BASE}/order`, { ...input, confirmed: true });
     if (data.object === 'techtyl_billing_redirect') {
@@ -122,7 +120,7 @@ export const openPortal = async (): Promise<string> => {
 
 type Translate = (key: string, replace?: Record<string, string | number>) => string;
 
-/** A readable message for an API error; never internal details. */
+// A readable message for an API error; never internal details
 export const errorText = (error: unknown, t: Translate): string => {
     if (error instanceof Error && error.message === 'techtyl-redirect') {
         return t('redirect_failed');
@@ -139,7 +137,6 @@ export const errorText = (error: unknown, t: Translate): string => {
     return text && text.length < 300 ? text : t('err_generic');
 };
 
-/** Redirects go to Stripe over https only; anything else is refused. */
 export const goToStripe = (url: string): void => {
     let parsed: URL;
     try {
@@ -166,7 +163,6 @@ const SYMBOLS: Record<string, string> = {
 };
 const PREFIXED = ['eur', 'usd', 'gbp'];
 
-/** 799 -> "€7.99" (en) or "7,99 €" (de). Works on whole cents only. */
 export const money = (cents: number, currency: string, locale: string): string => {
     const german = locale === 'de';
     const abs = Math.abs(Math.trunc(cents));
@@ -209,7 +205,6 @@ export const dayTime = (iso: string, locale: string): string => {
     return `${day(iso, locale)}, ${time}`;
 };
 
-/** 2048 MB -> "2 GB", 512 MB -> "512 MB". */
 export const size = (megabytes: number, locale: string): string => {
     if (megabytes >= 1024) {
         const tenths = Math.round((megabytes / 1024) * 10);

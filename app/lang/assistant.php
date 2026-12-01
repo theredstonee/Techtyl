@@ -1,6 +1,4 @@
 <?php
-
-// Texts of the AI assistant module (API messages, admin tab, demo answers).
 return [
     'en' => [
         // API messages for users
@@ -23,11 +21,9 @@ return [
         'provider_address' => 'The address of the AI server is no longer allowed. Please tell the operator.',
         'provider_unavailable' => 'The AI provider cannot be reached right now. Please try again in a moment.',
 
-        // Provider names that are not brand names
         'provider_custom' => 'Own server (OpenAI-compatible, e.g. Ollama)',
         'provider_demo' => 'Demo (test answers without a provider)',
 
-        // Address rules (admin)
         'url_invalid' => 'Please enter a valid address.',
         'url_incomplete' => 'Please enter a complete address starting with https://.',
         'url_scheme' => 'Only addresses with https:// are allowed (or http:// inside the internal network).',

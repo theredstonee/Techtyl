@@ -1,7 +1,3 @@
-/* Account area. Colours come from the --techtyl-* variables (designer, four variants); motion
-   follows html[data-techtyl-motion] (voll / dezent / aus) and prefers-reduced-motion. */
-
-/* The account pages bring their own tabs: hide the panel's sub navigation there. */
 body:has(.techtyl-account) #SubNavigation {
   display: none;
 }
@@ -111,7 +107,7 @@ body:has(.techtyl-account) #SubNavigation {
   height: 14px;
 }
 
-/* ---------- motion ---------- */
+/* motion */
 
 @keyframes techtyl-account-in {
   from {
@@ -210,7 +206,7 @@ html[data-techtyl-motion='dezent'] .techtyl-account-head-band {
   animation: none;
 }
 
-/* ---------- profile head ---------- */
+/* profile head */
 
 .techtyl-account-head {
   position: relative;
@@ -291,7 +287,6 @@ html[data-techtyl-motion='voll'] .techtyl-account-head-band {
   flex: 1;
 }
 
-/* Only the picture overlaps the band; the text starts below it. */
 .techtyl-account-head--hero .techtyl-account-head-text {
   padding-top: 54px;
 }
@@ -381,7 +376,7 @@ html[data-techtyl-motion='voll'] .techtyl-account-head-band {
   background: var(--ta-raise);
 }
 
-/* ---------- avatar ---------- */
+/* avatar */
 
 .techtyl-account-avatar {
   position: relative;
@@ -416,7 +411,7 @@ html[data-techtyl-motion='voll'] .techtyl-account-head-band {
   background: var(--ta-raise);
 }
 
-/* ---------- tabs ---------- */
+/* tabs */
 
 .techtyl-account-nav {
   position: relative;
@@ -508,7 +503,7 @@ html[data-techtyl-motion='dezent'] .techtyl-account-tabs-bar {
   transition-timing-function: ease;
 }
 
-/* ---------- sections and cards ---------- */
+/* sections and cards */
 
 .techtyl-account-content {
   display: flex;
@@ -540,7 +535,6 @@ html[data-techtyl-motion='dezent'] .techtyl-account-tabs-bar {
   align-self: start;
   padding: 12px 14px;
   border-radius: var(--ta-r);
-  /* stays readable on top of a background picture */
   background: color-mix(in srgb, var(--techtyl-bg, #0f1c23) 62%, transparent);
   backdrop-filter: blur(6px);
 }
@@ -617,7 +611,7 @@ html[data-techtyl-motion='dezent'] .techtyl-account-tabs-bar {
   grid-column: 1 / -1;
 }
 
-/* ---------- protection ring and checks ---------- */
+/* protection ring and checks */
 
 .techtyl-account-ring {
   position: relative;
@@ -755,7 +749,7 @@ html[data-techtyl-motion='dezent'] .techtyl-account-tabs-bar {
   transform: translateX(3px);
 }
 
-/* ---------- facts, tiles, shortcuts ---------- */
+/* facts, tiles, shortcuts */
 
 .techtyl-account-facts {
   margin: 0;
@@ -924,7 +918,7 @@ html[data-techtyl-motion='dezent'] .techtyl-account-tabs-bar {
   color: var(--ta-accent);
 }
 
-/* ---------- buttons ---------- */
+/* buttons */
 
 .techtyl-account-btn {
   display: inline-flex;
@@ -1038,7 +1032,7 @@ html[data-techtyl-motion='aus'] .techtyl-account-spinner {
   gap: 10px;
 }
 
-/* ---------- fields ---------- */
+/* fields */
 
 .techtyl-account-form {
   display: flex;
@@ -1312,7 +1306,7 @@ html[data-techtyl-motion='aus'] .techtyl-account-spinner {
   background: var(--techtyl-bad);
 }
 
-/* ---------- notices ---------- */
+/* notices */
 
 .techtyl-account-notice {
   display: flex;
@@ -1396,7 +1390,7 @@ html[data-techtyl-motion='aus'] .techtyl-account-spinner {
   stroke-width: 2.6;
 }
 
-/* ---------- skeleton, empty ---------- */
+/* skeleton, empty */
 
 .techtyl-account-skeleton {
   display: flex;
@@ -1455,7 +1449,7 @@ html[data-techtyl-motion='aus'] .techtyl-account-spinner {
   height: 23px;
 }
 
-/* ---------- copy value ---------- */
+/* copy value */
 
 .techtyl-account-copy {
   display: flex;
@@ -1515,7 +1509,7 @@ html[data-techtyl-motion='aus'] .techtyl-account-spinner {
   margin-bottom: 12px;
 }
 
-/* ---------- modal ---------- */
+/* modal */
 
 .techtyl-account-overlay {
   position: fixed;
@@ -1641,7 +1635,7 @@ html[data-techtyl-motion='dezent'] .techtyl-account-modal {
   border-radius: 0 0 calc(var(--ta-r) * 1.2) calc(var(--ta-r) * 1.2);
 }
 
-/* ---------- two-factor ---------- */
+/* two-factor */
 
 .techtyl-account-totp {
   display: flex;
@@ -1778,7 +1772,7 @@ html[data-techtyl-motion='dezent'] .techtyl-account-modal {
   padding-top: 2px;
 }
 
-/* ---------- avatar editor ---------- */
+/* avatar editor */
 
 .techtyl-account-avatar-edit {
   display: flex;
@@ -1910,7 +1904,7 @@ html[data-techtyl-motion='dezent'] .techtyl-account-modal {
   text-align: right;
 }
 
-/* ---------- sessions ---------- */
+/* sessions */
 
 .techtyl-account-sessions {
   display: flex;
@@ -2022,7 +2016,7 @@ html[data-techtyl-motion='dezent'] .techtyl-account-modal {
   font-size: 13.5px;
 }
 
-/* ---------- keys ---------- */
+/* keys */
 
 .techtyl-account-keys {
   list-style: none;
@@ -2108,7 +2102,7 @@ html[data-techtyl-motion='dezent'] .techtyl-account-modal {
   font-family: var(--techtyl-body, inherit);
 }
 
-/* ---------- activity ---------- */
+/* activity */
 
 .techtyl-account-filters {
   display: flex;
@@ -2315,7 +2309,7 @@ html[data-techtyl-motion='dezent'] .techtyl-account-modal {
   font-size: 13px;
 }
 
-/* ---------- narrow screens ---------- */
+/* narrow screens */
 
 @media (max-width: 1023px) {
   .techtyl-account-grid {
@@ -2353,7 +2347,6 @@ html[data-techtyl-motion='dezent'] .techtyl-account-modal {
     position: relative;
   }
 
-  /* Ring sits beside the picture instead of taking a row of its own. */
   .techtyl-account-head-aside {
     position: absolute;
     top: 50px;

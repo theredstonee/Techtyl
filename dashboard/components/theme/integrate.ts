@@ -2,9 +2,7 @@ import { Locale } from '@blueprint/extensions/techtyl/i18n';
 import { icons, resolveIcon } from './icons';
 import { accountPages, fallbackIcon, NamedRoute, pageLabel, serverPages, ServerGroup } from './labels';
 
-// Client-side copy of the server rules for techtyl.json and the bootstrap
-// payload. Anything that does not match is dropped. Text is plain: the
-// navigation renders it as text, never as HTML.
+// Text is plain: the navigation renders it as text, never as HTML
 
 export type IntegrationGroup = 'manage' | 'configure' | 'tools' | 'extensions';
 
@@ -79,7 +77,6 @@ const cleanLabel = (value: unknown): { en?: string; de?: string } => {
 const cleanSide = (value: unknown, withGroup: boolean): Record<string, IntegrationEntry> => {
     const out: Record<string, IntegrationEntry> = {};
     if (!value || typeof value !== 'object' || Array.isArray(value)) return out;
-    // The scan keeps at most 200 files with 40 entries each.
     Object.keys(value)
         .slice(0, 8000)
         .forEach((path) => {
@@ -144,8 +141,6 @@ export const cleanHidden = (value: unknown): NavHidden => {
     return { extensions, pages };
 };
 
-// A route another extension added. Panel routes have no identifier.
-// Techtyl routes keep the groups declared in labels.ts.
 export const isForeign = (route: NamedRoute): boolean => {
     const id = route.identifier || '';
 
@@ -202,7 +197,6 @@ export const decorateAccount = (route: NamedRoute, integrations: Integrations, l
     const known = accountPages[route.path];
 
     return {
-        // Own account links are not grouped. Extensions is the only account group.
         group: foreign ? 'extensions' : 'overview',
         icon: foreign ? resolveIcon(entry && entry.icon) : known ? known.icon : fallbackIcon,
         label: foreign ? entryLabel(entry, locale, route.name || route.path) : pageLabel(t, 'a', route),

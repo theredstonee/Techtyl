@@ -1,4 +1,3 @@
-// Texts of the account Tickets page.
 export default {
     en: {
         status_open: 'Open',
