@@ -248,7 +248,7 @@ body ::-webkit-scrollbar-thumb:hover {
   }
 }
 
-/* Page change: one short fade with a small rise. The rows inside only slide (no second fade). */
+/* Seitenwechsel */
 @keyframes techtyl-page {
   from {
     opacity: 0;
@@ -422,7 +422,7 @@ html[data-techtyl-motion='aus'] *::after {
   transform: rotate(90deg) scale(1.15);
 }
 
-/* The T mark is only used by the narrow icon rail. */
+/* Logo-Zeichen */
 .techtyl-nav__mark {
   display: none;
 }
@@ -1063,7 +1063,7 @@ html[data-techtyl-motion='voll'] .techtyl-dot:is([data-state='starting'], [data-
     font-size: 24px;
   }
 
-  /* Icon rail: the name is replaced by the T mark with the Techtyl dot (the name stays for screen readers). */
+  /* Symbol-Leiste */
   html[data-techtyl-nav='icons'] .techtyl-nav__brand a span {
     position: absolute;
     width: 1px;
