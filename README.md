@@ -6,7 +6,7 @@
 
 Techtyl is an open-source theme and extension for the [Pterodactyl](https://pterodactyl.io) panel, built on [Blueprint](https://blueprint.zip). It restyles the client area, the admin area and the sign-in pages, and it adds a live designer, custom backgrounds, server banners and built-in tools.
 
-The current version is 1.1.0. Download `techtyl.blueprint` from the [latest release](../../releases/latest). The sections below describe what the code does today, including what has and has not been tested against the real services.
+The current version is 1.1.1. Download `techtyl.blueprint` from the [latest release](../../releases/latest). The sections below describe what the code does today, including what has and has not been tested against the real services.
 
 ## What Techtyl does
 

@@ -217,8 +217,15 @@ body ::-webkit-scrollbar-thumb:hover {
 /* Fortschritt am oberen Rand */
 #app > div[class*='ProgressBar'] {
   height: 2px;
-  box-shadow: none;
   z-index: 60;
+  pointer-events: none;
+}
+
+#app > div[class*='ProgressBar'] > div {
+  background: linear-gradient(90deg, transparent, var(--techtyl-accent) 55%);
+  box-shadow: none;
+  border-radius: 0 2px 2px 0;
+  transition: width 400ms var(--techtyl-glide), opacity 200ms linear;
 }
 
 /* 4 Bewegung */

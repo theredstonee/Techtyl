@@ -3,7 +3,7 @@ info:
   identifier: 'techtyl'
   description: 'Theme and extension with a live designer, animated backgrounds, server banners and built-in tools for Pterodactyl.'
   flags: ''
-  version: '1.1.0'
+  version: '1.1.1'
   target: 'beta-2026-08'
   author: 'theredstonee'
   icon: 'icon.svg'
