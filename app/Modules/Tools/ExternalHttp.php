@@ -201,7 +201,11 @@ final class ExternalHttp
         }
 
         try {
-            $response = self::client()->request($method, $url, $options);
+            try {
+                $response = self::client()->request($method, $url, $options + ['force_ip_resolve' => 'v4']);
+            } catch (\GuzzleHttp\Exception\ConnectException $e) {
+                $response = self::client()->request($method, $url, $options);
+            }
         } catch (GuzzleException $e) {
             Log::warning('techtyl tools: externer Aufruf fehlgeschlagen', ['service' => $service, 'error' => $e->getMessage()]);
             Cache::put($blockKey, time() + 20, 20);
