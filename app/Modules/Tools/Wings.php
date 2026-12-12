@@ -16,6 +16,8 @@ class Wings
 {
     public const MAX_PULLS = 3;
 
+    private array $listed = [];
+
     public function __construct(private Server $server)
     {
     }
@@ -58,7 +60,7 @@ class Wings
     {
         $directory = self::path($directory);
         try {
-            $entries = $this->files()->getDirectory($directory);
+            $entries = $this->listed[$directory] ??= $this->files()->getDirectory($directory);
         } catch (DaemonConnectionException $e) {
             if ($directory !== '/' && in_array($e->getStatusCode(), [404, 500], true)) {
                 $cut = strrpos($directory, '/');
@@ -107,6 +109,7 @@ class Wings
 
     public function ensureDirectory(string $directory): void
     {
+        $this->listed = [];
         $directory = self::path($directory);
         if ($directory === '/') {
             return;
@@ -132,6 +135,7 @@ class Wings
 
     public function pull(string $url, string $directory, string $filename): string
     {
+        $this->listed = [];
         $url = ExternalHttp::downloadUrl($url);
         $directory = self::path($directory);
         $filename = self::filename($filename);
@@ -178,6 +182,7 @@ class Wings
 
     public function delete(string $directory, array $names): void
     {
+        $this->listed = [];
         $directory = self::path($directory);
         $names = array_map([self::class, 'filename'], array_values($names));
         if ($names === []) {
@@ -193,6 +198,7 @@ class Wings
     // Benennt eine Datei innerhalb eines Verzeichnisses um (Ziel darf noch nicht existieren)
     public function rename(string $directory, string $from, string $to): void
     {
+        $this->listed = [];
         $directory = self::path($directory);
         try {
             $this->files()->renameFiles($directory, [['from' => self::filename($from), 'to' => self::filename($to)]]);
@@ -203,6 +209,7 @@ class Wings
 
     public function put(string $path, string $content): void
     {
+        $this->listed = [];
         try {
             $this->files()->putContent(self::path($path), $content);
         } catch (DaemonConnectionException $e) {
@@ -344,6 +351,7 @@ class Wings
 
     public function compress(string $directory, array $names): array
     {
+        $this->listed = [];
         $directory = self::path($directory);
         $names = array_map([self::class, 'filename'], array_values($names));
         if ($names === []) {
@@ -421,9 +429,11 @@ class Wings
         return str_replace("\0", '', $clean);
     }
 
+    private ?DaemonFileRepository $repository = null;
+
     private function files(): DaemonFileRepository
     {
-        return app(DaemonFileRepository::class)->setServer($this->server);
+        return $this->repository ??= app(DaemonFileRepository::class)->setServer($this->server);
     }
 
     private function request(string $method, string $path, array $options, string $what): array

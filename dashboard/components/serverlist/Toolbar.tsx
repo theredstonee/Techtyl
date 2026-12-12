@@ -29,6 +29,7 @@ import {
     readAdminList,
     readPage,
     removeFolder,
+    placeServer,
     renameFolder,
     runPower,
     saveLayout,
@@ -39,7 +40,9 @@ import { readChip, readFolder, readQuery, writeChip, writeFolder, writeQuery } f
 import {
     clearSelected,
     deselectIds,
+    getDraggedServer,
     getListState,
+    setDraggedServer,
     hasId,
     pruneSelected,
     selectIds,
@@ -351,6 +354,36 @@ export default () => {
             .then(finish);
     };
 
+    const dropServer = (target: number | null) => {
+        const serverId = getDraggedServer();
+        setDraggedServer(null);
+        setDragOver(null);
+        if (!serverId) return;
+        placeServer(getListState().folders, serverId, target)
+            .then((folders) => {
+                if (!mounted.current) return;
+                setFolders(folders, true);
+            })
+            .catch((error: unknown) => {
+                if (!mounted.current) return;
+                setNotice({ tone: 'bad', text: errorText(error, t('error.generic')) });
+            });
+    };
+
+    const serverTarget = (key: number) => ({
+        onDragOver: (event: React.DragEvent) => {
+            if (!getDraggedServer()) return;
+            event.preventDefault();
+            event.dataTransfer.dropEffect = 'move';
+            if (dragOver !== key) setDragOver(key);
+        },
+        onDragLeave: (event: React.DragEvent) => {
+            const next = event.relatedTarget;
+            if (next instanceof Node && event.currentTarget.contains(next)) return;
+            if (dragOver === key) setDragOver(null);
+        },
+    });
+
     const chooseTab = (pick: FolderPick) => {
         setFolder(pick);
         const node = tabRefs.current[String(pick)];
@@ -589,13 +622,23 @@ export default () => {
         <button
             type={'button'}
             role={'tab'}
-            className={'techtyl-toolbar-tab'}
+            className={'techtyl-toolbar-tab' + (pick === 'none' && dragOver === -1 ? ' is-drop' : '')}
             data-pick={String(pick)}
             aria-selected={folder === pick}
             aria-label={t('folder.tab', { label: label, count: count })}
             tabIndex={folder === pick ? 0 : -1}
             ref={rememberTab(String(pick))}
             onClick={() => setFolder(pick)}
+            {...(pick === 'none'
+                ? {
+                      ...serverTarget(-1),
+                      onDrop: (event: React.DragEvent) => {
+                          if (!getDraggedServer()) return;
+                          event.preventDefault();
+                          dropServer(null);
+                      },
+                  }
+                : {})}
         >
             <span className={'techtyl-toolbar-tab-label'}>{label}</span>
             <span className={'techtyl-toolbar-badge'}>{count}</span>
@@ -790,13 +833,18 @@ export default () => {
                             key={entry.id}
                             className={'techtyl-toolbar-folder' + (dragOver === entry.id ? ' is-drop' : '')}
                             onDragOver={(event) => {
-                                if (dragId.current === null) return;
+                                if (dragId.current === null && !getDraggedServer()) return;
                                 event.preventDefault();
                                 event.dataTransfer.dropEffect = 'move';
                                 if (dragOver !== entry.id) setDragOver(entry.id);
                             }}
+                            onDragLeave={serverTarget(entry.id).onDragLeave}
                             onDrop={(event) => {
                                 event.preventDefault();
+                                if (getDraggedServer()) {
+                                    dropServer(entry.id);
+                                    return;
+                                }
                                 const fromId = dragId.current;
                                 dragId.current = null;
                                 setDragOver(null);

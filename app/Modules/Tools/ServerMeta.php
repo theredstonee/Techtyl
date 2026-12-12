@@ -27,7 +27,7 @@ final class ServerMeta
         'reinstall' => 'settings.reinstall',
     ];
 
-    private const CACHE_SECONDS = 90;
+    private const CACHE_SECONDS = 300;
     private const JAR_PATTERN = '/^[\w.-]{1,60}\.jar$/';
 
     public static function describe(Server $server, User $user): array
@@ -115,6 +115,20 @@ final class ServerMeta
     }
 
     public static function detect(Server $server, string $type): array
+    {
+        $failKey = self::cacheKey($server) . ':fail';
+        if (Cache::has($failKey) && !Cache::has(self::cacheKey($server))) {
+            throw ToolsException::daemon();
+        }
+        try {
+            return self::detectUncached($server, $type);
+        } catch (ToolsException $e) {
+            Cache::put($failKey, 1, 15);
+            throw $e;
+        }
+    }
+
+    private static function detectUncached(Server $server, string $type): array
     {
         return Cache::remember(self::cacheKey($server), self::CACHE_SECONDS, function () use ($server, $type) {
             $wings = Wings::for($server);

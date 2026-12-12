@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { NavLink, useLocation, useRouteMatch } from 'react-router-dom';
 import { useStoreState } from 'easy-peasy';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -68,7 +68,48 @@ export default ({ className }: { id?: string; className?: string; children?: Rea
     const locale = useLocale();
     const shell = useShellBootstrap();
 
+    const box = useRef<HTMLDivElement>(null);
+
     useEffect(() => setOpen(false), [location.pathname]);
+
+    // Rahmen messen
+    useEffect(() => {
+        const root = document.documentElement;
+        const node = box.current;
+        const measure = () => {
+            const anchor = document.getElementById('NavigationDashboard');
+            const foot = document.querySelector('.techtyl-nav__foot');
+            if (anchor) root.style.setProperty('--techtyl-subnav-top', Math.round(anchor.getBoundingClientRect().bottom + 6) + 'px');
+            if (foot) root.style.setProperty('--techtyl-subnav-bottom', Math.round(window.innerHeight - foot.getBoundingClientRect().top + 6) + 'px');
+        };
+        const edges = () => {
+            if (!node) return;
+            node.dataset.fadeTop = node.scrollTop > 2 ? 'true' : 'false';
+            node.dataset.fadeBottom = node.scrollTop + node.clientHeight < node.scrollHeight - 2 ? 'true' : 'false';
+        };
+        const both = () => {
+            measure();
+            edges();
+        };
+        both();
+        const frame = window.requestAnimationFrame(both);
+        const nav = document.querySelector('.techtyl-nav');
+        const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(both) : null;
+        if (observer && nav) observer.observe(nav);
+        if (observer && node) observer.observe(node);
+        const body = node ? node.querySelector('.techtyl-subnav__body') : null;
+        if (observer && body) observer.observe(body);
+        window.addEventListener('resize', both);
+        if (node) node.addEventListener('scroll', edges, { passive: true });
+        return () => {
+            window.cancelAnimationFrame(frame);
+            if (observer) observer.disconnect();
+            window.removeEventListener('resize', both);
+            if (node) node.removeEventListener('scroll', edges);
+            root.style.removeProperty('--techtyl-subnav-top');
+            root.style.removeProperty('--techtyl-subnav-bottom');
+        };
+    }, []);
 
     useEffect(() => {
         let active = true;
@@ -126,6 +167,7 @@ export default ({ className }: { id?: string; className?: string; children?: Rea
 
     return (
         <div
+            ref={box}
             id={'SubNavigation'}
             className={'techtyl-subnav techtyl-subnav--server ' + (className || '')}
             data-open={open ? 'true' : 'false'}

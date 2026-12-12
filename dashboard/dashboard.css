@@ -214,13 +214,31 @@ body ::-webkit-scrollbar-thumb:hover {
   opacity: var(--techtyl-dim);
 }
 
+@property --techtyl-fade-top {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --techtyl-fade-bottom {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
 /* Fortschritt am oberen Rand */
-#app > div[class*='ProgressBar'] {
+#app > div[class*='ProgressBar'],
+#app div[class*='ProgressBar']:has(> div[class*='BarFill']) {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
   height: 2px;
   z-index: 60;
   pointer-events: none;
 }
 
+#app div[class*='ProgressBar'] > div[class*='BarFill'],
 #app > div[class*='ProgressBar'] > div {
   background: linear-gradient(90deg, transparent, var(--techtyl-accent) 55%);
   box-shadow: none;
@@ -973,8 +991,8 @@ html[data-techtyl-motion='voll'] .techtyl-dot:is([data-state='starting'], [data-
   html:not([data-techtyl-nav='icons']):not([data-techtyl-nav='top']) .techtyl-subnav--server {
     position: fixed;
     left: 0;
-    top: 160px;
-    bottom: 124px;
+    top: var(--techtyl-subnav-top, 160px);
+    bottom: var(--techtyl-subnav-bottom, 124px);
     z-index: 41;
     width: var(--techtyl-nav-width);
     padding: 0 12px;
@@ -983,10 +1001,22 @@ html[data-techtyl-motion='voll'] .techtyl-dot:is([data-state='starting'], [data-
     backdrop-filter: none;
     border: 0;
     overflow: hidden auto;
+    overscroll-behavior: contain;
     scrollbar-width: none;
-    -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 26px), transparent);
-    mask-image: linear-gradient(180deg, #000 calc(100% - 26px), transparent);
+    --techtyl-fade-top: 0px;
+    --techtyl-fade-bottom: 0px;
+    transition: --techtyl-fade-top 240ms var(--techtyl-ease), --techtyl-fade-bottom 240ms var(--techtyl-ease);
+    -webkit-mask-image: linear-gradient(180deg, transparent, #000 var(--techtyl-fade-top), #000 calc(100% - var(--techtyl-fade-bottom)), transparent);
+    mask-image: linear-gradient(180deg, transparent, #000 var(--techtyl-fade-top), #000 calc(100% - var(--techtyl-fade-bottom)), transparent);
     animation: techtyl-slide var(--techtyl-slow) var(--techtyl-ease) both;
+  }
+
+  html:not([data-techtyl-nav='icons']):not([data-techtyl-nav='top']) .techtyl-subnav--server[data-fade-top='true'] {
+    --techtyl-fade-top: 36px;
+  }
+
+  html:not([data-techtyl-nav='icons']):not([data-techtyl-nav='top']) .techtyl-subnav--server[data-fade-bottom='true'] {
+    --techtyl-fade-bottom: 48px;
   }
 
   html:not([data-techtyl-nav='icons']):not([data-techtyl-nav='top']) .techtyl-subnav__head {
@@ -996,7 +1026,7 @@ html[data-techtyl-motion='voll'] .techtyl-dot:is([data-state='starting'], [data-
   }
 
   html:not([data-techtyl-nav='icons']):not([data-techtyl-nav='top']) .techtyl-subnav__body {
-    padding: 0 0 26px;
+    padding: 0 0 14px;
     overflow: visible;
   }
 

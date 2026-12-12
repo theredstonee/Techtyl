@@ -265,8 +265,20 @@ button.techtyl-toolbar-icon:hover:not(:disabled) {
   max-width: 100%;
 }
 
-.techtyl-toolbar-folder.is-drop button.techtyl-toolbar-tab {
+.techtyl-toolbar-folder.is-drop button.techtyl-toolbar-tab,
+button.techtyl-toolbar-tab.is-drop {
   box-shadow: inset 0 0 0 2px var(--techtyl-accent);
+}
+
+/* Server ziehen */
+html[data-techtyl-dragging='server'] .techtyl-toolbar-folder button.techtyl-toolbar-tab,
+html[data-techtyl-dragging='server'] button.techtyl-toolbar-tab[data-pick='none'] {
+  outline: 1px dashed color-mix(in srgb, var(--techtyl-accent) 55%, transparent);
+  outline-offset: 2px;
+}
+
+.techtyl-card[data-dragging='true'] {
+  opacity: 0.45;
 }
 
 button.techtyl-toolbar-grip {

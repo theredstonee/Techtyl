@@ -367,7 +367,7 @@ export const ToolsGate = ({ tool, unavailable, children }: GateProps) => {
     useEffect(() => {
         let alive = true;
         setError(null);
-        getMeta(uuid)
+        getMeta(uuid, attempt > 0)
             .then((data) => alive && setMeta(data))
             .catch((problem) => {
                 if (!alive) return;

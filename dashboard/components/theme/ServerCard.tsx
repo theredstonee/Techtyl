@@ -16,7 +16,7 @@ import listTexts from '@blueprint/extensions/techtyl/i18n/serverlist';
 import { useT } from '@blueprint/extensions/techtyl/i18n';
 import { gameText, searchBlob } from '../serverlist/dom';
 import FolderMenu from '../serverlist/FolderMenu';
-import { hasId, toggleSelected, useListState } from '../serverlist/store';
+import { hasId, setDraggedServer, toggleSelected, useListState } from '../serverlist/store';
 import '../serverlist/styles.css';
 
 type Timer = ReturnType<typeof setInterval>;
@@ -151,6 +151,17 @@ export default ({ server, className }: { server: Server; className?: string }) =
             data-techtyl-owner={fact ? (fact.owner ? 'mine' : 'shared') : undefined}
             data-techtyl-selecting={list.selecting ? '1' : undefined}
             style={style}
+            draggable={!list.selecting}
+            onDragStart={(event) => {
+                setDraggedServer(server.uuid);
+                event.dataTransfer.effectAllowed = 'move';
+                event.dataTransfer.setData('text/plain', server.name);
+                event.currentTarget.setAttribute('data-dragging', 'true');
+            }}
+            onDragEnd={(event) => {
+                setDraggedServer(null);
+                event.currentTarget.removeAttribute('data-dragging');
+            }}
         >
             <div className={'techtyl-toolbar-face'}>
                 <span className={'techtyl-card__banner'} aria-hidden />

@@ -92,6 +92,7 @@ const Page = ({ meta, server }: { meta: ToolsMeta; server: string }) => {
     const [shared, setShared] = useState<string | null>(null);
     const box = useRef<HTMLPreElement>(null);
     const quiet = useRef(false);
+    const loading = useRef(false);
 
     useEffect(() => {
         if (!canRead) return undefined;
@@ -99,6 +100,7 @@ const Page = ({ meta, server }: { meta: ToolsMeta; server: string }) => {
         if (opened === null) {
             const background = quiet.current;
             quiet.current = false;
+            loading.current = true;
             getLog(server)
                 .then((view) => {
                     if (!alive) return;
@@ -108,6 +110,9 @@ const Page = ({ meta, server }: { meta: ToolsMeta; server: string }) => {
                 .catch((problem) => {
                     if (!alive || background) return;
                     setError(explain(problem));
+                })
+                .then(() => {
+                    loading.current = false;
                 });
         }
 
@@ -131,6 +136,7 @@ const Page = ({ meta, server }: { meta: ToolsMeta; server: string }) => {
     useEffect(() => {
         if (!follow || opened !== null || !canRead) return undefined;
         const timer = window.setInterval(() => {
+            if (loading.current || document.hidden) return;
             quiet.current = true;
             setTick((value) => value + 1);
         }, 8000);

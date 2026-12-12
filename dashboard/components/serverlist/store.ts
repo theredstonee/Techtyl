@@ -99,6 +99,16 @@ export const pruneSelected = (present: string[]): void => {
     replace({ ...state, selected: next });
 };
 
-export const setFacts = (facts: { [id: string]: ServerFacts }, ready: boolean, failed: boolean): void => {
+let draggedServer: string | null = null;
+
+export const getDraggedServer = (): string | null => draggedServer;
+
+export const setDraggedServer = (id: string | null): void => {
+    draggedServer = id;
+    if (id) document.documentElement.setAttribute('data-techtyl-dragging', 'server');
+    else document.documentElement.removeAttribute('data-techtyl-dragging');
+};
+
+export const setFacts =(facts: { [id: string]: ServerFacts }, ready: boolean, failed: boolean): void => {
     replace({ ...state, facts: facts, factsReady: ready, factsError: failed });
 };

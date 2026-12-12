@@ -160,7 +160,8 @@ html[data-techtyl-variant='papier'] .techtyl-tickets {
   display: grid;
   grid-template-columns: minmax(280px, 340px) minmax(0, 1fr);
   gap: 16px;
-  height: clamp(520px, calc(100vh - 250px), 900px);
+  height: max(460px, calc(100vh - 228px));
+  height: max(460px, calc(100dvh - 228px));
 }
 
 .techtyl-tickets-panel {
@@ -614,8 +615,17 @@ html[data-techtyl-variant='papier'] .techtyl-tickets {
   gap: 14px;
   flex: 1;
   min-height: 0;
-  padding: 18px;
+  padding: 18px 18px 0;
   overflow-y: auto;
+}
+
+.techtyl-tickets-form > .techtyl-tickets-actions:last-child {
+  position: sticky;
+  bottom: 0;
+  margin: 0 -18px;
+  padding: 12px 18px 16px;
+  border-top: 1px solid var(--techtyl-line);
+  background: var(--techtyl-surface-c, var(--techtyl-surface));
 }
 
 .techtyl-tickets-label {
@@ -823,7 +833,8 @@ html[data-techtyl-motion='aus'] .techtyl-tickets *::before {
   }
 
   .techtyl-tickets-panel {
-    height: clamp(420px, calc(100vh - 210px), 900px);
+    height: max(420px, calc(100vh - 170px));
+    height: max(420px, calc(100dvh - 170px));
   }
 
   .techtyl-tickets-side {

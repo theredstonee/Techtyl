@@ -37,8 +37,8 @@ final class ExternalHttp
         'maven.neoforged.net',
     ];
 
-    private const CONNECT_TIMEOUT = 5;
-    private const TIMEOUT = 12;
+    private const CONNECT_TIMEOUT = 4;
+    private const TIMEOUT = 8;
     private const TEXT_TIMEOUT = 20;
     private const MAX_JSON_BYTES = 6 * 1024 * 1024;
     private const MAX_TEXT_BYTES = 8 * 1024 * 1024;
@@ -204,6 +204,7 @@ final class ExternalHttp
             $response = self::client()->request($method, $url, $options);
         } catch (GuzzleException $e) {
             Log::warning('techtyl tools: externer Aufruf fehlgeschlagen', ['service' => $service, 'error' => $e->getMessage()]);
+            Cache::put($blockKey, time() + 20, 20);
             throw ToolsException::upstream($label);
         }
 

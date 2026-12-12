@@ -59,7 +59,23 @@ export interface ToolsMeta {
     permissions: Record<string, boolean>;
 }
 
-export const getMeta = (server: string) => request<ToolsMeta>(server, 'get', '/meta');
+const metaCache: { [server: string]: { at: number; promise: Promise<ToolsMeta> } } = {};
+
+export const getMeta = (server: string, fresh = false): Promise<ToolsMeta> => {
+    const hit = metaCache[server];
+    if (!fresh && hit && Date.now() - hit.at < 45000) return hit.promise;
+    const promise = request<ToolsMeta>(server, 'get', '/meta');
+    metaCache[server] = { at: Date.now(), promise };
+    promise.catch(() => {
+        if (metaCache[server] && metaCache[server].promise === promise) delete metaCache[server];
+    });
+
+    return promise;
+};
+
+export const forgetMeta = (server: string): void => {
+    delete metaCache[server];
+};
 
 // Vorgaenge
 
