@@ -2,6 +2,7 @@
 namespace Pterodactyl\BlueprintFramework\Extensions\{identifier}\Modules\Tools;
 
 use Pterodactyl\Models\Server;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use GuzzleHttp\Exception\GuzzleException;
 use GuzzleHttp\Exception\BadResponseException;
@@ -296,10 +297,16 @@ class Wings
                 : ['text' => self::utf8($text), 'missing' => false, 'too_large' => false, 'truncated' => false, 'bytes' => $size];
         }
 
+        $cacheKey = 'techtyl:tail:' . sha1($this->server->uuid . $path . $keepBytes) . ':' . $size . ':' . $stat['modified'];
+        $cached = Cache::get($cacheKey);
+        if (is_array($cached)) {
+            return $cached;
+        }
+
         try {
             $response = $this->files()->getHttpClient()->get(
                 sprintf('/api/servers/%s/files/contents', $this->server->uuid),
-                ['query' => ['file' => $path], 'stream' => true, 'timeout' => 120, 'read_timeout' => 30]
+                ['query' => ['file' => $path], 'stream' => true, 'timeout' => 30, 'read_timeout' => 10]
             );
         } catch (BadResponseException $e) {
             if ($e->getResponse()->getStatusCode() === 404) {
@@ -331,7 +338,10 @@ class Wings
             $buffer = substr($buffer, $break + 1);
         }
 
-        return ['text' => self::utf8($buffer), 'missing' => false, 'too_large' => false, 'truncated' => true, 'bytes' => $size];
+        $result = ['text' => self::utf8($buffer), 'missing' => false, 'too_large' => false, 'truncated' => true, 'bytes' => $size];
+        Cache::put($cacheKey, $result, 60);
+
+        return $result;
     }
 
     public function command(string $command): void

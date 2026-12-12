@@ -10,7 +10,7 @@ final class Logs
 {
     public const TAIL = 262144;
 
-    public const MAX_READ = 33554432;
+    public const MAX_READ = 8388608;
 
     public const SHARE_BYTES = 1048576;
 
